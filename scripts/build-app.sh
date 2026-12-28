@@ -70,6 +70,12 @@ if [ ! -x Resources/bin/ffmpeg ]; then
 fi
 cp -R Resources/bin "$APP/Contents/Resources/bin"
 
+# Leave out the build machine's folder: the debug map in the app binary and
+# the build folders written into the engines (scripts/scrub-paths.py).
+strip -S "$APP/Contents/MacOS/CliPeg"
+ENGINES=$(find "$APP/Contents/Resources/bin" -type f)
+/usr/bin/python3 scripts/scrub-paths.py "$APP/Contents/MacOS/CliPeg" $ENGINES
+
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -120,11 +126,25 @@ PLIST
 # set), with the hardened runtime and a secure timestamp that notarization
 # requires. Without one, sign ad hoc so the app still runs locally.
 IDENTITY="${SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | awk -F'"' '/Developer ID Application/{print $2; exit}')}"
+# The engines changed above, so each gets a fresh signature first.
+for f in $ENGINES; do
+  if file "$f" | grep -q Mach-O; then
+    if [ -n "$IDENTITY" ]; then
+      codesign --force --options runtime --timestamp --sign "$IDENTITY" "$f"
+    else
+      codesign --force --sign - "$f"
+    fi
+  fi
+done
 if [ -n "$IDENTITY" ]; then
   codesign --force --options runtime --timestamp --sign "$IDENTITY" "$APP"
   echo "Signed with $IDENTITY"
 else
   codesign --force --deep --sign - "$APP" >/dev/null
   echo "Signed ad hoc (no Developer ID found)"
+fi
+if grep -r -l -a -F "$HOME" "$APP"; then
+  echo "The files above still hold $HOME" >&2
+  exit 1
 fi
 echo "Built $APP"

@@ -23,6 +23,8 @@
     <Company>CliPeg</Company>
     <Copyright>© 2026 수박소프트. MIT License.</Copyright>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Write C:\src instead of the build machine's folder into the exe (debug file path). -->
+    <PathMap>$(MSBuildProjectDirectory)=C:\src</PathMap>
     <EnableDefaultPageItems>false</EnableDefaultPageItems>
     <EnableDefaultApplicationDefinition>false</EnableDefaultApplicationDefinition>
     <StartupObject>CliPeg.Program</StartupObject>
