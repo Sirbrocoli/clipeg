@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sirbrocoli/clipeg/releases/latest"><img alt="최신 판" src="https://img.shields.io/github/v/release/Sirbrocoli/clipeg?label=최신%20판&labelColor=F5F3EF&color=F5F3EF"></a>
+  <a href="https://github.com/Sirbrocoli/clipeg/releases/latest"><img alt="최신 판" src="https://img.shields.io/github/v/release/Sirbrocoli/clipeg?label=%EC%B5%9C%EC%8B%A0%20%ED%8C%90&labelColor=F5F3EF&color=F5F3EF"></a>
   <a href="https://github.com/Sirbrocoli/clipeg"><img alt="GitHub 별" src="https://img.shields.io/github/stars/Sirbrocoli/clipeg?label=%EB%B3%84&labelColor=F5F3EF&color=F5F3EF"></a>
   <img alt="macOS 14 이상" src="https://img.shields.io/badge/macOS-14%2B-F5F3EF?labelColor=F5F3EF">
   <img alt="Windows 10, 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-F5F3EF?labelColor=F5F3EF">
