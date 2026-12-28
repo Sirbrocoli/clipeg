@@ -633,6 +633,26 @@ private func likeness(_ whole: String, _ kind: TextKind, eucKR: String.Encoding)
                                      0xA0, 0xA1, 0xA3, 0xA7, 0xA9, 0xAB, 0xAE, 0xB0, 0xB1, 0xBB, 0xBF]
     // m², ½, ¥500, 10 µm, a · b, ß: signs that stand on their own among Latin text.
     let westernSigns: Set<UInt32> = [0xA5, 0xB2, 0xB3, 0xB5, 0xB7, 0xB9, 0xBC, 0xBD, 0xBE, 0xDF]
+    // "½T©w" is 確定 read the wrong way: a word that is two bytes a letter all
+    // through, begins with a sign, and has a sign and a plain character as
+    // one of its pairs is no Western word. A quote, «Né», is.
+    var pairs = Set<Int>()
+    if kind == .western {
+        var from = 0
+        while from < scalars.count {
+            guard scalars[from].value > 0x20 else { from += 1; continue }
+            var to = from
+            while to + 1 < scalars.count, scalars[to + 1].value > 0x20 { to += 1 }
+            let v = scalars[from...to].map(\.value)
+            func sign(_ n: Int) -> Bool { (0xA1...0xBF).contains(v[n]) }
+            func plain(_ n: Int) -> Bool { (0x40...0x7E).contains(v[n]) }
+            let starts = stride(from: 0, to: v.count, by: 2)
+            if v.count >= 4, v.count % 2 == 0, sign(0), !(v[0] == 0xAB && v.last == 0xBB),
+               starts.allSatisfy({ (0xA1...0xF9).contains(v[$0]) && (plain($0 + 1) || (0xA1...0xFE).contains(v[$0 + 1])) }),
+               starts.contains(where: { sign($0) && plain($0 + 1) }) { pairs.formUnion(from...to) }
+            from = to + 1
+        }
+    }
     var native = 0.0, total = 0.0, kana = 0.0, hangul = false
     var highText = ""
     var i = 0
@@ -675,7 +695,8 @@ private func likeness(_ whole: String, _ kind: TextKind, eucKR: String.Encoding)
                 // Accents sit inside words, one or two at a time.
                 let letter = ((0xC0...0xFF).contains(v) && v != 0xD7 && v != 0xF7)
                     || [0x152, 0x153, 0x160, 0x161, 0x17D, 0x17E, 0x178].contains(v)
-                if runLength <= 2, letter, asciiLetter(j - 1) || asciiLetter(j + 1) { native += 1 }
+                if pairs.contains(j) {}
+                else if runLength <= 2, letter, asciiLetter(j - 1) || asciiLetter(j + 1) { native += 1 }
                 else if runLength <= 2, westernMarks.contains(v) { native += 1 }
                 // m², ½, ß: one sign on its own. Two in a row, as in 1°³,
                 // are a Korean or Chinese letter read wrong.

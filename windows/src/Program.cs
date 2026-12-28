@@ -359,6 +359,8 @@ namespace CliPeg
                     && Optimiser.HasRecycleBin(jpg) == (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(jpg))).DriveType == DriveType.Fixed) && !Optimiser.HasRecycleBin(@"\\server\share\a.jpg"),
                     "edit kept beside: " + Path.GetFileName(kept1) + ", " + Path.GetFileName(kept2));
 
+                SafetyTests.Run(dir, Picture, Say);
+
                 // 0.2.16. A failure of one kind is said once a run, however often it happens; all go to log.txt.
                 int before = App.Waiting;
                 App.Trouble("selftest", "first"); App.Trouble("selftest", "again");

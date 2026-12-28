@@ -16,7 +16,7 @@ let titles = [
 let rests = [
     "No app opens this file, or it was moved or deleted.", "The clipboard still has what was copied before.",
     "The file was moved or deleted.", "CliPeg cannot compress this kind of file.",
-    "Try again from the photo's menu on the line.",
+    "Try again from the photo's menu on the line.", "The file changed while it was being compressed.",
     "Originals are kept for only %d days, and this one is already gone.",
     "Originals are kept for only %d days, and these are already gone.",
     "Check that the file is not open in another app, then try again.",

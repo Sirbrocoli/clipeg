@@ -186,6 +186,16 @@ namespace CliPeg
         static extern IntPtr CreateFileW(string name, uint access, uint share, IntPtr sec, uint disposition, uint flags, IntPtr template);
         [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode)] public static extern bool DeleteFile(string path);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)] static extern bool MoveFileExW(string from, string to, uint flags);
+
+        /// Moves a file over another in one step: there is always one whole file under that name.
+        public static void MoveOver(string from, string to)
+        {
+            const uint REPLACE_EXISTING = 1, WRITE_THROUGH = 8;
+            if (!MoveFileExW(from, to, REPLACE_EXISTING | WRITE_THROUGH))
+                throw new System.IO.IOException("Could not replace " + to, new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error()));
+        }
+
         [DllImport("kernel32.dll")] static extern bool WriteFile(IntPtr h, byte[] buf, int n, out int written, IntPtr overlapped);
         static readonly IntPtr Invalid = new IntPtr(-1);
 

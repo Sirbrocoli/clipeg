@@ -264,6 +264,7 @@
 "The file was moved or deleted." = "文件已被移动或删除。";
 "CliPeg cannot compress this kind of file." = "CliPeg 无法压缩这种文件。";
 "Try again from the photo's menu on the line." = "请在彩带上照片的菜单中重试。";
+"The file changed while it was being compressed." = "压缩过程中文件发生了更改。";
 "Could not restore the original" = "无法恢复原件";
 "Originals are kept for only %d days, and this one is already gone." = "原件只保留 %d 天，这个已被删除。";
 "Originals are kept for only %d days, and these are already gone." = "原件只保留 %d 天，这些已被删除。";

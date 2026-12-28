@@ -266,6 +266,7 @@
 "The file was moved or deleted." = "Tệp đã bị chuyển hoặc xoá.";
 "CliPeg cannot compress this kind of file." = "CliPeg không nén được loại tệp này.";
 "Try again from the photo's menu on the line." = "Hãy thử lại từ menu của ảnh trên dây trang trí.";
+"The file changed while it was being compressed." = "Tệp đã thay đổi trong khi đang nén.";
 "Could not restore the original" = "Không khôi phục được bản gốc";
 "Originals are kept for only %d days, and this one is already gone." = "Bản gốc chỉ được giữ %d ngày, bản này đã bị xoá.";
 "Originals are kept for only %d days, and these are already gone." = "Bản gốc chỉ được giữ %d ngày, các bản này đã bị xoá.";

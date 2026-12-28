@@ -155,7 +155,7 @@ extension Line {
             if stopped { OptimiseLog.shared.fail(id, nil); return }
             // Already small or not a kind CliPeg compresses: nothing to say.
             // An engine that failed or a file that went: the card says so.
-            let failed = result.skipped == .engineFailed || result.skipped == .missing
+            let failed = result.skipped == .engineFailed || result.skipped == .missing || result.skipped == .editing
             if failed {
                 log.error("Could not compress a new photo: \(result.skipped?.rawValue ?? "", privacy: .public)")
                 Trouble.say(L("Could not compress this file"), Self.why(result.skipped))
@@ -222,6 +222,7 @@ extension Line {
     static func why(_ skip: OptimiseResult.Skip?) -> String {
         switch skip {
         case .missing: L("The file was moved or deleted.")
+        case .editing: L("The file changed while it was being compressed.")
         case .unsupported: L("CliPeg cannot compress this kind of file.")
         default: L("Try again from the photo's menu on the line.")
         }

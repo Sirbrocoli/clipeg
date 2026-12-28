@@ -264,6 +264,7 @@
 "The file was moved or deleted." = "Le fichier a été déplacé ou supprimé.";
 "CliPeg cannot compress this kind of file." = "CliPeg ne peut pas compresser ce type de fichier.";
 "Try again from the photo's menu on the line." = "Réessayez depuis le menu de la photo sur la guirlande.";
+"The file changed while it was being compressed." = "Le fichier a changé pendant la compression.";
 "Could not restore the original" = "Impossible de restaurer l’original";
 "Originals are kept for only %d days, and this one is already gone." = "Les originaux ne sont gardés que %d jours, et celui-ci n’existe plus.";
 "Originals are kept for only %d days, and these are already gone." = "Les originaux ne sont gardés que %d jours, et ceux-ci n’existent plus.";

@@ -266,6 +266,7 @@
 "The file was moved or deleted." = "Fayl köçürülüb və ya silinib.";
 "CliPeg cannot compress this kind of file." = "CliPeg bu növ faylı sıxa bilmir.";
 "Try again from the photo's menu on the line." = "Girlyandadakı fotonun menyusundan yenidən cəhd edin.";
+"The file changed while it was being compressed." = "Fayl sıxılarkən dəyişdi.";
 "Could not restore the original" = "Orijinalı bərpa etmək olmadı";
 "Originals are kept for only %d days, and this one is already gone." = "Orijinallar yalnız %d gün saxlanır, bu artıq silinib.";
 "Originals are kept for only %d days, and these are already gone." = "Orijinallar yalnız %d gün saxlanır, bunlar artıq silinib.";

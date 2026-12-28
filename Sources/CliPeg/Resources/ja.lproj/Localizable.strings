@@ -264,6 +264,7 @@
 "The file was moved or deleted." = "ファイルが移動または削除されました。";
 "CliPeg cannot compress this kind of file." = "この種類のファイルは CliPeg で圧縮できません。";
 "Try again from the photo's menu on the line." = "ガーランドにある写真のメニューからもう一度お試しください。";
+"The file changed while it was being compressed." = "圧縮中にファイルが変更されました。";
 "Could not restore the original" = "元に戻せませんでした";
 "Originals are kept for only %d days, and this one is already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";
 "Originals are kept for only %d days, and these are already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";

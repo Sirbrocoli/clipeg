@@ -418,6 +418,81 @@ do {
     check(Optimiser.wasProduced(conv.out), "M2 the new JPEG is known as CliPeg's own")
 }
 
+// 1.0.1: an edit and the original survive whatever overlaps
+do {
+    // An edit saved while the engines run is what stays, whenever it lands.
+    let big = work.appendingPathComponent("race-big.png"), small = work.appendingPathComponent("race-small.png")
+    write(photo(1600, 1000), to: big, type: .png)
+    write(photo(700, 500), to: small, type: .png)
+    let edit = try Data(contentsOf: small)
+    let timed = work.appendingPathComponent("race-timed.png")
+    try fm.copyItem(at: big, to: timed)
+    let whole = Double(Optimiser.optimise(timed, level: .normal).ms) / 1000
+    for at in [0.2, 0.4, 0.6, 0.7, 0.8, 0.9] {
+        let url = work.appendingPathComponent("race-\(at).png")
+        try fm.copyItem(at: big, to: url)
+        let written = DispatchSemaphore(value: 0)
+        DispatchQueue.global().asyncAfter(deadline: .now() + whole * at) { try? edit.write(to: url); written.signal() }
+        let r = Optimiser.optimise(url, level: .normal)
+        written.wait()
+        check(size(url) == (700, 500), "an edit saved at \(at) of the way stays (\(size(url)), \(r.skipped.map(\.rawValue) ?? "changed"))")
+    }
+
+    // The same file from a card and from a batch: compressed once, and
+    // what is kept is the original.
+    for force in [false, true] {
+        let url = work.appendingPathComponent("both-\(force).png")
+        try fm.copyItem(at: big, to: url)
+        let original = try Data(contentsOf: url)
+        var results: [OptimiseResult] = []
+        let lock = NSLock(), group = DispatchGroup()
+        for (queue, forced) in [(Optimiser.liveQueue, force), (Optimiser.batchQueue, false)] {
+            queue.async(group: group) {
+                let r = Optimiser.optimise(url, level: .normal, force: forced)
+                lock.lock(); results.append(r); lock.unlock()
+            }
+        }
+        group.wait()
+        let done = results.filter(\.changed)
+        check(done.count == 1, "one file from both sides is compressed once (force \(force)): \(done.count)")
+        check(done.allSatisfy { $0.backup.flatMap { try? Data(contentsOf: $0) } == original }, "what is kept is the original (force \(force))")
+    }
+
+    // Both done at the very same moment, over and over.
+    let quick = work.appendingPathComponent("quick.png")
+    write(screenshot(500, 300), to: quick, type: .png)
+    let quickBytes = try Data(contentsOf: quick)
+    var twice = 0, wrong = 0
+    for n in 0..<40 {
+        let url = work.appendingPathComponent("quick-\(n).png")
+        try fm.copyItem(at: quick, to: url)
+        var results = [OptimiseResult?](repeating: nil, count: 2)
+        let lock = NSLock()
+        DispatchQueue.concurrentPerform(iterations: 2) { i in
+            let r = Optimiser.optimise(url, level: .light, force: i == 0)
+            lock.lock(); results[i] = r; lock.unlock()
+        }
+        let done = results.compactMap { $0 }.filter(\.changed)
+        if done.count != 1 { twice += 1 }
+        if !done.allSatisfy({ $0.backup.flatMap { try? Data(contentsOf: $0) } == quickBytes }) { wrong += 1 }
+    }
+    check(twice == 0 && wrong == 0, "both at the same moment, 40 times: \(twice) not once, \(wrong) kept the wrong original")
+
+    // Seven days for each original, not for the day's folder.
+    let now = Date()
+    let day = Optimiser.backupRoot.appendingPathComponent("2026-01-01", isDirectory: true)
+    let late = day.appendingPathComponent("late", isDirectory: true), old = day.appendingPathComponent("old", isDirectory: true)
+    for (folder, age) in [(late, 6 * 86_400.0 + 3600), (old, 7 * 86_400.0 + 60)] {
+        try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data([1]).write(to: folder.appendingPathComponent("a.png"))
+        try fm.setAttributes([.creationDate: now.addingTimeInterval(-age)], ofItemAtPath: folder.path)
+    }
+    try fm.setAttributes([.creationDate: now.addingTimeInterval(-7 * 86_400 - 60)], ofItemAtPath: day.path)
+    Optimiser.pruneBackups(now: now)
+    check(fm.fileExists(atPath: late.path), "an original of 6 days and an hour is kept")
+    check(!fm.fileExists(atPath: old.path), "an original older than 7 days goes")
+}
+
 // Something CliPeg does not handle, and a file that is gone
 let txt = work.appendingPathComponent("note.txt")
 try "hello".write(to: txt, atomically: true, encoding: .utf8)

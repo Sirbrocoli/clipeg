@@ -315,7 +315,7 @@ namespace CliPeg
             if (stop) lines.Add(L("Stopped"));
             int small = results.Count(r => r.Skipped == Skip.NotWorthIt || r.Skipped == Skip.AlreadyDone);
             // Gone before its turn counts as not compressed, as on the Mac.
-            int failed = results.Count(r => r.Skipped == Skip.EngineFailed || r.Skipped == Skip.Unsupported || r.Skipped == Skip.Missing);
+            int failed = results.Count(r => r.Skipped == Skip.EngineFailed || r.Skipped == Skip.Unsupported || r.Skipped == Skip.Missing || r.Skipped == Skip.Editing);
             if (small > 0) lines.Add(F("%d already small, left as they were", small));
             if (failed > 0) lines.Add(F("%d could not be compressed", failed));
             string title = changed.Count > 0

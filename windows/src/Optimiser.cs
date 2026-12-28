@@ -19,7 +19,7 @@ namespace CliPeg
     enum OptimiseLevel { Light, Normal, Strong }
     enum Transform { None, Halve, WebP }
     enum Kind { Png, Jpeg, Heic, Video, Gif, Pdf }
-    enum Skip { None, Unsupported, AlreadyDone, NotWorthIt, EngineFailed, Missing }
+    enum Skip { None, Unsupported, AlreadyDone, NotWorthIt, EngineFailed, Missing, Editing }
 
     /// What one file became.
     class Result
@@ -192,8 +192,22 @@ namespace CliPeg
         static bool Stopped => Job.Current != null && Job.Current.Cancelled;
 
         // ---------- Compressing ----------
+        /// A file saved by another app while the engines ran is compressed once more, from what it holds now;
+        /// changed again, it is left alone.
         public static Result Optimise(string path, OptimiseLevel level, bool convert = true, Transform transform = Transform.None, bool force = false)
         {
+            bool wasMarked = IsMarked(path);
+            var first = Attempt(path, level, convert, transform, force, wasMarked);
+            return first.Skipped == Skip.Editing ? Attempt(path, level, convert, transform, force, wasMarked) : first;
+        }
+
+        /// Held from the last look at a file to its new contents and mark: two that finish together would
+        /// both find the file as it was.
+        static readonly object replacing = new object();
+
+        static Result Attempt(string path, OptimiseLevel level, bool convert, Transform transform, bool force, bool wasMarked)
+        {
+            var before = Stamp(path);
             var watch = Stopwatch.StartNew();
             var kind = KindOf(path);
             long old = File.Exists(path) ? new FileInfo(path).Length : 0;
@@ -205,43 +219,66 @@ namespace CliPeg
             if (why0 != Skip.None) return Skipped(why0);
             if (kind == Kind.Heic && !convert && transform == Transform.None) return Skipped(Skip.NotWorthIt);
             if (Stopped) return Skipped(Skip.EngineFailed);
+            // Not the file the engines read any more: compressed meanwhile from elsewhere in CliPeg, or
+            // saved by another app.
+            Skip Overtaken()
+            {
+                if (!File.Exists(path)) return Skip.Missing;
+                if (!wasMarked && IsMarked(path)) return Skip.AlreadyDone;
+                return Stamp(path) == before ? Skip.None : Skip.Editing;
+            }
             var work = WorkFolder();
             try
             {
                 var enc = Encode(path, kind.Value, level, transform, convert, work);
                 // Stopped while the engines ran: the file stays as it was. Once it is being replaced it is
                 // finished, and kept for Restore.
-                if (enc == null || Stopped) return Skipped(Skip.EngineFailed);
-                long made = new FileInfo(enc.File).Length;
-                bool converts = !string.Equals(enc.Ext, Path.GetExtension(path).TrimStart('.'), StringComparison.OrdinalIgnoreCase);
-                if (!converts && transform == Transform.None && made > old * (1 - MinimumSaving)) return Skipped(Skip.NotWorthIt);
+                if (Stopped) return Skipped(Skip.EngineFailed);
+                lock (replacing)
+                {
+                    var late = Overtaken();
+                    if (late != Skip.None) return Skipped(late);
+                    if (enc == null) return Skipped(Skip.EngineFailed);
+                    long made = new FileInfo(enc.File).Length;
+                    bool converts = !string.Equals(enc.Ext, Path.GetExtension(path).TrimStart('.'), StringComparison.OrdinalIgnoreCase);
+                    if (!converts && transform == Transform.None && made > old * (1 - MinimumSaving)) return Skipped(Skip.NotWorthIt);
 
-                var dest = converts ? Unique(Path.ChangeExtension(path, enc.Ext)) : path;
-                var created = File.GetCreationTimeUtc(path);
-                var written = File.GetLastWriteTimeUtc(path);
-                string backup = null;
-                try
-                {
-                    backup = PutAside(path);
-                    Expect(dest);
-                    File.Copy(enc.File, dest, true);
-                    if (converts) File.Delete(path);
-                    try { File.SetCreationTimeUtc(dest, created); File.SetLastWriteTimeUtc(dest, written); } catch { }
+                    var dest = converts ? Unique(Path.ChangeExtension(path, enc.Ext)) : path;
+                    var created = File.GetCreationTimeUtc(path);
+                    var written = File.GetLastWriteTimeUtc(path);
+                    string backup = null;
+                    try
+                    {
+                        backup = PutAside(path);
+                        BeforeSwap?.Invoke(path);
+                        // Looked at last thing before it is replaced.
+                        late = Overtaken();
+                        if (late != Skip.None) { DropBackup(backup); return Skipped(late); }
+                        Expect(dest);
+                        Put(enc.File, dest);
+                        if (converts) File.Delete(path);
+                        try { File.SetCreationTimeUtc(dest, created); File.SetLastWriteTimeUtc(dest, written); } catch { }
+                    }
+                    catch (Exception e)
+                    {
+                        Log.Write("optimise", e);
+                        if (converts && File.Exists(path) && File.Exists(dest)) try { File.Delete(dest); } catch { }
+                        // The one put aside goes only when the original is surely whole.
+                        if (backup != null)
+                        {
+                            if (SameBytes(path, backup)) DropBackup(backup);
+                            else Log.Write("optimise", "the original is kept in " + backup);
+                        }
+                        return Skipped(Skip.EngineFailed);
+                    }
+                    Mark(dest);
+                    var st = Stamp(dest);
+                    return new Result
+                    {
+                        Src = path, Out = dest, Kind = kind, OldBytes = old, NewBytes = st.size, Backup = backup, Ms = (int)watch.ElapsedMilliseconds,
+                        Level = level, Transform = transform, Score = enc.Score, Guarded = enc.Guarded, MadeSize = st.size, MadeTicks = st.ticks,
+                    };
                 }
-                catch (Exception e)
-                {
-                    Log.Write("optimise", e);
-                    if (converts && File.Exists(path) && File.Exists(dest)) try { File.Delete(dest); } catch { }
-                    if (backup != null) try { Directory.Delete(Path.GetDirectoryName(backup), true); } catch { }
-                    return Skipped(Skip.EngineFailed);
-                }
-                Mark(dest);
-                var st = Stamp(dest);
-                return new Result
-                {
-                    Src = path, Out = dest, Kind = kind, OldBytes = old, NewBytes = st.size, Backup = backup, Ms = (int)watch.ElapsedMilliseconds,
-                    Level = level, Transform = transform, Score = enc.Score, Guarded = enc.Guarded, MadeSize = st.size, MadeTicks = st.ticks,
-                };
             }
             finally { try { Directory.Delete(work, true); } catch { } }
         }
@@ -250,6 +287,14 @@ namespace CliPeg
         /// A file edited since is the one compressed, so the edit stays.
         public static Result Remake(Result previous, OptimiseLevel level, Transform transform)
         {
+            var first = RemakeOnce(previous, level, transform);
+            // Edited meanwhile: once more, now from the edit.
+            return first.Skipped == Skip.Editing ? RemakeOnce(previous, level, transform) : first;
+        }
+
+        static Result RemakeOnce(Result previous, OptimiseLevel level, Transform transform)
+        {
+            var before = Stamp(previous.Out);
             var watch = Stopwatch.StartNew();
             var current = previous.Out;
             Result Same(Skip why) => new Result
@@ -275,17 +320,21 @@ namespace CliPeg
                 var dest = string.Equals(wanted, current, StringComparison.OrdinalIgnoreCase) ? current : Unique(wanted);
                 var created = File.GetCreationTimeUtc(current);
                 var written = File.GetLastWriteTimeUtc(current);
-                Expect(dest);
-                File.Copy(enc.File, dest, true);
-                if (!string.Equals(dest, current, StringComparison.OrdinalIgnoreCase)) try { File.Delete(current); } catch { }
-                try { File.SetCreationTimeUtc(dest, created); File.SetLastWriteTimeUtc(dest, written); } catch { }
-                Mark(dest);
-                var st = Stamp(dest);
-                return new Result
+                lock (replacing)
                 {
-                    Src = previous.Src, Out = dest, Kind = kind, OldBytes = previous.OldBytes, NewBytes = st.size, Backup = previous.Backup, Ms = (int)watch.ElapsedMilliseconds,
-                    Level = level, Transform = transform, Score = enc.Score, Guarded = enc.Guarded, MadeSize = st.size, MadeTicks = st.ticks,
-                };
+                    if (Stamp(current) != before) return Same(Skip.Editing);
+                    Expect(dest);
+                    Put(enc.File, dest);
+                    if (!string.Equals(dest, current, StringComparison.OrdinalIgnoreCase)) try { File.Delete(current); } catch { }
+                    try { File.SetCreationTimeUtc(dest, created); File.SetLastWriteTimeUtc(dest, written); } catch { }
+                    Mark(dest);
+                    var st = Stamp(dest);
+                    return new Result
+                    {
+                        Src = previous.Src, Out = dest, Kind = kind, OldBytes = previous.OldBytes, NewBytes = st.size, Backup = previous.Backup, Ms = (int)watch.ElapsedMilliseconds,
+                        Level = level, Transform = transform, Score = enc.Score, Guarded = enc.Guarded, MadeSize = st.size, MadeTicks = st.ticks,
+                    };
+                }
             }
             catch (Exception e) { Log.Write("remake", e); return Same(Skip.EngineFailed); }
             finally { try { Directory.Delete(work, true); } catch { } }
@@ -299,21 +348,67 @@ namespace CliPeg
             catch (Exception e) { Log.Write("compress", e); return new Result { Src = path, Out = path, Skipped = Skip.EngineFailed }; }
         }
 
-        /// The original back where it was; the smaller file goes. Returns the original's path.
+        /// The original back where it was; the smaller file goes, once the original is safely back.
         /// A file edited since CliPeg made it goes to the Recycle Bin instead, as on the Mac, so the edit is not lost.
+        /// A different file now at the original's place keeps it, and the original comes back beside it.
+        /// Returns where the original is now.
         public static string Restore(Result r)
         {
             if (!r.CanRestore) return null;
-            Expect(r.Src);
-            bool edited = IsEdited(r);
-            if (!string.Equals(r.Out, r.Src, StringComparison.OrdinalIgnoreCase) && File.Exists(r.Out))
+            bool samePlace = string.Equals(r.Out, r.Src, StringComparison.OrdinalIgnoreCase);
+            bool there = File.Exists(r.Out), edited = there && IsEdited(r);
+            DateTime? created = there ? File.GetCreationTimeUtc(r.Out) : (DateTime?)null;
+            var target = !samePlace && File.Exists(r.Src) ? Unique(r.Src) : r.Src;
+            Expect(target);
+            Put(r.Backup, target, () => { if (samePlace && edited) Recycle(target); });
+            foreach (var mark in new[] { MarkName, OldMarkName }) Native.DeleteFile(target + ":" + mark);
+            if (created != null) try { File.SetCreationTimeUtc(target, created.Value); } catch { }
+            if (!samePlace && there)
+                try { if (edited) Recycle(r.Out); else File.Delete(r.Out); } catch (Exception e) { Log.Write("restore", e); }
+            DropBackup(r.Backup);
+            return target;
+        }
+
+        /// For the self test: what happens just before the original is replaced.
+        public static Action<string> BeforeSwap;
+
+        /// A finished file in its place in one step: written whole beside it first, so whatever fails on the
+        /// way (a full disk, a USB stick pulled out) leaves what was there as it was.
+        static void Put(string made, string dest, Action ready = null)
+        {
+            var tmp = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(dest)), ".clipeg-" + Guid.NewGuid().ToString("N") + ".tmp");
+            try
             {
-                if (edited) Recycle(r.Out); else File.Delete(r.Out);
+                File.Copy(made, tmp);
+                using (var f = new FileStream(tmp, FileMode.Open, FileAccess.ReadWrite)) f.Flush(true); // on the disk, not on its way
+                // Who may open it stays as it was.
+                if (File.Exists(dest))
+                    try
+                    {
+                        var rights = File.GetAccessControl(dest, System.Security.AccessControl.AccessControlSections.Access);
+                        rights.SetAccessRuleProtection(rights.AreAccessRulesProtected, true);
+                        File.SetAccessControl(tmp, rights);
+                    }
+                    catch (Exception e) { Log.Write("rights", e.Message); }
+                ready?.Invoke();
+                Native.MoveOver(tmp, dest);
             }
-            else if (edited && File.Exists(r.Src)) Recycle(r.Src);
-            File.Copy(r.Backup, r.Src, true);
-            try { Directory.Delete(Path.GetDirectoryName(r.Backup), true); } catch { }
-            return r.Src;
+            finally { try { if (File.Exists(tmp)) File.Delete(tmp); } catch { } }
+        }
+
+        static void DropBackup(string backup) { try { Directory.Delete(Path.GetDirectoryName(backup), true); } catch { } }
+
+        static bool SameBytes(string a, string b)
+        {
+            try
+            {
+                using (var x = File.OpenRead(a)) using (var y = File.OpenRead(b))
+                {
+                    if (x.Length != y.Length) return false;
+                    using (var h = System.Security.Cryptography.SHA256.Create()) return h.ComputeHash(x).SequenceEqual(h.ComputeHash(y));
+                }
+            }
+            catch { return false; }
         }
 
         static void Recycle(string path)
@@ -464,9 +559,9 @@ namespace CliPeg
                 if (kind == Kind.Heic && !convert && t == Transform.None) return null;
                 if (kind == Kind.Heic) ext = "jpg";
                 bool jpegIn = t == Transform.None && kind == Kind.Jpeg;
-                lossless = () => jpegIn ? Jpeg(input, work) : Jpegli(input, 0.3, work);
+                lossless = () => jpegIn ? Jpeg(input, work) : Jpegli(input, 0.3, path, work);
                 if (level != OptimiseLevel.Light || !jpegIn)
-                    lossy = Jpegli(input, level == OptimiseLevel.Strong ? (kind == Kind.Heic ? 1.0 : (double?)null) : 0.7, work);
+                    lossy = Jpegli(input, level == OptimiseLevel.Strong ? (kind == Kind.Heic ? 1.0 : (double?)null) : 0.7, path, work);
             }
             if (lossy == null) { var o = lossless(); return o == null ? null : new Encoded { File = o, Ext = ext }; }
             // Kept as it was: the smaller of lossless and lossy, since lossy is not always smaller.
@@ -495,10 +590,36 @@ namespace CliPeg
             var o = New(work, "png", ".png");
             if (quality != null)
             {
-                if (Run("pngquant", "--quality", quality, "--speed", "1", "--force", "--output", o, "--", path) != 0) return null;
+                // pngquant converts colours to sRGB: a picture with its own profile is quantized without it
+                // and gets it back after.
+                var profile = PngChunks.Profile(File.ReadAllBytes(path));
+                if (profile != null && PngChunks.IsSrgb(profile)) profile = null;
+                var source = path;
+                if (profile != null)
+                {
+                    var bare = PngChunks.WithProfile(File.ReadAllBytes(path), null);
+                    if (bare == null) return null;
+                    File.WriteAllBytes(source = New(work, "raw", ".png"), bare);
+                }
+                if (Run("pngquant", "--quality", quality, "--speed", "1", "--force", "--output", o, "--", source) != 0) return null;
+                if (profile != null)
+                {
+                    var whole = PngChunks.WithProfile(File.ReadAllBytes(o), profile);
+                    if (whole == null) return null;
+                    File.WriteAllBytes(o, whole);
+                }
             }
             else File.Copy(path, o);
-            return Run("oxipng", "-q", "-o", "4", "--strip", "safe", o) == 0 ? o : null;
+            if (Run("oxipng", "-q", "-o", "4", "--strip", "safe", o) != 0) return null;
+            // Should oxipng leave the profile out, it goes back in (not into a grey picture: it is for RGB).
+            var kept = PngChunks.Profile(File.ReadAllBytes(path));
+            if (kept != null)
+            {
+                var small = File.ReadAllBytes(o);
+                bool grey = small.Length > 25 && (small[25] == 0 || small[25] == 4);
+                if (!grey && PngChunks.Profile(small) == null) File.WriteAllBytes(o, PngChunks.WithProfile(small, kept));
+            }
+            return o;
         }
 
         /// Lossless JPEG: Huffman tables and progressive scans only.
@@ -510,17 +631,69 @@ namespace CliPeg
             if (Run("jpegoptim", "-q", "--all-progressive", "--strip-none", "--overwrite", "--dest", dest, path) != 0) return null;
             var written = Path.Combine(dest, Path.GetFileName(path));
             File.Copy(File.Exists(written) ? written : path, o);
-            return o;
+            return KeepFacts(path, o, false) ? o : null;
         }
 
         /// jpegli at a Butteraugli distance (0.7: hard to tell apart), or quality 85 without one (strong).
-        static string Jpegli(string path, double? distance, string work)
+        static string Jpegli(string path, double? distance, string original, string work)
         {
             var o = New(work, "jpegli", ".jpg");
             var args = new List<string> { path, o };
             if (distance != null) { args.Add("-d"); args.Add(distance.Value.ToString(CultureInfo.InvariantCulture)); }
             else { args.Add("-q"); args.Add("85"); }
-            return Run("cjpegli", args.ToArray()) == 0 && File.Exists(o) ? o : null;
+            // Decoded first (HEIC, halved): it is stored upright now.
+            return Run("cjpegli", args.ToArray()) == 0 && File.Exists(o) && KeepFacts(original, o, original != path) ? o : null;
+        }
+
+        /// The way it was held, its date and its colours stay in the result; the place, the device and the rest
+        /// go. False when that could not be done: the result must not be used then.
+        static bool KeepFacts(string original, string made, bool upright)
+        {
+            try
+            {
+                var facts = KindOf(original) == Kind.Jpeg ? JpegMeta.Read(File.ReadAllBytes(original)) : HeicFacts(original);
+                if (upright) facts.Turn = 1;
+                File.WriteAllBytes(made, JpegMeta.Rewrite(File.ReadAllBytes(made), facts));
+                return true;
+            }
+            catch (Exception e) { Log.Write("metadata", e.Message + "; the original is kept"); return false; }
+        }
+
+        static PhotoFacts HeicFacts(string path)
+        {
+            var facts = new PhotoFacts();
+            try
+            {
+                using (var f = File.OpenRead(path))
+                {
+                    var m = BitmapDecoder.Create(f, BitmapCreateOptions.PreservePixelFormat | BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad).Frames[0].Metadata as BitmapMetadata;
+                    if (m != null && m.GetQuery("/ifd/{ushort=34665}/{ushort=36867}") is string t && Regex.IsMatch(t, @"^\d{4}:\d\d:\d\d \d\d:\d\d:\d\d")) facts.Dates[0x9003] = t.Substring(0, 19);
+                }
+            }
+            catch (Exception e) { Log.Write("metadata", "no date in the HEIC: " + e.Message); }
+            return facts;
+        }
+
+        /// The colour profile of a picture as a PNG chunk, or null.
+        static byte[] ProfileOf(string path)
+        {
+            try
+            {
+                switch (KindOf(path))
+                {
+                    case Kind.Png: return PngChunks.Profile(File.ReadAllBytes(path));
+                    case Kind.Jpeg: return PngChunks.FromIcc(JpegMeta.Profile(File.ReadAllBytes(path)));
+                    case Kind.Heic:
+                        using (var f = File.OpenRead(path))
+                        {
+                            var c = BitmapDecoder.Create(f, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad).Frames[0].ColorContexts?.FirstOrDefault();
+                            if (c == null) return null;
+                            using (var s = c.OpenProfileStream()) using (var m = new MemoryStream()) { s.CopyTo(m); return PngChunks.FromIcc(m.ToArray()); }
+                        }
+                }
+            }
+            catch (Exception e) { Log.Write("profile", e.Message); }
+            return null;
         }
 
         static string WebP(string path, OptimiseLevel level, bool photo, string work)
@@ -638,6 +811,8 @@ namespace CliPeg
                 var enc = new PngBitmapEncoder();
                 enc.Frames.Add(BitmapFrame.Create(img));
                 using (var s = File.Create(o)) enc.Save(s);
+                var profile = ProfileOf(path);
+                if (profile != null) File.WriteAllBytes(o, PngChunks.WithProfile(File.ReadAllBytes(o), profile));
                 return o;
             }
             catch (Exception e) { Log.Write("decode", path + ": " + e.Message); return null; }

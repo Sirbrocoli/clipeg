@@ -266,6 +266,7 @@
 "The file was moved or deleted." = "Файл перемещён или удалён.";
 "CliPeg cannot compress this kind of file." = "CliPeg не умеет сжимать файлы такого типа.";
 "Try again from the photo's menu on the line." = "Попробуйте снова через меню фото на гирлянде.";
+"The file changed while it was being compressed." = "Файл изменился во время сжатия.";
 "Could not restore the original" = "Не удалось восстановить оригинал";
 "Originals are kept for only %d days, and this one is already gone." = "Оригиналы хранятся только %d дней, этот уже удалён.";
 "Originals are kept for only %d days, and these are already gone." = "Оригиналы хранятся только %d дней, эти уже удалены.";

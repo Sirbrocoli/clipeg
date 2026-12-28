@@ -266,6 +266,7 @@
 "The file was moved or deleted." = "फ़ाइल खिसकाई या हटाई गई।";
 "CliPeg cannot compress this kind of file." = "CliPeg इस तरह की फ़ाइल छोटी नहीं कर सकता।";
 "Try again from the photo's menu on the line." = "बंदनवार पर टँगी फ़ोटो के मेन्यू से फिर से कोशिश करें।";
+"The file changed while it was being compressed." = "कंप्रेस करते समय फ़ाइल बदल गई।";
 "Could not restore the original" = "मूल फ़ाइल वापस नहीं लाई जा सकी";
 "Originals are kept for only %d days, and this one is already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, यह पहले ही हट चुकी है।";
 "Originals are kept for only %d days, and these are already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, ये पहले ही हट चुकी हैं।";

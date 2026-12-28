@@ -34,6 +34,8 @@ struct OptimiseResult: Codable {
     enum Kind: String, Codable { case png, jpeg, heic, video, gif, pdf }
     enum Skip: String, Codable {
         case unsupported, alreadyDone, notWorthIt, engineFailed, missing, notRestored
+        /// Saved by another app while the engines ran, twice in a row.
+        case editing
     }
 
     /// Where the original was, and where it goes back on Restore original.
@@ -140,12 +142,34 @@ enum Optimiser {
 
     /// - convert: HEIC becomes JPEG and MOV becomes MP4 (plan 9).
     /// - force: compress a file CliPeg already made, as from a photo's menu.
+    ///
+    /// A file saved by another app while the engines ran is compressed once
+    /// more, from what it holds now; changed again, it is left alone.
     static func optimise(_ given: URL, level: OptimiseLevel = .current, convert: Bool = true,
                          transform: OptimiseTransform = .none, force: Bool = false) -> OptimiseResult {
-        let start = Date()
-        let fm = FileManager.default
         // A shortcut stands for its file.
         let url = given.resolvingSymlinksInPath()
+        let wasMarked = isMarked(url)
+        let first = attempt(url, level: level, convert: convert, transform: transform, force: force, wasMarked: wasMarked)
+        guard first.skipped == .editing else { return first }
+        return attempt(url, level: level, convert: convert, transform: transform, force: force, wasMarked: wasMarked)
+    }
+
+    /// Held while a file is being replaced.
+    private static let replacing = NSLock()
+
+    /// What tells that a file is still the one read: its size, date and number.
+    private struct Identity: Equatable { let size: Int?, date: Date?, number: Int? }
+    private static func identity(_ url: URL) -> Identity {
+        let a = try? FileManager.default.attributesOfItem(atPath: url.path)
+        return Identity(size: a?[.size] as? Int, date: a?[.modificationDate] as? Date, number: a?[.systemFileNumber] as? Int)
+    }
+
+    private static func attempt(_ url: URL, level: OptimiseLevel, convert: Bool,
+                                transform: OptimiseTransform, force: Bool, wasMarked: Bool) -> OptimiseResult {
+        let start = Date()
+        let fm = FileManager.default
+        let before = identity(url)
         let old = fileSize(url)
         func skip(_ why: OptimiseResult.Skip) -> OptimiseResult {
             OptimiseResult(src: url, out: url, kind: kind(of: url), oldBytes: old ?? 0, newBytes: old ?? 0,
@@ -161,11 +185,22 @@ enum Optimiser {
         guard let work = workFolder(near: url) else { olog.error("No work folder"); return skip(.engineFailed) }
         defer { try? fm.removeItem(at: work) }
 
+        // Not the file the engines read any more: compressed meanwhile from
+        // elsewhere in CliPeg, or saved by another app.
+        func overtaken() -> OptimiseResult.Skip? {
+            guard fm.fileExists(atPath: url.path) else { return .missing }
+            if !wasMarked && isMarked(url) { return .alreadyDone }
+            return identity(url) == before ? nil : .editing
+        }
         guard let encoded = encode(url, kind: kind, level: level, transform: transform, convert: convert, work: work)
-        else { return skip(.engineFailed) }
+        else { return skip(stopped() ? .engineFailed : overtaken() ?? .engineFailed) }
         // Stopped while the engines ran: the file stays as it was. Once it
         // is being replaced it is finished, and kept for Restore.
         guard !stopped() else { return skip(.engineFailed) }
+        // From the last look to the new file and its mark, one at a time: two
+        // that finish together would both find the file as it was.
+        replacing.lock(); defer { replacing.unlock() }
+        if let why = overtaken() { return skip(why) }
         let new = fileSize(encoded.file) ?? 0
         let converts = encoded.ext.lowercased() != url.pathExtension.lowercased()
         if !converts && transform == .none && Double(new) > Double(old) * (1 - minimumSaving) { return skip(.notWorthIt) }
@@ -175,6 +210,11 @@ enum Optimiser {
         var backup: URL?
         do {
             backup = try putAside(url)
+            // Looked at last thing before it is replaced.
+            if let why = overtaken() {
+                if let backup { try? fm.removeItem(at: backup.deletingLastPathComponent()) }
+                return skip(why)
+            }
             expect(dest)
             if converts {
                 try fm.moveItem(at: encoded.file, to: dest)
@@ -187,7 +227,8 @@ enum Optimiser {
         } catch {
             // Whatever was half made goes; the original stays where it was.
             if converts, fm.fileExists(atPath: url.path) { try? fm.removeItem(at: dest) }
-            if let backup { try? fm.removeItem(at: backup.deletingLastPathComponent()) }
+            // The one put aside goes only when the original is surely whole.
+            if let backup, identity(url) == before { try? fm.removeItem(at: backup.deletingLastPathComponent()) }
             olog.error("Could not put the smaller file in place: \(error.localizedDescription, privacy: .public)")
             return skip(.engineFailed)
         }
@@ -204,9 +245,16 @@ enum Optimiser {
     /// one step. A file edited since CliPeg made it is the one compressed, so
     /// the edit stays. Nothing changes when the new file would be bigger.
     static func remake(_ previous: OptimiseResult, level: OptimiseLevel, transform: OptimiseTransform) -> OptimiseResult {
+        let first = remakeOnce(previous, level: level, transform: transform)
+        // Edited meanwhile: once more, now from the edit.
+        return first.skipped == .editing ? remakeOnce(previous, level: level, transform: transform) : first
+    }
+
+    private static func remakeOnce(_ previous: OptimiseResult, level: OptimiseLevel, transform: OptimiseTransform) -> OptimiseResult {
         let start = Date()
         let fm = FileManager.default
         let current = previous.out
+        let before = identity(current)
         func skip(_ why: OptimiseResult.Skip) -> OptimiseResult {
             var same = previous
             same = OptimiseResult(src: previous.src, out: current, kind: previous.kind, oldBytes: previous.oldBytes,
@@ -233,6 +281,8 @@ enum Optimiser {
         let wanted = previous.src.deletingPathExtension().appendingPathExtension(encoded.ext)
         let dest = wanted.path == current.path ? current : uniqueURL(wanted)
         let attributes = (try? fm.attributesOfItem(atPath: current.path)) ?? [:]
+        replacing.lock(); defer { replacing.unlock() }
+        guard identity(current) == before else { return skip(.editing) }
         do {
             expect(dest)
             if dest == current {
@@ -299,14 +349,21 @@ enum Optimiser {
         return target
     }
 
-    /// Originals older than a week are removed.
+    /// Originals older than a week are removed. Each has a folder of its own
+    /// inside its day's, and its week starts when it was put aside.
     static func pruneBackups(now: Date = Date()) {
         let fm = FileManager.default
-        guard let days = try? fm.contentsOfDirectory(at: backupRoot, includingPropertiesForKeys: [.creationDateKey]) else { return }
+        func inside(_ folder: URL) -> [URL] {
+            (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.creationDateKey], options: .skipsHiddenFiles)) ?? []
+        }
         let limit = now.addingTimeInterval(-Double(keepDays) * 86_400)
-        for day in days {
-            let made = (try? day.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? now
-            if made < limit { try? fm.removeItem(at: day) }
+        func isOld(_ url: URL) -> Bool {
+            ((try? url.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? now) < limit
+        }
+        for day in inside(backupRoot) {
+            for kept in inside(day) where isOld(kept) { try? fm.removeItem(at: kept) }
+            // A new day's folder may still be waiting for its first original.
+            if isOld(day), inside(day).isEmpty { try? fm.removeItem(at: day) }
         }
     }
 

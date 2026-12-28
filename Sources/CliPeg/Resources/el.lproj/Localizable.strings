@@ -264,6 +264,7 @@
 "The file was moved or deleted." = "Το αρχείο μετακινήθηκε ή διαγράφηκε.";
 "CliPeg cannot compress this kind of file." = "Το CliPeg δεν μπορεί να συμπιέσει αυτό το είδος αρχείου.";
 "Try again from the photo's menu on the line." = "Δοκιμάστε ξανά από το μενού της φωτογραφίας στη γιρλάντα.";
+"The file changed while it was being compressed." = "Το αρχείο άλλαξε κατά τη συμπίεση.";
 "Could not restore the original" = "Δεν ήταν δυνατή η επαναφορά του πρωτοτύπου";
 "Originals are kept for only %d days, and this one is already gone." = "Τα πρωτότυπα κρατούνται μόνο %d ημέρες και αυτό έχει ήδη διαγραφεί.";
 "Originals are kept for only %d days, and these are already gone." = "Τα πρωτότυπα κρατούνται μόνο %d ημέρες και αυτά έχουν ήδη διαγραφεί.";

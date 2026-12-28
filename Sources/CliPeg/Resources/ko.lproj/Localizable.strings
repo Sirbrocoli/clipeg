@@ -264,6 +264,7 @@
 "The file was moved or deleted." = "파일이 옮겨졌거나 지워졌습니다.";
 "CliPeg cannot compress this kind of file." = "클리펙이 용량을 줄일 수 없는 종류의 파일입니다.";
 "Try again from the photo's menu on the line." = "가랜드에 걸린 사진의 메뉴에서 다시 시도하십시오.";
+"The file changed while it was being compressed." = "용량을 줄이는 동안 파일이 바뀌었습니다.";
 "Could not restore the original" = "원본으로 되돌리지 못했습니다";
 "Originals are kept for only %d days, and this one is already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";
 "Originals are kept for only %d days, and these are already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";

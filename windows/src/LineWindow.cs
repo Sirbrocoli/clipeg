@@ -946,7 +946,7 @@ namespace CliPeg
                 text = "−" + Math.Round(r.Saving * 100) + "%";
                 sizes = Bytes(r.OldBytes) + " → " + Bytes(r.NewBytes);
             }
-            else if (r != null && (r.Skipped == Skip.EngineFailed || r.Skipped == Skip.Unsupported)) { text = "\uE7BA"; warn = true; }
+            else if (r != null && (r.Skipped == Skip.EngineFailed || r.Skipped == Skip.Unsupported || r.Skipped == Skip.Editing)) { text = "\uE7BA"; warn = true; }
             if (text == null) return new Border { IsHitTestVisible = false };
             var label = new TextBlock { Text = text, FontSize = 10.5, FontWeight = FontWeights.SemiBold, Foreground = Foreground, FontFamily = warn ? Icons : Text };
             if (item.Compressing) progressLabels[item.Id] = label;
@@ -1174,6 +1174,7 @@ namespace CliPeg
         static string Why(Skip? skip)
         {
             if (skip == Skip.Missing) return L("The file was moved or deleted.");
+            if (skip == Skip.Editing) return L("The file changed while it was being compressed.");
             if (skip == Skip.Unsupported) return L("CliPeg cannot compress this kind of file.");
             return L("Try again from the photo's menu on the line.");
         }

@@ -889,6 +889,17 @@ struct CheckFailed: Error { let message: String }
             let read = readText(sample.data(using: big5)!, languages: ["en-US"])
             try check(read == sample, "English Mac reads Big5 “\(sample)” as Chinese, not \(read ?? "nothing")")
         }
+        // One word alone, whose bytes are also Western signs and letters in turn.
+        for language in ["en-US", "ko-KR", "fr-FR", "ja-JP"] {
+            for sample in ["確定", "密碼", "登出", "刪除", "訊息", "台灣"] {
+                let read = readText(sample.data(using: big5)!, languages: [language])
+                try check(read == sample, "A \(language) Mac reads Big5 “\(sample)” as Chinese, not \(read ?? "nothing")")
+            }
+        }
+        for sample in ["\u{BD} cup", "\u{A9}CliPeg", "«Né»", "«Où»", "«A»", "\u{A3}5 \u{A3}6", "20°C \u{B1}2°C", "\u{A7}A \u{A7}B", "¡Olé!", "ÉTÉS", "\u{AE}Nestlé"] {
+            let read = readText(sample.data(using: .windowsCP1252)!, languages: ["en-US"])
+            try check(read == sample, "Western “\(sample)” stays as it is, not \(read ?? "nothing")")
+        }
         // Every letter of the common Korean set, next to a Latin letter and a digit.
         var right = 0, all = 0
         for lead in 0xB0...0xC8 {
