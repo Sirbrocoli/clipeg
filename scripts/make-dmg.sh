@@ -60,9 +60,22 @@ OSA
 
 chmod -Rf go-w "$MOUNT" || true
 sync
+# Finder writes this Mac's disk ID and temporary folder into .DS_Store. Blank
+# them and pack a new image from the files: the working image also keeps
+# deleted data and a log of file changes.
+if [ -f "$MOUNT/.DS_Store" ]; then
+  cp "$MOUNT/.DS_Store" "$STAGE/.DS_Store"
+  /usr/bin/python3 scripts/scrub-dsstore.py "$STAGE/.DS_Store"
+fi
 hdiutil detach -quiet "$MOUNT"
-rm -f "$DMG"
-hdiutil convert -quiet "$RW" -format UDZO -imagekey zlib-level=9 -o "$DMG"
+mkdir -p "$STAGE/.fseventsd"
+touch "$STAGE/.fseventsd/no_log"
+chmod -Rf go-w "$STAGE" || true
+hdiutil create -quiet -srcfolder "$STAGE" -volname "$NAME" -fs HFS+ -format UDZO -imagekey zlib-level=9 "$WORK/final.dmg"
+# Look through the whole finished image; stop if anything of this Mac is left.
+hdiutil convert -quiet "$WORK/final.dmg" -format UDTO -o "$WORK/check"
+/usr/bin/python3 scripts/scrub-dsstore.py --check "$WORK/check.cdr" "$WORK/final.dmg"
+mv -f "$WORK/final.dmg" "$DMG"
 rm -rf "$WORK"
 echo "Built $DMG"
 
