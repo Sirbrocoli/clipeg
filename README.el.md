@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Sirbrocoli/clipeg/releases/latest"><img alt="latest" src="https://img.shields.io/github/v/release/Sirbrocoli/clipeg?label=latest&labelColor=F5F3EF&color=F5F3EF"></a>
+  <a href="https://github.com/Sirbrocoli/clipeg/releases/latest"><img alt="latest" src="https://img.shields.io/github/v/release/Sirbrocoli/clipeg?label=latest&labelColor=F5F3EF&color=F5F3EF&cacheSeconds=3600"></a>
   <a href="https://github.com/Sirbrocoli/clipeg"><img alt="GitHub stars" src="https://img.shields.io/github/stars/Sirbrocoli/clipeg?label=stars&labelColor=F5F3EF&color=F5F3EF"></a>
   <img alt="macOS 14 ή νεότερο" src="https://img.shields.io/badge/macOS-14%2B-F5F3EF?labelColor=F5F3EF">
   <img alt="Windows 10 και 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-F5F3EF?labelColor=F5F3EF">
