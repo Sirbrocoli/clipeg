@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Comprimir uma pasta…";
+"Win: At the top of the screen" = "Quando o ponteiro para no topo da tela";
+"Win: Taskbar icon" = "Ícone da barra de tarefas";
+"Win: Start with Windows" = "Abrir ao iniciar o Windows";
+"Win: Compress in File Explorer" = "Comprimir pelo menu do Explorador de Arquivos";
+"Win: Edit in Paint" = "Editar no Paint";
+"Win: Show in File Explorer" = "Mostrar no Explorador de Arquivos";
+"Win: copy question" = "Imagens, textos e links que você copia também podem ser pendurados na guirlanda: o texto como nota, o link com o site. Eles ficam neste PC, e nada de um gerenciador de senhas é guardado. Altere quando quiser em Pendurar o que você copia, no menu do ícone da barra de tarefas.";
+"Win: shortcut taken" = "Outro app está usando %@. Escolha outro atalho no menu do CliPeg na barra de tarefas.";
+"Win: (unavailable)" = "(indisponível)";
+"Win: Red clothespin" = "Prendedor vermelho";
+"Win: Folder" = "Pasta";
+"Win: Link" = "Link";
+"Win: Text" = "Texto";
+"Win: %d characters" = "%d caracteres";
+"Win: saved files unreadable" = "Não foi possível ler os arquivos salvos, então o CliPeg começou do zero. Os originais ficaram ao lado:";
+"Win: edited copy" = "editado";
+"Win: saved files locked" = "Outro programa está com estes arquivos abertos, então o CliPeg não salvará neles até ser iniciado de novo:";
+"Win: Could not do that" = "Não foi possível fazer isso";
+"Win: Could not change the File Explorer menu" = "Não foi possível alterar o menu do Explorador de Arquivos";
+"Win: A window could not open" = "Não foi possível abrir uma janela";
+"Win: CliPeg did not answer" = "O CliPeg não respondeu";
+"Win: Quit CliPeg from its tray icon and open it again." = "Saia do CliPeg pelo ícone na bandeja e abra-o de novo.";
+"Win: The new version could not replace the old one" = "A nova versão não pôde substituir a anterior";
+"Win: The compression engines could not be unpacked" = "Não foi possível descompactar os motores de compressão";
+"Win: Up to 100,000 characters of text." = "Até 100.000 caracteres de texto.";

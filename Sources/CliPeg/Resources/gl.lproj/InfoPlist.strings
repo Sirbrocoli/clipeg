@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg vixía o cartafol onde macOS garda as túas capturas para pendurálas na grilanda.";
+"NSDocumentsFolderUsageDescription" = "CliPeg vixía o cartafol que escolliches para pendurar as imaxes novas na grilanda.";
+"NSDownloadsFolderUsageDescription" = "CliPeg vixía o cartafol que escolliches para pendurar as imaxes novas na grilanda.";

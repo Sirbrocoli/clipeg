@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "폴더 용량 줄이기…";
+"Win: At the top of the screen" = "포인터가 화면 맨 위에 머물 때";
+"Win: Taskbar icon" = "작업 표시줄 아이콘";
+"Win: Start with Windows" = "Windows 시작 때 켜기";
+"Win: Compress in File Explorer" = "파일 탐색기 메뉴에서 용량 줄이기";
+"Win: Edit in Paint" = "그림판에서 편집";
+"Win: Show in File Explorer" = "파일 탐색기에서 보기";
+"Win: copy question" = "복사한 이미지·글·링크도 가랜드에 걸 수 있습니다. 글은 메모로, 링크는 사이트와 함께 걸립니다. 모두 이 PC에만 남으며 암호 관리자에서 복사한 것은 걸지 않습니다. 작업 표시줄 아이콘 메뉴의 「복사한 것 걸기」에서 언제든 바꿀 수 있습니다.";
+"Win: shortcut taken" = "다른 앱이 %@ 단축키를 사용하고 있습니다. 작업 표시줄의 클리펙 메뉴에서 다른 단축키를 고르십시오.";
+"Win: (unavailable)" = "(사용할 수 없음)";
+"Win: Red clothespin" = "빨간 빨래집게";
+"Win: Folder" = "폴더";
+"Win: Link" = "링크";
+"Win: Text" = "텍스트";
+"Win: %d characters" = "%d자";
+"Win: saved files unreadable" = "저장된 가랜드나 설정을 읽지 못해 새로 시작합니다. 원래 파일은 같은 폴더에 남겼습니다:";
+"Win: edited copy" = "편집본";
+"Win: saved files locked" = "다른 프로그램이 이 파일을 열고 있어, 클리펙을 다시 켤 때까지 저장하지 않습니다:";
+"Win: Could not do that" = "그 일을 하지 못했습니다";
+"Win: Could not change the File Explorer menu" = "파일 탐색기 메뉴를 바꾸지 못했습니다";
+"Win: A window could not open" = "창을 띄우지 못했습니다";
+"Win: CliPeg did not answer" = "클리펙이 응답하지 않습니다";
+"Win: Quit CliPeg from its tray icon and open it again." = "트레이 아이콘에서 클리펙을 끝낸 뒤 다시 여십시오.";
+"Win: The new version could not replace the old one" = "새 판으로 옛 판을 바꾸지 못했습니다";
+"Win: The compression engines could not be unpacked" = "용량 줄이기 엔진을 풀지 못했습니다";
+"Win: Up to 100,000 characters of text." = "글은 10만 자까지 걸 수 있습니다.";

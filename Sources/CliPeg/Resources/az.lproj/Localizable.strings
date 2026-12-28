@@ -1,0 +1,272 @@
+/* Azerbaijani. Each key is the English text exactly as written in L("...")
+   in the code. Every language has the same keys; run
+   swift scripts/check-strings.swift to check. */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "Ekran şəkillərinizi CliPeg idarə etsin?";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "Ekran şəkilləri üzən miniatür olmadan, çəkdiyiniz an girlyandadan asılacaq və İş masanızda yığılıb qalmayacaq. Saxlamaq istədiyinizi qovluğa sürükləyin, istəmədiyinizi çarpazla atın. Bunu menyu panelindən söndürə bilərsiniz, CliPeg bağlananda isə ayarlarınız əvvəlki halına qayıdır.";
+"Turn on" = "Aktiv et";
+"Not now" = "İndi yox";
+"Hide line" = "Girlyandanı gizlət";
+"Show line" = "Girlyandanı göstər";
+"Take everything down" = "Hamısını girlyandadan yığ";
+"Put back" = "Girlyandaya geri as";
+"Screenshots" = "Ekran şəkilləri";
+"Handle screenshots" = "Ekran şəkillərini idarə et";
+"Screenshots hang instantly and skip the Desktop" = "Ekran şəkilləri dərhal asılır və İş masasına düşmür";
+"Copy each screenshot" = "Hər ekran şəklini kopyala";
+"Each new screenshot goes to the clipboard as it hangs" = "Hər yeni ekran şəkli asılarkən mübadilə buferinə kopyalanır";
+"Open screenshots folder" = "Ekran şəkilləri qovluğunu aç";
+"Open originals folder" = "Orijinallar qovluğunu aç";
+"Sounds" = "Səslər";
+"Open at login" = "Sistemə girişdə aç";
+"Check for Updates…" = "Yeniləmələri yoxla…";
+"Quit CliPeg" = "CliPeg-dən çıx";
+"Could not change the login setting" = "Giriş ayarını dəyişmək alınmadı";
+"Move CliPeg to the Applications folder and try again." = "CliPeg-ni Applications (Proqramlar) qovluğuna köçürün və yenidən cəhd edin.";
+"Keep on line" = "Girlyandada saxla";
+"As many as fit" = "Sığdığı qədər";
+"Also watch folders" = "Qovluqları da izlə";
+"Add Folder…" = "Qovluq əlavə et…";
+"Watch" = "İzlə";
+"Show “%@” in Finder" = "“%@” qovluğunu Finder-də göstər";
+"New images saved to this folder will hang on the line." = "Bu qovluğa saxlanan yeni şəkillər girlyandadan asılacaq.";
+"Shortcut" = "Qısayol";
+"Change Shortcut…" = "Qısayolu dəyiş…";
+"Change Shortcut" = "Qısayolu dəyiş";
+"None" = "Yoxdur";
+"Space" = "Boşluq";
+"Press the new shortcut" = "Yeni qısayolu basın";
+"Escape cancels. Delete removes the shortcut." = "Escape ləğv edir. Sil qısayolu silir.";
+"Size" = "Ölçü";
+"Small" = "Kiçik";
+"Medium" = "Orta";
+"Large" = "Böyük";
+"Bring the line down" = "Girlyandanı endir";
+"When the pointer rests in the menu bar" = "Göstərici menyu panelində dayananda";
+"When something new hangs" = "Yeni bir şey asılanda";
+"Over full screen apps" = "Tam ekran proqramların üzərində";
+"Hang what you copy" = "Kopyaladıqlarını as";
+"Hang what you copy too?" = "Kopyaladıqlarını da as?";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Kopyaladığınız şəkillər, mətnlər və keçidlər də girlyandadan asıla bilər: mətn qeyd kimi, keçid öz saytı ilə. Hamısı bu Mac-də qalır və parol sahəsindən heç nə saxlanmır. Menyu panelindəki Kopyaladıqlarını as bölməsindən istədiyiniz vaxt dəyişə bilərsiniz.";
+"Images" = "Şəkillər";
+"Text" = "Mətn";
+"Links" = "Keçidlər";
+"Images you copy hang on the line too" = "Kopyaladığınız şəkillər də girlyandadan asılır";
+"CliPeg, hanging copied images" = "CliPeg, kopyalanmış şəkilləri asır";
+"The line is empty" = "Girlyanda boşdur";
+"%d on the line" = "Girlyandada %d ədəd";
+
+/* GrabArea */
+"Copy" = "Kopyala";
+"Copy Path" = "Yolu kopyala";
+"Copy Paths" = "Yolları kopyala";
+"Open" = "Aç";
+"Open Link" = "Keçidi aç";
+"Quick Look" = "Tez baxış";
+"Markup" = "İşarələmə";
+"Show in Finder" = "Finder-də göstər";
+"Share…" = "Paylaş…";
+"Save to Desktop" = "İş masasında saxla";
+"Discard" = "At";
+"Take down" = "Girlyandadan götür";
+"Move to Trash" = "Zibil qutusuna at";
+"Take down everything to the left" = "Soldakıların hamısını götür";
+"Take down everything to the right" = "Sağdakıların hamısını götür";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "Ekran şəkli çəkin, burada asılacaq";
+
+/* PeggedView */
+"Copied" = "Kopyalandı";
+
+/* Pinning and holding photos */
+"Pin" = "Bərkit";
+"Unpin" = "Bərkitməni götür";
+"Hold" = "Əldə saxla";
+"Hang back" = "Girlyandaya qaytar";
+"Hang everything back" = "Hamısını girlyandaya qaytar";
+"Actual Size" = "Həqiqi ölçü";
+
+/* Selecting photos */
+"%d selected" = "%d foto seçilib";
+"Shift-click to select photos" = "Fotoları seçmək üçün Shift düyməsini basılı saxlayıb klikləyin";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "İş masasına saxla (yalnız CliPeg qovluğu və ya iş masası)";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "CliPeg sistemə girişdə açılsın?";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "CliPeg sistemə girəndə açılmır, ona görə də yenidən başladandan sonra siz onu yenidən açana qədər girlyanda görünmür.";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "Kopyaladığınız mətn də girlyandadan asılır";
+"Links you copy hang on the line too" = "Kopyaladığınız keçidlər də girlyandadan asılır";
+
+/* Searching the line */
+"Search the line" = "Girlyandada axtar";
+"%d of %d" = "%d / %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "Üzərinə gəldikdə böyüt";
+
+/* Screenshot location */
+"Screenshot location" = "Ekran şəkillərinin yeri";
+"Choose Folder…" = "Qovluq seç…";
+"CliPeg’s hidden folder" = "CliPeg-nin gizli qovluğu";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Seçdiyiniz qovluqda saxlanan ekran şəkilləri girlyandadan götürdükdə orada qalır.";
+"Could not use the screenshot folder" = "Ekran şəkilləri qovluğundan istifadə etmək mümkün olmadı";
+"Choose a writable folder and try again." = "Yazıla bilən bir qovluq seçin və yenidən cəhd edin.";
+
+/* Where the line comes down from */
+"Area" = "Sahə";
+"Middle of the menu bar" = "Menyu panelinin ortası";
+"Small middle" = "Dar orta";
+"Whole menu bar" = "Bütün menyu paneli";
+"Top left corner" = "Yuxarı sol künc";
+"Top right corner" = "Yuxarı sağ künc";
+"CliPeg icon only" = "Yalnız CliPeg ikonu";
+"Nowhere (shortcut only)" = "Heç yerdə (yalnız qısayol)";
+"Leave out the notch" = "Kəsiyi istisna et";
+"Delay" = "Gecikmə";
+"Short wait" = "Qısa";
+"Medium wait" = "Orta";
+"Long wait" = "Uzun";
+"Very long wait" = "Çox uzun";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Hissə əlavə etmək üçün panel boyunca sürüşdürün. Dəyişmək üçün hissəni və ya kənarlarını sürüşdürün; silmək üçün üzərinə klikləyib Delete düyməsini basın. Saxlamaq üçün Return, ləğv etmək üçün Esc.";
+
+/* When the line is full */
+"When the line is full" = "Girlyanda dolduqda";
+"Leave the oldest in its folder" = "Ən köhnəni öz qovluğunda saxla";
+"Move the oldest to the Trash" = "Ən köhnəni Zibil qutusuna köçür";
+
+/* Keep on line, your own number */
+"%d photos" = "%d şəkil";
+"Custom…" = "Fərdi…";
+"How many photos the line keeps, from 1 to 100." = "Girlyandanın saxladığı foto sayı, 1-dən 100-ə qədər.";
+"OK" = "OK";
+"Cancel" = "Ləğv et";
+
+/* Open With */
+"Open With" = "Bununla aç";
+"%@ (default)" = "%@ (standart)";
+"Other…" = "Digər…";
+
+/* Passwords */
+"Passwords" = "Parollar";
+"Off" = "Yox";
+"Keep hidden on the line for" = "Girlyandada gizli qalma müddəti";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "Parol menecerindən kopyaladığınız parollar girlyandada gizli və qısa müddətə asılır";
+
+/* Keep the line down */
+"Keep the line down" = "Girlyandanı aşağıda saxla";
+
+/* Keep on line, for how long */
+"For how long" = "Nə qədər müddətə";
+"Always" = "Həmişə";
+"How long a photo stays on the line, up to 30 days." = "Fotonun girlyandada qalma müddəti, 30 günə qədər.";
+"days" = "gün";
+"hours" = "saat";
+"minutes" = "dəqiqə";
+
+/* Only on this desktop */
+"Only on this desktop" = "Yalnız bu iş masasında";
+
+/* CliPeg: compressing and menu bar icon (machine translated, corrections welcome) */
+"%d already small, left as they were" = "Artıq kiçikdir, olduğu kimi saxlanıldı: %d";
+"%d could not be compressed" = "Sıxışdırıla bilmədi: %d";
+"%d files, %@ → %@" = "%d fayl, %@ → %@";
+"A quarter of the pixels, for a much smaller file" = "Piksellərin dörddə biri, xeyli kiçik fayl";
+"Already small" = "Artıq kiçikdir";
+"Compress" = "Sıxışdırma";
+"Compress %d files?" = "%d fayl sıxışdırılsın?";
+"Compress Files…" = "Faylları sıxışdır…";
+"Compress more strongly" = "Daha güclü sıxışdır";
+"Compressing %d of %d" = "Sıxışdırılır: %d / %d";
+"Compressing…" = "Sıxışdırılır…";
+"Convert to WebP" = "WebP formatına çevir";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "Hər fayl olduğu yerdə daha kiçik faylla əvəz olunur. Orijinallar 7 gün saxlanılır.";
+"For an hour" = "Bir saatlıq";
+"Half the width and height" = "En və hündürlüyü yarıya endir";
+"Hard to tell apart from the original" = "Orijinaldan seçmək çətindir";
+"Light" = "Yüngül";
+"Light (lossless)" = "Yüngül (itkisiz)";
+"New screenshots and copies hang as they are" = "Yeni ekran şəkilləri və surətlər olduğu kimi asılır";
+"Normal" = "Normal";
+"Normal (hard to tell apart)" = "Normal (seçmək çətindir)";
+"Nothing CliPeg can compress there" = "Orada CliPeg-nin sıxışdıra biləcəyi heç nə yoxdur";
+"Nothing got smaller" = "Heç bir fayl kiçilmədi";
+"Originals are kept for %d days" = "Orijinallar %d gün saxlanılır";
+"Pause compressing" = "Sıxışdırmaya fasilə ver";
+"Paused until %@" = "Bitmə vaxtı: %@";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "Şəkillər, yazılar, GIF və PDF faylları; içindəki hər şeylə qovluqlar";
+"Restore original" = "Orijinalı bərpa et";
+"Restore the %d just compressed" = "İndicə sıxışdırılan %d faylı bərpa et";
+"Resume compressing" = "Sıxışdırmanı davam etdir";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "PNG və ya JPEG faylından kiçikdir, amma bəzi tətbiqlər aça bilmir";
+"Smaller, with a loss you may see when you zoom in" = "Daha kiçik; böyütdükdə itki görünə bilər";
+"Stop compressing" = "Sıxışdırmanı dayandır";
+"Stopped" = "Dayandırıldı";
+"Strength" = "Güc";
+"Strong" = "Güclü";
+"Strong (smaller)" = "Güclü (daha kiçik)";
+"The same pixels, smaller files" = "Eyni piksellər, daha kiçik fayllar";
+"Until turned back on" = "Yenidən açılana qədər";
+"You can also drop files and folders on the menu bar icon" = "Faylları və qovluqları menyu zolağındakı ikonaya da ata bilərsən";
+"lossless" = "itkisiz";
+"Menu bar icon" = "Menyu zolağı ikonası";
+"Clothespin" = "Paltar sancağı";
+"Folded paper" = "Qatlanmış kağız";
+"Pegged paper" = "Sancaqlı kağız";
+"Clothesline" = "Girlyanda";
+"T-shirt" = "Futbolka";
+"Files" = "Fayllar";
+"Files you copy hang where they are, and are never compressed on their own" = "Kopyaladığınız fayllar yerində qalaraq girlyandadan asılır və avtomatik sıxılmır";
+"From iPhone and iPad" = "iPhone və iPad-dən";
+"What you copy on an iPhone or iPad hangs on the line too" = "iPhone və ya iPad-də kopyaladıqlarınız da girlyandadan asılır";
+"Deleted" = "Silinib";
+"Cannot read" = "Oxunmur";
+"Could not read the screenshot folder" = "Ekran şəkilləri qovluğunu oxumaq olmadı";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "CliPeg qovluğu yenidən oxuya bilənə qədər ekran şəkilləri asılmayacaq. Qovluğun yerində olduğunu yoxlayın və ya «Ekran şəkillərinin yeri» bölməsində başqa qovluq seçin.";
+"%d could not be restored" = "%d bərpa olunmadı";
+"Check that the files are not open in another app, then try again from the menu." = "Faylların başqa tətbiqdə açıq olmadığını yoxlayın, sonra menyudan yenidən cəhd edin.";
+"Could not read a watched folder" = "İzlənən qovluq oxunmadı";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "CliPeg onu yenidən oxuya bilənə qədər oradakı şəkillər asılmayacaq. Qovluğun yerində olduğunu və diskinin qoşulduğunu yoxlayın.";
+"%d could not be put back" = "%d element geri asıla bilmədi";
+"The Trash was emptied, or the file was moved." = "Səbət boşaldılıb və ya fayl köçürülüb.";
+"Markup could not be saved" = "İşarələmə saxlanıla bilmədi";
+"The picture on the line is unchanged." = "Girlyandadakı şəkil dəyişməyib.";
+"CliPeg could not save its records" = "CliPeg qeydlərini saxlaya bilmədi";
+"The disk may be full. What you see now is unchanged." = "Disk dolu ola bilər. İndi gördükləriniz dəyişmir.";
+"Only the first %d files were hung" = "Yalnız ilk %d fayl asıldı";
+"Something copied was too large to hang" = "Kopyalanan şey asmaq üçün çox böyük idi";
+"Up to 100,000 characters of text or 64 MB of image." = "Mətn üçün 100 000 simvola, şəkil üçün 64 MB-a qədər.";
+"What you copied could not be hung" = "Kopyaladığınızı asmaq olmadı";
+"(unavailable)" = "(əlçatan deyil)";
+"A keyboard shortcut is in use by another app" = "Klaviatura qısayolu başqa tətbiq tərəfindən istifadə olunur";
+"Choose another in the menu, under Shortcut." = "Menyuda Qısayol bölməsindən başqasını seçin.";
+"This recording cannot be trimmed" = "Bu yazını kəsmək olmur";
+"The trimmed recording could not be saved" = "Kəsilmiş yazını saxlamaq olmadı";
+"The recording on the line is unchanged." = "Girlyandadakı yazı dəyişməyib.";
+"Could not share" = "Paylaşmaq olmadı";
+"Appearance" = "Görünüş";
+"Same as System Settings" = "Sistem Ayarları kimi";
+"Appearance: System" = "Sistem";
+"Light appearance" = "İşıqlı";
+"Dark appearance" = "Tünd";
+"Light by day, dark at night" = "Gündüz işıqlı, gecə tünd";
+"Appearance: Day and night" = "Gecə-gündüz";
+"Light from 7:00 to 19:00" = "7:00-dan 19:00-a qədər işıqlı";
+
+/* 0.2.24 notices */
+"Could not open it" = "Açmaq olmadı";
+"No app opens this file, or it was moved or deleted." = "Bu faylı açan tətbiq yoxdur, ya da fayl köçürülüb və ya silinib.";
+"Could not copy it" = "Kopyalamaq olmadı";
+"The clipboard still has what was copied before." = "Mübadilə buferində əvvəl kopyalanan qalıb.";
+"Could not compress this file" = "Bu faylı sıxmaq olmadı";
+"The file was moved or deleted." = "Fayl köçürülüb və ya silinib.";
+"CliPeg cannot compress this kind of file." = "CliPeg bu növ faylı sıxa bilmir.";
+"Try again from the photo's menu on the line." = "Girlyandadakı fotonun menyusundan yenidən cəhd edin.";
+"Could not restore the original" = "Orijinalı bərpa etmək olmadı";
+"Originals are kept for only %d days, and this one is already gone." = "Orijinallar yalnız %d gün saxlanır, bu artıq silinib.";
+"Originals are kept for only %d days, and these are already gone." = "Orijinallar yalnız %d gün saxlanır, bunlar artıq silinib.";
+"Check that the file is not open in another app, then try again." = "Faylın başqa tətbiqdə açıq olmadığını yoxlayın və yenidən cəhd edin.";

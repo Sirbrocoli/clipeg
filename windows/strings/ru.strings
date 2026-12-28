@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Сжать папку…";
+"Win: At the top of the screen" = "Когда указатель задерживается у верхнего края экрана";
+"Win: Taskbar icon" = "Значок на панели задач";
+"Win: Start with Windows" = "Открывать при запуске Windows";
+"Win: Compress in File Explorer" = "Сжимать из меню Проводника";
+"Win: Edit in Paint" = "Изменить в Paint";
+"Win: Show in File Explorer" = "Показать в Проводнике";
+"Win: copy question" = "Скопированные изображения, текст и ссылки тоже можно вешать на гирлянду: текст — как заметку, ссылку — вместе с сайтом. Всё остаётся на этом ПК, а из менеджера паролей ничего не сохраняется. Изменить это можно в пункте «Вешать скопированное» в меню значка на панели задач.";
+"Win: shortcut taken" = "%@ уже использует другое приложение. Выберите другое сочетание в меню CliPeg на панели задач.";
+"Win: (unavailable)" = "(недоступно)";
+"Win: Red clothespin" = "Красная прищепка";
+"Win: Folder" = "Папка";
+"Win: Link" = "Ссылка";
+"Win: Text" = "Текст";
+"Win: %d characters" = "%d симв.";
+"Win: saved files unreadable" = "Не удалось прочитать сохранённые файлы, CliPeg начал заново. Оригиналы оставлены рядом:";
+"Win: edited copy" = "изменённый";
+"Win: saved files locked" = "Эти файлы открыты другой программой, поэтому CliPeg не будет сохранять в них до следующего запуска:";
+"Win: Could not do that" = "Не удалось выполнить";
+"Win: Could not change the File Explorer menu" = "Не удалось изменить меню Проводника";
+"Win: A window could not open" = "Не удалось открыть окно";
+"Win: CliPeg did not answer" = "CliPeg не отвечает";
+"Win: Quit CliPeg from its tray icon and open it again." = "Закройте CliPeg через значок в области уведомлений и откройте снова.";
+"Win: The new version could not replace the old one" = "Новая версия не смогла заменить старую";
+"Win: The compression engines could not be unpacked" = "Не удалось распаковать модули сжатия";
+"Win: Up to 100,000 characters of text." = "До 100 000 символов текста.";

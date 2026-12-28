@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg ekran şəkillərini girlyandadan asmaq üçün macOS-un onları saxladığı qovluğu izləyir.";
+"NSDocumentsFolderUsageDescription" = "CliPeg yeni şəkilləri girlyandadan asmaq üçün seçdiyin qovluğu izləyir.";
+"NSDownloadsFolderUsageDescription" = "CliPeg yeni şəkilləri girlyandadan asmaq üçün seçdiyin qovluğu izləyir.";

@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg surveille le dossier où macOS enregistre vos captures pour les accrocher à la guirlande.";
+"NSDocumentsFolderUsageDescription" = "CliPeg surveille le dossier que vous avez choisi pour accrocher les nouvelles images à la guirlande.";
+"NSDownloadsFolderUsageDescription" = "CliPeg surveille le dossier que vous avez choisi pour accrocher les nouvelles images à la guirlande.";

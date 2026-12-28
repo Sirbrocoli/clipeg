@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Compresser un dossier…";
+"Win: At the top of the screen" = "Quand le pointeur reste en haut de l’écran";
+"Win: Taskbar icon" = "Icône de la barre des tâches";
+"Win: Start with Windows" = "Ouvrir au démarrage de Windows";
+"Win: Compress in File Explorer" = "Compresser depuis le menu de l’Explorateur de fichiers";
+"Win: Edit in Paint" = "Modifier dans Paint";
+"Win: Show in File Explorer" = "Afficher dans l’Explorateur de fichiers";
+"Win: copy question" = "Les images, textes et liens que vous copiez peuvent aussi être accrochés à la guirlande : le texte comme une note, le lien avec son site. Ils restent sur ce PC, et rien n’est jamais repris d’un gestionnaire de mots de passe. Modifiable à tout moment dans « Accrocher ce que vous copiez », dans le menu de l’icône de la barre des tâches.";
+"Win: shortcut taken" = "Une autre app utilise %@. Choisissez un autre raccourci dans le menu de CliPeg de la barre des tâches.";
+"Win: (unavailable)" = "(indisponible)";
+"Win: Red clothespin" = "Pince à linge rouge";
+"Win: Folder" = "Dossier";
+"Win: Link" = "Lien";
+"Win: Text" = "Texte";
+"Win: %d characters" = "%d caractères";
+"Win: saved files unreadable" = "Les fichiers enregistrés étaient illisibles, CliPeg repart de zéro. Les originaux ont été gardés à côté :";
+"Win: edited copy" = "modifié";
+"Win: saved files locked" = "Ces fichiers sont ouverts par un autre programme ; CliPeg n’y enregistrera rien avant son prochain démarrage :";
+"Win: Could not do that" = "Opération impossible";
+"Win: Could not change the File Explorer menu" = "Impossible de modifier le menu de l’Explorateur de fichiers";
+"Win: A window could not open" = "Une fenêtre n’a pas pu s’ouvrir";
+"Win: CliPeg did not answer" = "CliPeg ne répond pas";
+"Win: Quit CliPeg from its tray icon and open it again." = "Quittez CliPeg depuis son icône de la zone de notification, puis rouvrez-le.";
+"Win: The new version could not replace the old one" = "La nouvelle version n’a pas pu remplacer l’ancienne";
+"Win: The compression engines could not be unpacked" = "Impossible d’extraire les moteurs de compression";
+"Win: Up to 100,000 characters of text." = "Jusqu’à 100 000 caractères de texte.";

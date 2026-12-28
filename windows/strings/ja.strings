@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "フォルダを圧縮…";
+"Win: At the top of the screen" = "ポインタが画面の上端にとどまったとき";
+"Win: Taskbar icon" = "タスクバーのアイコン";
+"Win: Start with Windows" = "Windows の起動時に開く";
+"Win: Compress in File Explorer" = "エクスプローラーのメニューから圧縮";
+"Win: Edit in Paint" = "ペイントで編集";
+"Win: Show in File Explorer" = "エクスプローラーで表示";
+"Win: copy question" = "コピーした画像・テキスト・リンクもガーランドに掛けられます。テキストはメモとして、リンクはサイトと一緒に掛かります。すべてこの PC にだけ残り、パスワードマネージャーからコピーしたものは掛けません。タスクバーのアイコンのメニュー「コピーしたものを掛ける」でいつでも変更できます。";
+"Win: shortcut taken" = "%@ は別のアプリが使っています。タスクバーの CliPeg メニューから別のショートカットを選んでください。";
+"Win: (unavailable)" = "(使用できません)";
+"Win: Red clothespin" = "赤い洗濯ばさみ";
+"Win: Folder" = "フォルダ";
+"Win: Link" = "リンク";
+"Win: Text" = "テキスト";
+"Win: %d characters" = "%d文字";
+"Win: saved files unreadable" = "保存したファイルを読み取れなかったため、新しく始めます。元のファイルは同じフォルダに残しました:";
+"Win: edited copy" = "編集版";
+"Win: saved files locked" = "これらのファイルは別のプログラムが開いているため、CliPegは次に起動するまで保存しません:";
+"Win: Could not do that" = "実行できませんでした";
+"Win: Could not change the File Explorer menu" = "エクスプローラーのメニューを変更できませんでした";
+"Win: A window could not open" = "ウインドウを開けませんでした";
+"Win: CliPeg did not answer" = "CliPeg が応答しません";
+"Win: Quit CliPeg from its tray icon and open it again." = "トレイアイコンから CliPeg を終了して、もう一度開いてください。";
+"Win: The new version could not replace the old one" = "新しいバージョンに置き換えられませんでした";
+"Win: The compression engines could not be unpacked" = "圧縮エンジンを展開できませんでした";
+"Win: Up to 100,000 characters of text." = "テキストは10万文字までです。";

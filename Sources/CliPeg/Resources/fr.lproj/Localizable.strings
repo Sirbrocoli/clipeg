@@ -1,0 +1,270 @@
+/* French. */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "Laisser CliPeg gérer vos captures d’écran ?";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "Les captures s’accrocheront à la guirlande dès que vous les prendrez, sans la vignette flottante, et ne s’entasseront plus sur votre bureau. Faites-en glisser une dans un dossier pour la garder, ou jetez-la avec la croix. Vous pouvez désactiver cette option depuis la barre des menus, et vos réglages reviennent quand vous quittez CliPeg.";
+"Turn on" = "Activer";
+"Not now" = "Plus tard";
+"Hide line" = "Masquer la guirlande";
+"Show line" = "Afficher la guirlande";
+"Take everything down" = "Tout décrocher";
+"Put back" = "Raccrocher";
+"Screenshots" = "Captures d’écran";
+"Handle screenshots" = "Gérer les captures d’écran";
+"Screenshots hang instantly and skip the Desktop" = "Les captures s’accrochent aussitôt et évitent le bureau";
+"Copy each screenshot" = "Copier chaque capture";
+"Each new screenshot goes to the clipboard as it hangs" = "Chaque nouvelle capture est copiée dans le presse-papiers dès qu’elle s’accroche";
+"Open screenshots folder" = "Ouvrir le dossier des captures";
+"Open originals folder" = "Ouvrir le dossier des originaux";
+"Sounds" = "Sons";
+"Open at login" = "Ouvrir à l’ouverture de session";
+"Check for Updates…" = "Rechercher les mises à jour…";
+"Quit CliPeg" = "Quitter CliPeg";
+"Could not change the login setting" = "Impossible de modifier l’ouverture à la connexion";
+"Move CliPeg to the Applications folder and try again." = "Placez CliPeg dans le dossier Applications, puis réessayez.";
+"Keep on line" = "Garder sur la guirlande";
+"As many as fit" = "Autant qu’il en tient";
+"Also watch folders" = "Surveiller aussi des dossiers";
+"Add Folder…" = "Ajouter un dossier…";
+"Watch" = "Surveiller";
+"Show “%@” in Finder" = "Afficher « %@ » dans le Finder";
+"New images saved to this folder will hang on the line." = "Les nouvelles images enregistrées dans ce dossier s’accrocheront à la guirlande.";
+"Shortcut" = "Raccourci";
+"Change Shortcut…" = "Modifier le raccourci…";
+"Change Shortcut" = "Modifier le raccourci";
+"None" = "Aucun";
+"Space" = "Espace";
+"Press the new shortcut" = "Appuyez sur le nouveau raccourci";
+"Escape cancels. Delete removes the shortcut." = "Échap annule. Effacer supprime le raccourci.";
+"Size" = "Taille";
+"Small" = "Petite";
+"Medium" = "Moyenne";
+"Large" = "Grande";
+"Bring the line down" = "Faire descendre la guirlande";
+"When the pointer rests in the menu bar" = "Quand le pointeur reste dans la barre des menus";
+"When something new hangs" = "Quand une nouvelle capture s’accroche";
+"Over full screen apps" = "Au-dessus des apps en plein écran";
+"Hang what you copy" = "Accrocher ce que vous copiez";
+"Hang what you copy too?" = "Accrocher aussi ce que vous copiez ?";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "Les images, le texte et les liens que vous copiez peuvent aussi s’accrocher à la guirlande : le texte comme une note, un lien avec son site. Ils restent sur ce Mac, et rien n’est jamais gardé d’un champ de mot de passe. Modifiez-le quand vous voulez dans Accrocher ce que vous copiez, dans la barre des menus.";
+"Images" = "Images";
+"Text" = "Texte";
+"Links" = "Liens";
+"Images you copy hang on the line too" = "Les images copiées s’accrochent aussi à la guirlande";
+"CliPeg, hanging copied images" = "CliPeg, accroche les images copiées";
+"The line is empty" = "La guirlande est vide";
+"%d on the line" = "%d sur la guirlande";
+
+/* GrabArea */
+"Copy" = "Copier";
+"Copy Path" = "Copier le chemin";
+"Copy Paths" = "Copier les chemins";
+"Open" = "Ouvrir";
+"Open Link" = "Ouvrir le lien";
+"Quick Look" = "Coup d’œil";
+"Markup" = "Annotation";
+"Show in Finder" = "Afficher dans le Finder";
+"Share…" = "Partager…";
+"Save to Desktop" = "Enregistrer sur le bureau";
+"Discard" = "Jeter";
+"Take down" = "Décrocher";
+"Move to Trash" = "Placer dans la corbeille";
+"Take down everything to the left" = "Tout décrocher à gauche";
+"Take down everything to the right" = "Tout décrocher à droite";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "Prenez une capture d’écran et elle s’accrochera ici";
+
+/* PeggedView */
+"Copied" = "Copié";
+
+/* Pinning and holding photos */
+"Pin" = "Épingler";
+"Unpin" = "Désépingler";
+"Hold" = "Garder en main";
+"Hang back" = "Remettre sur la guirlande";
+"Hang everything back" = "Tout remettre sur la guirlande";
+"Actual Size" = "Taille réelle";
+
+/* Selecting photos */
+"%d selected" = "Sélection : %d";
+"Shift-click to select photos" = "Maj-clic pour sélectionner des photos";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "Enregistrer sur le bureau (dossier CliPeg ou bureau uniquement)";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "Ouvrir CliPeg à l’ouverture de session ?";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "CliPeg ne s’ouvre pas quand vous ouvrez votre session : après un redémarrage, la guirlande n’est plus là tant que vous ne le rouvrez pas.";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "Le texte copié s’accroche aussi à la guirlande";
+"Links you copy hang on the line too" = "Les liens copiés s’accrochent aussi à la guirlande";
+
+/* Searching the line */
+"Search the line" = "Rechercher sur la guirlande";
+"%d of %d" = "%d sur %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "Agrandir au survol";
+
+/* Screenshot location */
+"Screenshot location" = "Emplacement des captures";
+"Choose Folder…" = "Choisir un dossier…";
+"CliPeg’s hidden folder" = "Dossier masqué de CliPeg";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "Les captures enregistrées dans un dossier de votre choix y restent quand vous les décrochez.";
+"Could not use the screenshot folder" = "Impossible d’utiliser le dossier des captures";
+"Choose a writable folder and try again." = "Choisissez un dossier accessible en écriture et réessayez.";
+
+/* Where the line comes down from */
+"Area" = "Zone";
+"Middle of the menu bar" = "Centre de la barre des menus";
+"Small middle" = "Centre étroit";
+"Whole menu bar" = "Toute la barre des menus";
+"Top left corner" = "Coin supérieur gauche";
+"Top right corner" = "Coin supérieur droit";
+"CliPeg icon only" = "Icône de CliPeg seulement";
+"Nowhere (shortcut only)" = "Nulle part (raccourci seulement)";
+"Leave out the notch" = "Exclure l’encoche";
+"Delay" = "Délai";
+"Short wait" = "Court";
+"Medium wait" = "Moyen";
+"Long wait" = "Long";
+"Very long wait" = "Très long";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "Faites glisser sur la barre pour ajouter une partie. Faites glisser une partie ou ses extrémités pour la modifier ; cliquez dessus et appuyez sur Supprimer pour l’enlever. Retour pour enregistrer, Échap pour annuler.";
+
+/* When the line is full */
+"When the line is full" = "Quand la guirlande est pleine";
+"Leave the oldest in its folder" = "Laisser la plus ancienne dans son dossier";
+"Move the oldest to the Trash" = "Placer la plus ancienne dans la corbeille";
+
+/* Keep on line, your own number */
+"%d photos" = "%d photos";
+"Custom…" = "Personnalisé…";
+"How many photos the line keeps, from 1 to 100." = "Combien de photos la guirlande garde, de 1 à 100.";
+"OK" = "OK";
+"Cancel" = "Annuler";
+
+/* Open With */
+"Open With" = "Ouvrir avec";
+"%@ (default)" = "%@ (par défaut)";
+"Other…" = "Autre…";
+
+/* Passwords */
+"Passwords" = "Mots de passe";
+"Off" = "Non";
+"Keep hidden on the line for" = "Masqués sur la guirlande pendant";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "Les mots de passe copiés depuis un gestionnaire de mots de passe s’accrochent masqués, et seulement un instant";
+
+/* Keep the line down */
+"Keep the line down" = "Garder la guirlande baissée";
+
+/* Keep on line, for how long */
+"For how long" = "Pendant combien de temps";
+"Always" = "Toujours";
+"How long a photo stays on the line, up to 30 days." = "Combien de temps une photo reste sur la guirlande, jusqu’à 30 jours.";
+"days" = "jours";
+"hours" = "heures";
+"minutes" = "minutes";
+
+/* Only on this desktop */
+"Only on this desktop" = "Seulement sur ce bureau";
+
+/* CliPeg: compressing and menu bar icon (machine translated, corrections welcome) */
+"%d already small, left as they were" = "%d déjà légers, laissés tels quels";
+"%d could not be compressed" = "%d n’ont pas pu être compressés";
+"%d files, %@ → %@" = "%d fichiers, %@ → %@";
+"A quarter of the pixels, for a much smaller file" = "Quatre fois moins de pixels, pour un fichier bien plus léger";
+"Already small" = "Déjà léger";
+"Compress" = "Compression";
+"Compress %d files?" = "Compresser %d fichiers ?";
+"Compress Files…" = "Compresser des fichiers…";
+"Compress more strongly" = "Compresser davantage";
+"Compressing %d of %d" = "Compression %d sur %d";
+"Compressing…" = "Compression…";
+"Convert to WebP" = "Convertir en WebP";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "Chaque fichier est remplacé sur place par un fichier plus léger. Les originaux sont conservés 7 jours.";
+"For an hour" = "Pendant une heure";
+"Half the width and height" = "Diviser largeur et hauteur par deux";
+"Hard to tell apart from the original" = "Difficile à distinguer de l’original";
+"Light" = "Légère";
+"Light (lossless)" = "Légère (sans perte)";
+"New screenshots and copies hang as they are" = "Les nouvelles captures et copies s’accrochent telles quelles";
+"Normal" = "Normale";
+"Normal (hard to tell apart)" = "Normale (difficile à distinguer)";
+"Nothing CliPeg can compress there" = "Rien que CliPeg puisse compresser ici";
+"Nothing got smaller" = "Aucun fichier n’a été allégé";
+"Originals are kept for %d days" = "Les originaux sont conservés %d jours";
+"Pause compressing" = "Suspendre la compression";
+"Paused until %@" = "En pause jusqu’à %@";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "Images, enregistrements, GIF et PDF ; dossiers avec tout leur contenu";
+"Restore original" = "Restaurer l’original";
+"Restore the %d just compressed" = "Restaurer les %d juste compressés";
+"Resume compressing" = "Reprendre la compression";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "Plus léger que PNG ou JPEG, mais certaines apps ne peuvent pas l’ouvrir";
+"Smaller, with a loss you may see when you zoom in" = "Plus léger, avec une perte visible en zoomant";
+"Stop compressing" = "Arrêter la compression";
+"Stopped" = "Arrêté";
+"Strength" = "Intensité";
+"Strong" = "Forte";
+"Strong (smaller)" = "Forte (plus léger)";
+"The same pixels, smaller files" = "Mêmes pixels, fichiers plus légers";
+"Until turned back on" = "Jusqu’à réactivation";
+"You can also drop files and folders on the menu bar icon" = "Vous pouvez aussi déposer des fichiers et dossiers sur l’icône de la barre des menus";
+"lossless" = "sans perte";
+"Menu bar icon" = "Icône de la barre des menus";
+"Clothespin" = "Pince à linge";
+"Folded paper" = "Papier plié";
+"Pegged paper" = "Papier pincé";
+"Clothesline" = "Guirlande";
+"T-shirt" = "T-shirt";
+"Files" = "Fichiers";
+"Files you copy hang where they are, and are never compressed on their own" = "Les fichiers copiés s’accrochent là où ils sont et ne sont jamais compressés d’eux-mêmes";
+"From iPhone and iPad" = "Depuis l’iPhone et l’iPad";
+"What you copy on an iPhone or iPad hangs on the line too" = "Ce que vous copiez sur un iPhone ou un iPad s’accroche aussi à la guirlande";
+"Deleted" = "Supprimé";
+"Cannot read" = "Illisible";
+"Could not read the screenshot folder" = "Impossible de lire le dossier des captures";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "Les captures ne seront plus accrochées tant que CliPeg ne pourra pas le relire. Vérifiez que le dossier existe ou choisissez-en un autre dans Emplacement des captures.";
+"%d could not be restored" = "%d n’ont pas pu être restaurés";
+"Check that the files are not open in another app, then try again from the menu." = "Vérifiez que les fichiers ne sont pas ouverts dans une autre app, puis réessayez depuis le menu.";
+"Could not read a watched folder" = "Impossible de lire un dossier surveillé";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "Ses images ne seront plus accrochées tant que CliPeg ne pourra pas le relire. Vérifiez que le dossier existe et que son disque est connecté.";
+"%d could not be put back" = "Impossible de raccrocher %d élément(s)";
+"The Trash was emptied, or the file was moved." = "La Corbeille a été vidée ou le fichier a été déplacé.";
+"Markup could not be saved" = "Impossible d’enregistrer l’annotation";
+"The picture on the line is unchanged." = "L’image de la guirlande n’a pas changé.";
+"CliPeg could not save its records" = "CliPeg n’a pas pu enregistrer ses données";
+"The disk may be full. What you see now is unchanged." = "Le disque est peut-être plein. Ce que vous voyez ne change pas.";
+"Only the first %d files were hung" = "Seuls les %d premiers fichiers ont été accrochés";
+"Something copied was too large to hang" = "L’élément copié était trop volumineux pour être accroché";
+"Up to 100,000 characters of text or 64 MB of image." = "Jusqu’à 100 000 caractères de texte ou 64 Mo d’image.";
+"What you copied could not be hung" = "Impossible d’accrocher ce que vous avez copié";
+"(unavailable)" = "(indisponible)";
+"A keyboard shortcut is in use by another app" = "Un raccourci clavier est utilisé par une autre app";
+"Choose another in the menu, under Shortcut." = "Choisissez-en un autre dans le menu, sous Raccourci.";
+"This recording cannot be trimmed" = "Impossible de raccourcir cet enregistrement";
+"The trimmed recording could not be saved" = "Impossible d’enregistrer l’enregistrement raccourci";
+"The recording on the line is unchanged." = "L’enregistrement de la guirlande n’a pas changé.";
+"Could not share" = "Partage impossible";
+"Appearance" = "Apparence";
+"Same as System Settings" = "Comme dans Réglages Système";
+"Appearance: System" = "Système";
+"Light appearance" = "Claire";
+"Dark appearance" = "Sombre";
+"Light by day, dark at night" = "Claire le jour, sombre la nuit";
+"Appearance: Day and night" = "Jour et nuit";
+"Light from 7:00 to 19:00" = "Claire de 7:00 à 19:00";
+
+/* 0.2.24 notices */
+"Could not open it" = "Impossible d’ouvrir";
+"No app opens this file, or it was moved or deleted." = "Aucune app n’ouvre ce fichier, ou il a été déplacé ou supprimé.";
+"Could not copy it" = "Impossible de copier";
+"The clipboard still has what was copied before." = "Le presse-papiers garde ce qui avait été copié avant.";
+"Could not compress this file" = "Impossible de compresser ce fichier";
+"The file was moved or deleted." = "Le fichier a été déplacé ou supprimé.";
+"CliPeg cannot compress this kind of file." = "CliPeg ne peut pas compresser ce type de fichier.";
+"Try again from the photo's menu on the line." = "Réessayez depuis le menu de la photo sur la guirlande.";
+"Could not restore the original" = "Impossible de restaurer l’original";
+"Originals are kept for only %d days, and this one is already gone." = "Les originaux ne sont gardés que %d jours, et celui-ci n’existe plus.";
+"Originals are kept for only %d days, and these are already gone." = "Les originaux ne sont gardés que %d jours, et ceux-ci n’existent plus.";
+"Check that the file is not open in another app, then try again." = "Vérifiez que le fichier n’est pas ouvert dans une autre app, puis réessayez.";

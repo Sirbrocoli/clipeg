@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Συμπίεση φακέλου…";
+"Win: At the top of the screen" = "Όταν ο δείκτης μένει στο πάνω άκρο της οθόνης";
+"Win: Taskbar icon" = "Εικονίδιο γραμμής εργασιών";
+"Win: Start with Windows" = "Άνοιγμα κατά την εκκίνηση των Windows";
+"Win: Compress in File Explorer" = "Συμπίεση από το μενού της Εξερεύνησης αρχείων";
+"Win: Edit in Paint" = "Επεξεργασία στο Paint";
+"Win: Show in File Explorer" = "Εμφάνιση στην Εξερεύνηση αρχείων";
+"Win: copy question" = "Εικόνες, κείμενα και σύνδεσμοι που αντιγράφετε μπορούν επίσης να κρεμαστούν στη γιρλάντα: το κείμενο ως σημείωση, ο σύνδεσμος με τον ιστότοπό του. Μένουν σε αυτόν τον υπολογιστή και τίποτα δεν κρατιέται από διαχειριστή κωδικών. Αλλάξτε το όποτε θέλετε στο «Κρέμασμα όσων αντιγράφετε» στο μενού του εικονιδίου της γραμμής εργασιών.";
+"Win: shortcut taken" = "Άλλη εφαρμογή χρησιμοποιεί το %@. Επιλέξτε άλλη συντόμευση από το μενού του CliPeg στη γραμμή εργασιών.";
+"Win: (unavailable)" = "(μη διαθέσιμο)";
+"Win: Red clothespin" = "Κόκκινο μανταλάκι";
+"Win: Folder" = "Φάκελος";
+"Win: Link" = "Σύνδεσμος";
+"Win: Text" = "Κείμενο";
+"Win: %d characters" = "%d χαρακτήρες";
+"Win: saved files unreadable" = "Τα αποθηκευμένα αρχεία δεν διαβάστηκαν, οπότε το CliPeg ξεκίνησε από την αρχή. Τα πρωτότυπα κρατήθηκαν δίπλα:";
+"Win: edited copy" = "επεξεργασμένο";
+"Win: saved files locked" = "Αυτά τα αρχεία είναι ανοιχτά σε άλλο πρόγραμμα, οπότε το CliPeg δεν θα αποθηκεύει σε αυτά μέχρι να ξεκινήσει ξανά:";
+"Win: Could not do that" = "Δεν ήταν δυνατό";
+"Win: Could not change the File Explorer menu" = "Δεν ήταν δυνατή η αλλαγή του μενού της Εξερεύνησης αρχείων";
+"Win: A window could not open" = "Δεν ήταν δυνατό να ανοίξει ένα παράθυρο";
+"Win: CliPeg did not answer" = "Το CliPeg δεν αποκρίθηκε";
+"Win: Quit CliPeg from its tray icon and open it again." = "Κλείστε το CliPeg από το εικονίδιό του στην περιοχή ειδοποιήσεων και ανοίξτε το ξανά.";
+"Win: The new version could not replace the old one" = "Η νέα έκδοση δεν μπόρεσε να αντικαταστήσει την παλιά";
+"Win: The compression engines could not be unpacked" = "Δεν ήταν δυνατή η αποσυμπίεση των μηχανών συμπίεσης";
+"Win: Up to 100,000 characters of text." = "Έως 100.000 χαρακτήρες κειμένου.";

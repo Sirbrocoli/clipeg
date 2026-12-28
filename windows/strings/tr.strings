@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Klasör sıkıştır…";
+"Win: At the top of the screen" = "İşaretçi ekranın üst kenarında beklediğinde";
+"Win: Taskbar icon" = "Görev çubuğu simgesi";
+"Win: Start with Windows" = "Windows başlarken aç";
+"Win: Compress in File Explorer" = "Dosya Gezgini menüsünden sıkıştır";
+"Win: Edit in Paint" = "Paint’te düzenle";
+"Win: Show in File Explorer" = "Dosya Gezgini’nde göster";
+"Win: copy question" = "Kopyaladığınız görseller, metinler ve bağlantılar da girlandaya asılabilir: metin not olarak, bağlantı sitesiyle birlikte. Hepsi bu bilgisayarda kalır ve parola yöneticisinden hiçbir şey alınmaz. Görev çubuğu simgesinin menüsündeki Kopyaladıklarını as bölümünden istediğiniz zaman değiştirebilirsiniz.";
+"Win: shortcut taken" = "%@ başka bir uygulama tarafından kullanılıyor. Görev çubuğundaki CliPeg menüsünden başka bir kısayol seçin.";
+"Win: (unavailable)" = "(kullanılamıyor)";
+"Win: Red clothespin" = "Kırmızı mandal";
+"Win: Folder" = "Klasör";
+"Win: Link" = "Bağlantı";
+"Win: Text" = "Metin";
+"Win: %d characters" = "%d karakter";
+"Win: saved files unreadable" = "Kaydedilen dosyalar okunamadı, CliPeg baştan başladı. Özgün dosyalar yanlarında bırakıldı:";
+"Win: edited copy" = "düzenlenmiş";
+"Win: saved files locked" = "Bu dosyalar başka bir program tarafından açık tutuluyor; CliPeg yeniden başlayana kadar onlara kaydetmeyecek:";
+"Win: Could not do that" = "Yapılamadı";
+"Win: Could not change the File Explorer menu" = "Dosya Gezgini menüsü değiştirilemedi";
+"Win: A window could not open" = "Bir pencere açılamadı";
+"Win: CliPeg did not answer" = "CliPeg yanıt vermedi";
+"Win: Quit CliPeg from its tray icon and open it again." = "CliPeg’den tepsi simgesiyle çıkın ve yeniden açın.";
+"Win: The new version could not replace the old one" = "Yeni sürüm eskisinin yerine geçemedi";
+"Win: The compression engines could not be unpacked" = "Sıkıştırma motorları açılamadı";
+"Win: Up to 100,000 characters of text." = "En fazla 100.000 karakter metin.";

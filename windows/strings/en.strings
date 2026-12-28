@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Compress a Folder…";
+"Win: At the top of the screen" = "When the pointer rests at the top of the screen";
+"Win: Taskbar icon" = "Taskbar icon";
+"Win: Start with Windows" = "Start with Windows";
+"Win: Compress in File Explorer" = "Compress from File Explorer’s menu";
+"Win: Edit in Paint" = "Edit in Paint";
+"Win: Show in File Explorer" = "Show in File Explorer";
+"Win: copy question" = "Images, text and links you copy can hang on the garland as well: text as a note, a link with its site. They stay on this PC, and nothing is ever kept from a password manager. Change it anytime under Hang what you copy in the taskbar icon’s menu.";
+"Win: shortcut taken" = "Another app is using %@. Choose another shortcut from CliPeg’s menu in the taskbar.";
+"Win: (unavailable)" = "(unavailable)";
+"Win: Red clothespin" = "Red clothespin";
+"Win: Folder" = "Folder";
+"Win: Link" = "Link";
+"Win: Text" = "Text";
+"Win: %d characters" = "%d characters";
+"Win: saved files unreadable" = "Saved files could not be read, so CliPeg started fresh. The originals were kept beside them:";
+"Win: edited copy" = "edited";
+"Win: saved files locked" = "These files are held open by another program, so CliPeg will not save to them until it starts again:";
+"Win: Could not do that" = "That did not work";
+"Win: Could not change the File Explorer menu" = "Could not change the File Explorer menu";
+"Win: A window could not open" = "A window could not open";
+"Win: CliPeg did not answer" = "CliPeg did not answer";
+"Win: Quit CliPeg from its tray icon and open it again." = "Quit CliPeg from its tray icon and open it again.";
+"Win: The new version could not replace the old one" = "The new version could not replace the old one";
+"Win: The compression engines could not be unpacked" = "The compression engines could not be unpacked";
+"Win: Up to 100,000 characters of text." = "Up to 100,000 characters of text.";

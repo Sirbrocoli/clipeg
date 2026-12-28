@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg, ekran görüntülerini girlandaya asmak için macOS’in onları kaydettiği klasörü izler.";
+"NSDocumentsFolderUsageDescription" = "CliPeg, yeni görselleri girlandaya asmak için seçtiğin klasörü izler.";
+"NSDownloadsFolderUsageDescription" = "CliPeg, yeni görselleri girlandaya asmak için seçtiğin klasörü izler.";

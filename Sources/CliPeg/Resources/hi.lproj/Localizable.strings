@@ -1,0 +1,272 @@
+/* Hindi. Each key is the English text exactly as written in L("...") in
+   the code. Every language has the same keys; run
+   swift scripts/check-strings.swift to check. */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "क्या CliPeg आपके स्क्रीनशॉट संभाले?";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "स्क्रीनशॉट लेते ही वे बंदनवार पर टँग जाएँगे, बिना तैरते थंबनेल के, और आपके डेस्कटॉप पर जमा नहीं होंगे। किसी को रखना हो तो उसे फ़ोल्डर में खींचें, या क्रॉस से हटा दें। आप इसे मेनू बार से बंद कर सकते हैं, और CliPeg बंद होने पर आपकी सेटिंग्स वापस आ जाती हैं।";
+"Turn on" = "चालू करें";
+"Not now" = "अभी नहीं";
+"Hide line" = "बंदनवार छिपाएँ";
+"Show line" = "बंदनवार दिखाएँ";
+"Take everything down" = "सब उतार दें";
+"Put back" = "वापस टाँगें";
+"Screenshots" = "स्क्रीनशॉट";
+"Handle screenshots" = "स्क्रीनशॉट संभालें";
+"Screenshots hang instantly and skip the Desktop" = "स्क्रीनशॉट तुरंत टँगते हैं और डेस्कटॉप पर नहीं जाते";
+"Copy each screenshot" = "हर स्क्रीनशॉट कॉपी करें";
+"Each new screenshot goes to the clipboard as it hangs" = "हर नया स्क्रीनशॉट टँगते ही क्लिपबोर्ड पर कॉपी हो जाता है";
+"Open screenshots folder" = "स्क्रीनशॉट फ़ोल्डर खोलें";
+"Open originals folder" = "मूल फ़ाइलों का फ़ोल्डर खोलें";
+"Sounds" = "आवाज़ें";
+"Open at login" = "लॉगिन पर खोलें";
+"Check for Updates…" = "अपडेट देखें…";
+"Quit CliPeg" = "CliPeg बंद करें";
+"Could not change the login setting" = "लॉगिन सेटिंग बदली नहीं जा सकी";
+"Move CliPeg to the Applications folder and try again." = "CliPeg को Applications फ़ोल्डर में ले जाएँ और फिर से कोशिश करें।";
+"Keep on line" = "बंदनवार पर रखें";
+"As many as fit" = "जितने आ सकें";
+"Also watch folders" = "फ़ोल्डर पर भी नज़र रखें";
+"Add Folder…" = "फ़ोल्डर जोड़ें…";
+"Watch" = "नज़र रखें";
+"Show “%@” in Finder" = "“%@” को Finder में दिखाएँ";
+"New images saved to this folder will hang on the line." = "इस फ़ोल्डर में सेव होने वाली नई तस्वीरें बंदनवार पर टँग जाएँगी।";
+"Shortcut" = "शॉर्टकट";
+"Change Shortcut…" = "शॉर्टकट बदलें…";
+"Change Shortcut" = "शॉर्टकट बदलें";
+"None" = "कोई नहीं";
+"Space" = "Space";
+"Press the new shortcut" = "नया शॉर्टकट दबाएँ";
+"Escape cancels. Delete removes the shortcut." = "Escape दबाने से रद्द होता है। Delete से शॉर्टकट हट जाता है।";
+"Size" = "आकार";
+"Small" = "छोटा";
+"Medium" = "मध्यम";
+"Large" = "बड़ा";
+"Bring the line down" = "बंदनवार नीचे लाएँ";
+"When the pointer rests in the menu bar" = "जब पॉइंटर मेनू बार में रुके";
+"When something new hangs" = "जब कुछ नया टँगे";
+"Over full screen apps" = "फ़ुल स्क्रीन ऐप्स के ऊपर";
+"Hang what you copy" = "जो कॉपी करें, उसे टाँगें";
+"Hang what you copy too?" = "जो कॉपी करें, उसे भी टाँगें?";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "आप जो तस्वीरें, टेक्स्ट और लिंक कॉपी करते हैं, वे भी बंदनवार पर टँग सकते हैं: टेक्स्ट एक नोट की तरह, लिंक अपनी साइट के साथ। सब कुछ इसी Mac पर रहता है, और पासवर्ड फ़ील्ड से कभी कुछ नहीं रखा जाता। इसे मेनू बार में ‘जो कॉपी करें, उसे टाँगें’ में कभी भी बदलें।";
+"Images" = "तस्वीरें";
+"Text" = "टेक्स्ट";
+"Links" = "लिंक";
+"Images you copy hang on the line too" = "आप जो तस्वीरें कॉपी करते हैं, वे भी बंदनवार पर टँगती हैं";
+"CliPeg, hanging copied images" = "CliPeg, कॉपी की गई तस्वीरें टाँग रहा है";
+"The line is empty" = "बंदनवार खाली है";
+"%d on the line" = "बंदनवार पर %d";
+
+/* GrabArea */
+"Copy" = "कॉपी करें";
+"Copy Path" = "पथ कॉपी करें";
+"Copy Paths" = "पथ कॉपी करें";
+"Open" = "खोलें";
+"Open Link" = "लिंक खोलें";
+"Quick Look" = "क्विक लुक";
+"Markup" = "मार्कअप";
+"Show in Finder" = "Finder में दिखाएँ";
+"Share…" = "शेयर करें…";
+"Save to Desktop" = "डेस्कटॉप पर सेव करें";
+"Discard" = "हटाएँ";
+"Take down" = "उतारें";
+"Move to Trash" = "ट्रैश में ले जाएँ";
+"Take down everything to the left" = "बाईं ओर का सब उतारें";
+"Take down everything to the right" = "दाईं ओर का सब उतारें";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "स्क्रीनशॉट लें, वह यहाँ टँग जाएगा";
+
+/* PeggedView */
+"Copied" = "कॉपी हो गया";
+
+/* Pinning and holding photos */
+"Pin" = "पिन करें";
+"Unpin" = "पिन हटाएँ";
+"Hold" = "हाथ में लें";
+"Hang back" = "बंदनवार पर लौटाएँ";
+"Hang everything back" = "सब बंदनवार पर लौटाएँ";
+"Actual Size" = "असली आकार";
+
+/* Selecting photos */
+"%d selected" = "चयनित: %d";
+"Shift-click to select photos" = "फ़ोटो चुनने के लिए Shift दबाकर क्लिक करें";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "डेस्कटॉप पर सहेजें (केवल CliPeg फ़ोल्डर या डेस्कटॉप)";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "क्या CliPeg लॉगिन पर खुले?";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "CliPeg लॉगिन करने पर नहीं खुलता, इसलिए रीस्टार्ट के बाद बंदनवार तब तक नहीं दिखता जब तक आप इसे फिर से नहीं खोलते।";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "आप जो टेक्स्ट कॉपी करते हैं, वह भी बंदनवार पर टँगता है";
+"Links you copy hang on the line too" = "आप जो लिंक कॉपी करते हैं, वे भी बंदनवार पर टँगते हैं";
+
+/* Searching the line */
+"Search the line" = "बंदनवार पर खोजें";
+"%d of %d" = "%2$d में से %1$d";
+
+/* Zoom on hover */
+"Zoom on hover" = "होवर पर बड़ा करें";
+
+/* Screenshot location */
+"Screenshot location" = "स्क्रीनशॉट का स्थान";
+"Choose Folder…" = "फ़ोल्डर चुनें…";
+"CliPeg’s hidden folder" = "CliPeg का छिपा फ़ोल्डर";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "आपके चुने हुए फ़ोल्डर में सहेजे गए स्क्रीनशॉट बंदनवार से उतारने पर भी वहीं रहते हैं।";
+"Could not use the screenshot folder" = "स्क्रीनशॉट फ़ोल्डर का उपयोग नहीं हो सका";
+"Choose a writable folder and try again." = "लिखने योग्य फ़ोल्डर चुनें और फिर से कोशिश करें।";
+
+/* Where the line comes down from */
+"Area" = "क्षेत्र";
+"Middle of the menu bar" = "मेनू बार का बीच";
+"Small middle" = "पतला बीच";
+"Whole menu bar" = "पूरा मेनू बार";
+"Top left corner" = "ऊपरी बायाँ कोना";
+"Top right corner" = "ऊपरी दायाँ कोना";
+"CliPeg icon only" = "सिर्फ़ CliPeg आइकन";
+"Nowhere (shortcut only)" = "कहीं नहीं (सिर्फ़ शॉर्टकट)";
+"Leave out the notch" = "नॉच को छोड़ दें";
+"Delay" = "देरी";
+"Short wait" = "कम";
+"Medium wait" = "मध्यम";
+"Long wait" = "ज़्यादा";
+"Very long wait" = "बहुत ज़्यादा";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "हिस्सा जोड़ने के लिए बार पर खींचें। बदलने के लिए किसी हिस्से या उसके किनारों को खींचें; हटाने के लिए उस पर क्लिक करके Delete दबाएँ। सेव करने के लिए Return, रद्द करने के लिए Esc।";
+
+/* When the line is full */
+"When the line is full" = "जब बंदनवार भर जाए";
+"Leave the oldest in its folder" = "सबसे पुराने को उसके फ़ोल्डर में छोड़ें";
+"Move the oldest to the Trash" = "सबसे पुराने को ट्रैश में ले जाएँ";
+
+/* Keep on line, your own number */
+"%d photos" = "%d फ़ोटो";
+"Custom…" = "कस्टम…";
+"How many photos the line keeps, from 1 to 100." = "बंदनवार पर कितनी फ़ोटो रहें, 1 से 100 तक।";
+"OK" = "ठीक है";
+"Cancel" = "रद्द करें";
+
+/* Open With */
+"Open With" = "इसके साथ खोलें";
+"%@ (default)" = "%@ (डिफ़ॉल्ट)";
+"Other…" = "अन्य…";
+
+/* Passwords */
+"Passwords" = "पासवर्ड";
+"Off" = "नहीं";
+"Keep hidden on the line for" = "बंदनवार पर छिपे रहें";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "पासवर्ड मैनेजर से कॉपी किए पासवर्ड छिपे हुए टँगते हैं, और बस थोड़ी देर के लिए";
+
+/* Keep the line down */
+"Keep the line down" = "बंदनवार नीचे ही रखें";
+
+/* Keep on line, for how long */
+"For how long" = "कितने समय तक";
+"Always" = "हमेशा";
+"How long a photo stays on the line, up to 30 days." = "कोई फ़ोटो बंदनवार पर कितनी देर रहे, 30 दिन तक।";
+"days" = "दिन";
+"hours" = "घंटे";
+"minutes" = "मिनट";
+
+/* Only on this desktop */
+"Only on this desktop" = "सिर्फ़ इसी डेस्कटॉप पर";
+
+/* CliPeg: compressing and menu bar icon (machine translated, corrections welcome) */
+"%d already small, left as they were" = "पहले से छोटी, जैसी थीं वैसी छोड़ी गईं: %d";
+"%d could not be compressed" = "संपीड़ित नहीं हो सकीं: %d";
+"%d files, %@ → %@" = "%d फ़ाइलें, %@ → %@";
+"A quarter of the pixels, for a much smaller file" = "एक-चौथाई पिक्सेल, बहुत छोटी फ़ाइल";
+"Already small" = "पहले से छोटी";
+"Compress" = "संपीड़न";
+"Compress %d files?" = "%d फ़ाइलें संपीड़ित करें?";
+"Compress Files…" = "फ़ाइलें संपीड़ित करें…";
+"Compress more strongly" = "और ज़्यादा संपीड़ित करें";
+"Compressing %d of %d" = "%2$d में से %1$d संपीड़ित हो रही है";
+"Compressing…" = "संपीड़ित हो रहा है…";
+"Convert to WebP" = "WebP में बदलें";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "हर फ़ाइल अपनी ही जगह एक छोटी फ़ाइल से बदल दी जाती है। मूल फ़ाइलें 7 दिन तक रखी जाती हैं।";
+"For an hour" = "एक घंटे के लिए";
+"Half the width and height" = "चौड़ाई और ऊँचाई आधी करें";
+"Hard to tell apart from the original" = "मूल से अलग पहचानना मुश्किल";
+"Light" = "हल्का";
+"Light (lossless)" = "हल्का (लॉसलेस)";
+"New screenshots and copies hang as they are" = "नए स्क्रीनशॉट और कॉपी जैसे हैं वैसे ही टँगते हैं";
+"Normal" = "सामान्य";
+"Normal (hard to tell apart)" = "सामान्य (पहचानना मुश्किल)";
+"Nothing CliPeg can compress there" = "वहाँ CliPeg के संपीड़ित करने लायक कुछ नहीं है";
+"Nothing got smaller" = "कोई फ़ाइल छोटी नहीं हुई";
+"Originals are kept for %d days" = "मूल फ़ाइलें %d दिन तक रखी जाती हैं";
+"Pause compressing" = "संपीड़न कुछ देर रोकें";
+"Paused until %@" = "%@ तक रुका है";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "तस्वीरें, रिकॉर्डिंग, GIF और PDF; फ़ोल्डर के अंदर की हर चीज़";
+"Restore original" = "मूल वापस लाएँ";
+"Restore the %d just compressed" = "अभी संपीड़ित की गई %d फ़ाइलें वापस लाएँ";
+"Resume compressing" = "संपीड़न फिर शुरू करें";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "PNG या JPEG से छोटी, पर कुछ ऐप इसे नहीं खोल पाते";
+"Smaller, with a loss you may see when you zoom in" = "और छोटी; ज़ूम करने पर अंतर दिख सकता है";
+"Stop compressing" = "संपीड़न बंद करें";
+"Stopped" = "रुक गया";
+"Strength" = "तीव्रता";
+"Strong" = "तेज़";
+"Strong (smaller)" = "तेज़ (और छोटी)";
+"The same pixels, smaller files" = "वही पिक्सेल, छोटी फ़ाइलें";
+"Until turned back on" = "फिर से चालू करने तक";
+"You can also drop files and folders on the menu bar icon" = "आप फ़ाइलें और फ़ोल्डर मेनू बार आइकन पर भी छोड़ सकते हैं";
+"lossless" = "लॉसलेस";
+"Menu bar icon" = "मेनू बार आइकन";
+"Clothespin" = "कपड़े की चिमटी";
+"Folded paper" = "मुड़ा हुआ कागज़";
+"Pegged paper" = "चिमटी में दबा कागज़";
+"Clothesline" = "बंदनवार";
+"T-shirt" = "टी-शर्ट";
+"Files" = "फ़ाइलें";
+"Files you copy hang where they are, and are never compressed on their own" = "कॉपी की गई फ़ाइलें अपनी जगह रहते हुए टँगती हैं और अपने आप छोटी नहीं होतीं";
+"From iPhone and iPad" = "iPhone और iPad से";
+"What you copy on an iPhone or iPad hangs on the line too" = "iPhone या iPad पर आप जो कॉपी करते हैं, वह भी बंदनवार पर टँगता है";
+"Deleted" = "हटाया गया";
+"Cannot read" = "पढ़ा नहीं जा सकता";
+"Could not read the screenshot folder" = "स्क्रीनशॉट फ़ोल्डर पढ़ा नहीं जा सका";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "जब तक CliPeg फ़ोल्डर फिर से नहीं पढ़ पाता, स्क्रीनशॉट नहीं टंगेंगे। देखें कि फ़ोल्डर मौजूद है, या स्क्रीनशॉट का स्थान में कोई और फ़ोल्डर चुनें।";
+"%d could not be restored" = "%d वापस नहीं लाए जा सके";
+"Check that the files are not open in another app, then try again from the menu." = "देखें कि फ़ाइलें किसी और ऐप में खुली न हों, फिर मेनू से दोबारा कोशिश करें।";
+"Could not read a watched folder" = "निगरानी वाला फ़ोल्डर पढ़ा नहीं जा सका";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "जब तक CliPeg इसे फिर से नहीं पढ़ पाता, इसकी तस्वीरें नहीं टंगेंगी। जाँचें कि फ़ोल्डर मौजूद है और उसकी डिस्क जुड़ी है।";
+"%d could not be put back" = "%d को वापस नहीं टाँगा जा सका";
+"The Trash was emptied, or the file was moved." = "ट्रैश खाली कर दिया गया या फ़ाइल हटा दी गई।";
+"Markup could not be saved" = "मार्कअप सहेजा नहीं जा सका";
+"The picture on the line is unchanged." = "बंदनवार पर चित्र नहीं बदला।";
+"CliPeg could not save its records" = "CliPeg अपने रिकॉर्ड सहेज नहीं सका";
+"The disk may be full. What you see now is unchanged." = "डिस्क भर गई हो सकती है। अभी जो दिख रहा है वह नहीं बदलेगा।";
+"Only the first %d files were hung" = "केवल पहली %d फ़ाइलें टाँगी गईं";
+"Something copied was too large to hang" = "कॉपी की गई चीज़ टाँगने के लिए बहुत बड़ी थी";
+"Up to 100,000 characters of text or 64 MB of image." = "पाठ 1,00,000 अक्षर तक या चित्र 64 MB तक।";
+"What you copied could not be hung" = "आपकी कॉपी की गई चीज़ टाँगी नहीं जा सकी";
+"(unavailable)" = "(उपलब्ध नहीं)";
+"A keyboard shortcut is in use by another app" = "कोई कीबोर्ड शॉर्टकट दूसरा ऐप इस्तेमाल कर रहा है";
+"Choose another in the menu, under Shortcut." = "मेनू में शॉर्टकट के नीचे दूसरा चुनें।";
+"This recording cannot be trimmed" = "यह रिकॉर्डिंग ट्रिम नहीं की जा सकती";
+"The trimmed recording could not be saved" = "ट्रिम की गई रिकॉर्डिंग सहेजी नहीं जा सकी";
+"The recording on the line is unchanged." = "बंदनवार पर रिकॉर्डिंग नहीं बदली।";
+"Could not share" = "शेयर नहीं हो सका";
+"Appearance" = "रूप";
+"Same as System Settings" = "सिस्टम सेटिंग्स के अनुसार";
+"Appearance: System" = "सिस्टम";
+"Light appearance" = "हल्का रंग";
+"Dark appearance" = "गहरा रंग";
+"Light by day, dark at night" = "दिन में हल्का, रात में गहरा";
+"Appearance: Day and night" = "दिन और रात";
+"Light from 7:00 to 19:00" = "7:00 से 19:00 तक हल्का";
+
+/* 0.2.24 notices */
+"Could not open it" = "खोला नहीं जा सका";
+"No app opens this file, or it was moved or deleted." = "इस फ़ाइल को खोलने वाला कोई ऐप नहीं है, या फ़ाइल हटाई या खिसकाई गई।";
+"Could not copy it" = "कॉपी नहीं हो सका";
+"The clipboard still has what was copied before." = "क्लिपबोर्ड में पहले कॉपी की गई चीज़ ही है।";
+"Could not compress this file" = "इस फ़ाइल को छोटा नहीं किया जा सका";
+"The file was moved or deleted." = "फ़ाइल खिसकाई या हटाई गई।";
+"CliPeg cannot compress this kind of file." = "CliPeg इस तरह की फ़ाइल छोटी नहीं कर सकता।";
+"Try again from the photo's menu on the line." = "बंदनवार पर टँगी फ़ोटो के मेन्यू से फिर से कोशिश करें।";
+"Could not restore the original" = "मूल फ़ाइल वापस नहीं लाई जा सकी";
+"Originals are kept for only %d days, and this one is already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, यह पहले ही हट चुकी है।";
+"Originals are kept for only %d days, and these are already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, ये पहले ही हट चुकी हैं।";
+"Check that the file is not open in another app, then try again." = "देखें कि फ़ाइल किसी दूसरे ऐप में खुली न हो, फिर से कोशिश करें।";

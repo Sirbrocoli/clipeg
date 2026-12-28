@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg 会查看 macOS 保存截图的文件夹，把新截图挂到彩带上。";
+"NSDocumentsFolderUsageDescription" = "CliPeg 会查看你选择的文件夹，把新图片挂到彩带上。";
+"NSDownloadsFolderUsageDescription" = "CliPeg 会查看你选择的文件夹，把新图片挂到彩带上。";

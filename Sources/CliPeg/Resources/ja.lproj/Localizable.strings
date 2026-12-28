@@ -1,0 +1,270 @@
+/* Japanese. */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "スクリーンショットをCliPegに任せますか？";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "スクリーンショットは撮った瞬間にガーランドに吊るされ、フローティングサムネールは表示されず、デスクトップにたまることもありません。残したいものはフォルダにドラッグし、いらないものは×で破棄します。この機能はメニューバーからオフにでき、CliPegを終了すると設定は元に戻ります。";
+"Turn on" = "オンにする";
+"Not now" = "今はしない";
+"Hide line" = "ガーランドを非表示";
+"Show line" = "ガーランドを表示";
+"Take everything down" = "すべて外す";
+"Put back" = "掛け直す";
+"Screenshots" = "スクリーンショット";
+"Handle screenshots" = "スクリーンショットを任せる";
+"Screenshots hang instantly and skip the Desktop" = "撮った瞬間に吊るされ、デスクトップを経由しません";
+"Copy each screenshot" = "スクリーンショットを毎回コピー";
+"Each new screenshot goes to the clipboard as it hangs" = "新しいスクリーンショットは吊るされると同時にクリップボードにコピーされます";
+"Open screenshots folder" = "スクリーンショットのフォルダを開く";
+"Open originals folder" = "元のファイルのフォルダを開く";
+"Sounds" = "サウンド";
+"Open at login" = "ログイン時に開く";
+"Check for Updates…" = "アップデートを確認…";
+"Quit CliPeg" = "CliPegを終了";
+"Could not change the login setting" = "ログイン時の設定を変更できませんでした";
+"Move CliPeg to the Applications folder and try again." = "CliPegを「アプリケーション」フォルダに移動してから、もう一度お試しください。";
+"Keep on line" = "ガーランドに残す数";
+"As many as fit" = "収まるだけ";
+"Also watch folders" = "フォルダも監視";
+"Add Folder…" = "フォルダを追加…";
+"Watch" = "監視";
+"Show “%@” in Finder" = "“%@”をFinderで表示";
+"New images saved to this folder will hang on the line." = "このフォルダに保存された新しい画像がガーランドに吊るされます。";
+"Shortcut" = "ショートカット";
+"Change Shortcut…" = "ショートカットを変更…";
+"Change Shortcut" = "ショートカットを変更";
+"None" = "なし";
+"Space" = "スペース";
+"Press the new shortcut" = "新しいショートカットを押してください";
+"Escape cancels. Delete removes the shortcut." = "escでキャンセル、deleteでショートカットを削除します。";
+"Size" = "サイズ";
+"Small" = "小";
+"Medium" = "中";
+"Large" = "大";
+"Bring the line down" = "ガーランドを降ろす";
+"When the pointer rests in the menu bar" = "ポインタがメニューバーにとどまったとき";
+"When something new hangs" = "新しいものが吊るされたとき";
+"Over full screen apps" = "フルスクリーンのアプリの上にも";
+"Hang what you copy" = "コピーしたものを吊るす";
+"Hang what you copy too?" = "コピーしたものも吊るしますか？";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "コピーした画像、テキスト、リンクもガーランドに吊るせます。テキストはメモとして、リンクはサイト名付きで。どれもこのMacの中だけに保存され、パスワード欄の内容が残ることはありません。メニューバーの「コピーしたものを吊るす」でいつでも変更できます。";
+"Images" = "画像";
+"Text" = "テキスト";
+"Links" = "リンク";
+"Images you copy hang on the line too" = "コピーした画像もガーランドに吊るされます";
+"CliPeg, hanging copied images" = "CliPeg、コピーした画像を吊るしています";
+"The line is empty" = "ガーランドは空です";
+"%d on the line" = "ガーランドに%d件";
+
+/* GrabArea */
+"Copy" = "コピー";
+"Copy Path" = "パスをコピー";
+"Copy Paths" = "パスをコピー";
+"Open" = "開く";
+"Open Link" = "リンクを開く";
+"Quick Look" = "クイックルック";
+"Markup" = "マークアップ";
+"Show in Finder" = "Finderで表示";
+"Share…" = "共有…";
+"Save to Desktop" = "デスクトップに保存";
+"Discard" = "破棄";
+"Take down" = "外す";
+"Move to Trash" = "ゴミ箱に入れる";
+"Take down everything to the left" = "左側をすべて外す";
+"Take down everything to the right" = "右側をすべて外す";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "スクリーンショットを撮ると、ここに吊るされます";
+
+/* PeggedView */
+"Copied" = "コピーしました";
+
+/* Pinning and holding photos */
+"Pin" = "ピン留め";
+"Unpin" = "ピン留めを外す";
+"Hold" = "手に取る";
+"Hang back" = "ガーランドに戻す";
+"Hang everything back" = "すべてガーランドに戻す";
+"Actual Size" = "実際のサイズ";
+
+/* Selecting photos */
+"%d selected" = "%d枚選択中";
+"Shift-click to select photos" = "Shiftキーを押しながらクリックして写真を選択";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "デスクトップに保存（CliPegフォルダまたはデスクトップのみ）";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "ログイン時にCliPegを開きますか？";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "CliPegはログイン時に開かないため、再起動するともう一度開くまでガーランドは表示されません。";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "コピーしたテキストもガーランドに吊るされます";
+"Links you copy hang on the line too" = "コピーしたリンクもガーランドに吊るされます";
+
+/* Searching the line */
+"Search the line" = "ガーランドを検索";
+"%d of %d" = "%d / %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "ポインタを重ねて拡大";
+
+/* Screenshot location */
+"Screenshot location" = "スクリーンショットの保存先";
+"Choose Folder…" = "フォルダを選択…";
+"CliPeg’s hidden folder" = "CliPegの隠しフォルダ";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "選んだフォルダに保存したスクリーンショットは、ガーランドから外してもそこに残ります。";
+"Could not use the screenshot folder" = "スクリーンショットのフォルダを使用できませんでした";
+"Choose a writable folder and try again." = "書き込み可能なフォルダを選んで、もう一度お試しください。";
+
+/* Where the line comes down from */
+"Area" = "領域";
+"Middle of the menu bar" = "メニューバーの中央";
+"Small middle" = "中央（狭く）";
+"Whole menu bar" = "メニューバー全体";
+"Top left corner" = "左上隅";
+"Top right corner" = "右上隅";
+"CliPeg icon only" = "CliPegアイコンのみ";
+"Nowhere (shortcut only)" = "なし（ショートカットのみ）";
+"Leave out the notch" = "ノッチを除く";
+"Delay" = "待ち時間";
+"Short wait" = "短い";
+"Medium wait" = "普通";
+"Long wait" = "長い";
+"Very long wait" = "とても長い";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "バーに沿ってドラッグすると部分を追加します。部分またはその端をドラッグすると変更、クリックしてDeleteキーを押すと削除します。Returnで保存、Escでキャンセル。";
+
+/* When the line is full */
+"When the line is full" = "ガーランドがいっぱいのとき";
+"Leave the oldest in its folder" = "いちばん古いものをフォルダに残す";
+"Move the oldest to the Trash" = "いちばん古いものをゴミ箱に入れる";
+
+/* Keep on line, your own number */
+"%d photos" = "%d枚";
+"Custom…" = "カスタム…";
+"How many photos the line keeps, from 1 to 100." = "ガーランドに残す写真の枚数（1〜100）。";
+"OK" = "OK";
+"Cancel" = "キャンセル";
+
+/* Open With */
+"Open With" = "このアプリケーションで開く";
+"%@ (default)" = "%@（デフォルト）";
+"Other…" = "その他…";
+
+/* Passwords */
+"Passwords" = "パスワード";
+"Off" = "オフ";
+"Keep hidden on the line for" = "ガーランドに伏せて残す時間";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "パスワード管理アプリからコピーしたパスワードは、伏せた状態で少しの間だけ吊るされます";
+
+/* Keep the line down */
+"Keep the line down" = "ガーランドを下ろしたままにする";
+
+/* Keep on line, for how long */
+"For how long" = "残す期間";
+"Always" = "無期限";
+"How long a photo stays on the line, up to 30 days." = "写真をガーランドに残す時間（最長30日）。";
+"days" = "日";
+"hours" = "時間";
+"minutes" = "分";
+
+/* Only on this desktop */
+"Only on this desktop" = "このデスクトップのみ";
+
+/* CliPeg: compressing and menu bar icon (machine translated, corrections welcome) */
+"%d already small, left as they were" = "%d個はすでに小さいためそのまま";
+"%d could not be compressed" = "%d個は圧縮できませんでした";
+"%d files, %@ → %@" = "%d個、%@ → %@";
+"A quarter of the pixels, for a much smaller file" = "画素数が4分の1になり、ファイルがずっと小さくなります";
+"Already small" = "すでに小さい";
+"Compress" = "圧縮";
+"Compress %d files?" = "%d個のファイルを圧縮しますか？";
+"Compress Files…" = "ファイルを圧縮…";
+"Compress more strongly" = "さらに強く圧縮";
+"Compressing %d of %d" = "%2$d個中%1$d個目を圧縮中";
+"Compressing…" = "圧縮中…";
+"Convert to WebP" = "WebPに変換";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "各ファイルはその場所で小さいファイルに置き換えられます。元のファイルは7日間保管されます。";
+"For an hour" = "1時間";
+"Half the width and height" = "縦横を半分に";
+"Hard to tell apart from the original" = "元の画像と見分けにくい画質で圧縮します";
+"Light" = "軽め";
+"Light (lossless)" = "軽め（無劣化）";
+"New screenshots and copies hang as they are" = "新しいスクリーンショットとコピーは圧縮せずにそのまま吊るします";
+"Normal" = "標準";
+"Normal (hard to tell apart)" = "標準（見分けにくい画質）";
+"Nothing CliPeg can compress there" = "CliPegで圧縮できるファイルがありません";
+"Nothing got smaller" = "小さくなったファイルはありません";
+"Originals are kept for %d days" = "元のファイルは%d日間保管されます";
+"Pause compressing" = "圧縮を一時停止";
+"Paused until %@" = "%@まで";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "画像・画面収録・GIF・PDFを圧縮します。フォルダを選ぶと中のファイルをすべて圧縮します";
+"Restore original" = "元に戻す";
+"Restore the %d just compressed" = "圧縮した%d個を元に戻す";
+"Resume compressing" = "圧縮を再開";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "PNGやJPEGより小さいものの、開けないアプリもあります";
+"Smaller, with a loss you may see when you zoom in" = "さらに小さくします。拡大すると違いが見えることがあります";
+"Stop compressing" = "圧縮を停止";
+"Stopped" = "停止しました";
+"Strength" = "強さ";
+"Strong" = "強め";
+"Strong (smaller)" = "強め（より小さく）";
+"The same pixels, smaller files" = "画素はそのままでファイルだけ小さくします";
+"Until turned back on" = "再びオンにするまで";
+"You can also drop files and folders on the menu bar icon" = "メニューバーのアイコンにファイルやフォルダをドロップすることもできます";
+"lossless" = "無劣化";
+"Menu bar icon" = "メニューバーのアイコン";
+"Clothespin" = "洗濯ばさみ";
+"Folded paper" = "折った紙";
+"Pegged paper" = "洗濯ばさみで留めた紙";
+"Clothesline" = "ガーランド";
+"T-shirt" = "Tシャツ";
+"Files" = "ファイル";
+"Files you copy hang where they are, and are never compressed on their own" = "コピーしたファイルは元の場所のまま吊るされ、自動では圧縮されません";
+"From iPhone and iPad" = "iPhone・iPadからのコピー";
+"What you copy on an iPhone or iPad hangs on the line too" = "iPhoneやiPadでコピーしたものもガーランドに吊るされます";
+"Deleted" = "削除済み";
+"Cannot read" = "読み取れません";
+"Could not read the screenshot folder" = "スクリーンショットのフォルダを読み取れませんでした";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "CliPegがフォルダを再び読み取れるまで、スクリーンショットは掛かりません。フォルダがあるか確認するか、「スクリーンショットの保存先」で別のフォルダを選んでください。";
+"%d could not be restored" = "%d個は元に戻せません";
+"Check that the files are not open in another app, then try again from the menu." = "ほかのアプリでファイルを開いていないか確認してから、メニューでもう一度お試しください。";
+"Could not read a watched folder" = "監視中のフォルダを読み取れませんでした";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "CliPegが再び読み取れるまで、このフォルダの画像は掛かりません。フォルダがあるか、ディスクが接続されているか確認してください。";
+"%d could not be put back" = "%d 件は掛け直せませんでした";
+"The Trash was emptied, or the file was moved." = "ゴミ箱が空にされたか、ファイルが移動されました。";
+"Markup could not be saved" = "マークアップを保存できませんでした";
+"The picture on the line is unchanged." = "ガーランドの画像は変わっていません。";
+"CliPeg could not save its records" = "CliPeg が記録を保存できませんでした";
+"The disk may be full. What you see now is unchanged." = "ディスクがいっぱいの可能性があります。今の表示は変わりません。";
+"Only the first %d files were hung" = "最初の %d 個のファイルだけを掛けました";
+"Something copied was too large to hang" = "コピーしたものが大きすぎて掛けられませんでした";
+"Up to 100,000 characters of text or 64 MB of image." = "テキストは10万文字、画像は64MBまでです。";
+"What you copied could not be hung" = "コピーしたものを掛けられませんでした";
+"(unavailable)" = "(使用できません)";
+"A keyboard shortcut is in use by another app" = "キーボードショートカットが他のアプリで使われています";
+"Choose another in the menu, under Shortcut." = "メニューの「ショートカット」で別のキーを選んでください。";
+"This recording cannot be trimmed" = "この録画はトリミングできません";
+"The trimmed recording could not be saved" = "トリミングした録画を保存できませんでした";
+"The recording on the line is unchanged." = "ガーランドの録画は変わっていません。";
+"Could not share" = "共有できませんでした";
+"Appearance" = "外観モード";
+"Same as System Settings" = "システム設定に合わせる";
+"Appearance: System" = "システム";
+"Light appearance" = "ライト";
+"Dark appearance" = "ダーク";
+"Light by day, dark at night" = "昼はライト、夜はダーク";
+"Appearance: Day and night" = "昼夜";
+"Light from 7:00 to 19:00" = "7:00から19:00まではライト";
+
+/* 0.2.24 notices */
+"Could not open it" = "開けませんでした";
+"No app opens this file, or it was moved or deleted." = "このファイルを開けるアプリがないか、ファイルが移動または削除されました。";
+"Could not copy it" = "コピーできませんでした";
+"The clipboard still has what was copied before." = "クリップボードには前にコピーしたものがそのまま残っています。";
+"Could not compress this file" = "このファイルを圧縮できませんでした";
+"The file was moved or deleted." = "ファイルが移動または削除されました。";
+"CliPeg cannot compress this kind of file." = "この種類のファイルは CliPeg で圧縮できません。";
+"Try again from the photo's menu on the line." = "ガーランドにある写真のメニューからもう一度お試しください。";
+"Could not restore the original" = "元に戻せませんでした";
+"Originals are kept for only %d days, and this one is already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";
+"Originals are kept for only %d days, and these are already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";
+"Check that the file is not open in another app, then try again." = "ほかのアプリでファイルを開いていないか確認してから、もう一度お試しください。";

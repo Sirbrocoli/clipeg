@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Comprimir un cartafol…";
+"Win: At the top of the screen" = "Cando o punteiro se detén na parte superior da pantalla";
+"Win: Taskbar icon" = "Icona da barra de tarefas";
+"Win: Start with Windows" = "Abrir ao iniciar Windows";
+"Win: Compress in File Explorer" = "Comprimir desde o menú do Explorador de ficheiros";
+"Win: Edit in Paint" = "Editar en Paint";
+"Win: Show in File Explorer" = "Amosar no Explorador de ficheiros";
+"Win: copy question" = "As imaxes, textos e ligazóns que copies tamén se poden colgar no tendal: o texto como nota e a ligazón co seu sitio. Quedan neste PC e nunca se garda nada dun xestor de contrasinais. Podes cambialo cando queiras en Colgar o que copias, no menú da icona da barra de tarefas.";
+"Win: shortcut taken" = "Outra app está a usar %@. Escolle outro atallo no menú de CliPeg da barra de tarefas.";
+"Win: (unavailable)" = "(non dispoñible)";
+"Win: Red clothespin" = "Pinza vermella";
+"Win: Folder" = "Cartafol";
+"Win: Link" = "Ligazón";
+"Win: Text" = "Texto";
+"Win: %d characters" = "%d caracteres";
+"Win: saved files unreadable" = "Non se puideron ler os ficheiros gardados, así que CliPeg comezou de cero. Os orixinais quedaron ao lado:";
+"Win: edited copy" = "editado";
+"Win: saved files locked" = "Outro programa ten abertos estes ficheiros, así que CliPeg non gardará neles ata que volva iniciarse:";
+"Win: Could not do that" = "Non se puido facer";
+"Win: Could not change the File Explorer menu" = "Non se puido cambiar o menú do Explorador de ficheiros";
+"Win: A window could not open" = "Non se puido abrir unha xanela";
+"Win: CliPeg did not answer" = "CliPeg non respondeu";
+"Win: Quit CliPeg from its tray icon and open it again." = "Sae de CliPeg desde a súa icona da bandexa e ábreo de novo.";
+"Win: The new version could not replace the old one" = "A nova versión non puido substituír a anterior";
+"Win: The compression engines could not be unpacked" = "Non se puideron desempaquetar os motores de compresión";
+"Win: Up to 100,000 characters of text." = "Ata 100.000 caracteres de texto.";

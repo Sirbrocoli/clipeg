@@ -1,0 +1,270 @@
+/* Korean. */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "클리펙이 스크린샷을 관리하도록 하시겠습니까?";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "스크린샷을 찍는 즉시 플로팅 썸네일 없이 가랜드에 걸리며, 데스크탑에 쌓이지 않습니다. 보관하려면 폴더로 드래그하고, 버리려면 X 버튼을 클릭하십시오. 메뉴 막대에서 언제든 끌 수 있으며, 클리펙을 종료하면 원래 설정으로 돌아갑니다.";
+"Turn on" = "켜기";
+"Not now" = "나중에";
+"Hide line" = "가랜드 가리기";
+"Show line" = "가랜드 보기";
+"Take everything down" = "모두 걷어내기";
+"Put back" = "다시 걸기";
+"Screenshots" = "스크린샷";
+"Handle screenshots" = "스크린샷 관리";
+"Screenshots hang instantly and skip the Desktop" = "스크린샷이 바로 걸리며 데스크탑을 거치지 않습니다";
+"Copy each screenshot" = "스크린샷마다 복사";
+"Each new screenshot goes to the clipboard as it hangs" = "새 스크린샷이 걸리면 바로 클립보드에 복사됩니다";
+"Open screenshots folder" = "스크린샷 폴더 열기";
+"Open originals folder" = "원본 폴더 열기";
+"Sounds" = "사운드";
+"Open at login" = "로그인 시 열기";
+"Check for Updates…" = "업데이트 확인…";
+"Quit CliPeg" = "클리펙 종료";
+"Could not change the login setting" = "로그인 설정을 변경할 수 없음";
+"Move CliPeg to the Applications folder and try again." = "클리펙을 응용 프로그램 폴더로 옮긴 다음 다시 시도하십시오.";
+"Keep on line" = "가랜드에 남길 개수";
+"As many as fit" = "들어가는 만큼";
+"Also watch folders" = "다른 폴더도 지켜보기";
+"Add Folder…" = "폴더 추가…";
+"Watch" = "지켜보기";
+"Show “%@” in Finder" = "Finder에서 ‘%@’ 보기";
+"New images saved to this folder will hang on the line." = "이 폴더에 새로 저장되는 이미지가 가랜드에 걸립니다.";
+"Shortcut" = "단축키";
+"Change Shortcut…" = "단축키 변경…";
+"Change Shortcut" = "단축키 변경";
+"None" = "없음";
+"Space" = "스페이스";
+"Press the new shortcut" = "새 단축키를 누르십시오";
+"Escape cancels. Delete removes the shortcut." = "Esc 키를 누르면 취소되며, Delete 키를 누르면 단축키가 지워집니다.";
+"Size" = "크기";
+"Small" = "작게";
+"Medium" = "중간";
+"Large" = "크게";
+"Bring the line down" = "가랜드 내리기";
+"When the pointer rests in the menu bar" = "포인터가 메뉴 막대에 머무를 때";
+"When something new hangs" = "새 항목이 걸릴 때";
+"Over full screen apps" = "전체 화면 앱 위에서도";
+"Hang what you copy" = "복사한 것 걸기";
+"Hang what you copy too?" = "복사한 것도 거시겠습니까?";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "복사한 이미지, 텍스트, 링크도 가랜드에 걸 수 있습니다. 텍스트는 메모로, 링크는 사이트와 함께 걸립니다. 모두 이 Mac에만 남으며, 암호 입력란의 내용은 절대 저장되지 않습니다. 메뉴 막대의 ‘복사한 것 걸기’에서 언제든 바꿀 수 있습니다.";
+"Images" = "이미지";
+"Text" = "텍스트";
+"Links" = "링크";
+"Images you copy hang on the line too" = "복사한 이미지도 가랜드에 걸립니다";
+"CliPeg, hanging copied images" = "클리펙, 복사한 이미지 거는 중";
+"The line is empty" = "가랜드가 비어 있습니다";
+"%d on the line" = "가랜드에 %d개";
+
+/* GrabArea */
+"Copy" = "복사하기";
+"Copy Path" = "경로 복사하기";
+"Copy Paths" = "경로 복사하기";
+"Open" = "열기";
+"Open Link" = "링크 열기";
+"Quick Look" = "훑어보기";
+"Markup" = "마크업";
+"Show in Finder" = "Finder에서 보기";
+"Share…" = "공유…";
+"Save to Desktop" = "데스크탑에 저장";
+"Discard" = "버리기";
+"Take down" = "걷어내기";
+"Move to Trash" = "휴지통으로 이동";
+"Take down everything to the left" = "왼쪽 모두 걷어내기";
+"Take down everything to the right" = "오른쪽 모두 걷어내기";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "스크린샷을 찍으면 여기에 걸립니다";
+
+/* PeggedView */
+"Copied" = "복사됨";
+
+/* Pinning and holding photos */
+"Pin" = "고정하기";
+"Unpin" = "고정 해제";
+"Hold" = "손에 들기";
+"Hang back" = "가랜드에 돌려놓기";
+"Hang everything back" = "모두 가랜드에 돌려놓기";
+"Actual Size" = "실제 크기";
+
+/* Selecting photos */
+"%d selected" = "%d개 선택됨";
+"Shift-click to select photos" = "Shift 키를 누른 채 클릭하여 사진 선택";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "데스크탑에 저장 (클리펙 폴더 또는 데스크탑만)";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "로그인 시 클리펙을 여시겠습니까?";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "클리펙은 로그인할 때 열리지 않으므로, 재시동하면 다시 열 때까지 가랜드가 사라집니다.";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "복사한 텍스트도 가랜드에 걸립니다";
+"Links you copy hang on the line too" = "복사한 링크도 가랜드에 걸립니다";
+
+/* Searching the line */
+"Search the line" = "가랜드에서 찾기";
+"%d of %d" = "%d / %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "포인터를 올리면 확대";
+
+/* Screenshot location */
+"Screenshot location" = "스크린샷 위치";
+"Choose Folder…" = "폴더 선택…";
+"CliPeg’s hidden folder" = "클리펙 숨김 폴더";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "직접 선택한 폴더에 저장된 스크린샷은 가랜드에서 내려도 그대로 남습니다.";
+"Could not use the screenshot folder" = "스크린샷 폴더를 사용할 수 없습니다";
+"Choose a writable folder and try again." = "쓰기 가능한 폴더를 선택한 후 다시 시도하십시오.";
+
+/* Where the line comes down from */
+"Area" = "영역";
+"Middle of the menu bar" = "메뉴 막대 가운데";
+"Small middle" = "좁은 가운데";
+"Whole menu bar" = "메뉴 막대 전체";
+"Top left corner" = "왼쪽 위 모서리";
+"Top right corner" = "오른쪽 위 모서리";
+"CliPeg icon only" = "클리펙 아이콘만";
+"Nowhere (shortcut only)" = "사용 안 함(단축키만)";
+"Leave out the notch" = "노치 제외";
+"Delay" = "지연";
+"Short wait" = "짧게";
+"Medium wait" = "보통";
+"Long wait" = "길게";
+"Very long wait" = "아주 길게";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "막대를 따라 드래그하면 부분이 추가됩니다. 부분이나 양 끝을 드래그하면 바뀌며, 클릭한 다음 Delete를 누르면 지워집니다. Return으로 저장하고, Esc로 취소합니다.";
+
+/* When the line is full */
+"When the line is full" = "가랜드가 가득 차면";
+"Leave the oldest in its folder" = "가장 오래된 항목을 폴더에 남기기";
+"Move the oldest to the Trash" = "가장 오래된 항목을 휴지통으로 이동";
+
+/* Keep on line, your own number */
+"%d photos" = "사진 %d장";
+"Custom…" = "사용자 설정…";
+"How many photos the line keeps, from 1 to 100." = "가랜드에 남길 사진 수(1~100).";
+"OK" = "확인";
+"Cancel" = "취소";
+
+/* Open With */
+"Open With" = "다음으로 열기";
+"%@ (default)" = "%@(기본)";
+"Other…" = "기타…";
+
+/* Passwords */
+"Passwords" = "암호";
+"Off" = "끔";
+"Keep hidden on the line for" = "가랜드에 가려서 남길 시간";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "암호 관리자에서 복사한 암호는 가려진 채 잠깐만 걸립니다";
+
+/* Keep the line down */
+"Keep the line down" = "가랜드를 내려 둔 채로 두기";
+
+/* Keep on line, for how long */
+"For how long" = "남길 기간";
+"Always" = "계속";
+"How long a photo stays on the line, up to 30 days." = "사진을 가랜드에 남길 시간(최대 30일).";
+"days" = "일";
+"hours" = "시간";
+"minutes" = "분";
+
+/* Only on this desktop */
+"Only on this desktop" = "이 데스크탑에서만";
+
+/* CliPeg: compressing */
+"%d already small, left as they were" = "%d개는 이미 작아서 그대로 두었습니다";
+"%d could not be compressed" = "%d개는 용량을 줄이지 못했습니다";
+"%d files, %@ → %@" = "%d개, %@ → %@";
+"A quarter of the pixels, for a much smaller file" = "화소 수가 4분의 1이 되어 파일이 훨씬 작아집니다";
+"Already small" = "이미 작음";
+"Compress" = "파일 용량 줄이기";
+"Compress %d files?" = "파일 %d개의 용량을 줄이시겠습니까?";
+"Compress Files…" = "파일 용량 줄이기…";
+"Compress more strongly" = "용량 더 강하게 줄이기";
+"Compressing %d of %d" = "%2$d개 가운데 %1$d번째 용량 줄이는 중";
+"Compressing…" = "용량 줄이는 중…";
+"Convert to WebP" = "WebP로 바꾸기";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "각 파일이 그 자리에서 작은 파일로 바뀝니다. 원본은 7일 동안 보관합니다.";
+"For an hour" = "1시간";
+"Half the width and height" = "가로세로 반으로 줄이기";
+"Hard to tell apart from the original" = "원본과 구별하기 어려운 화질로 줄입니다";
+"Light" = "가볍게";
+"Light (lossless)" = "가볍게(무손실)";
+"New screenshots and copies hang as they are" = "새 스크린샷과 복사한 이미지의 용량을 줄이지 않고 그대로 겁니다";
+"Normal" = "보통";
+"Normal (hard to tell apart)" = "보통(원본과 구별하기 어려운 화질)";
+"Nothing CliPeg can compress there" = "용량을 줄일 수 있는 파일이 없습니다";
+"Nothing got smaller" = "더 작아진 파일이 없습니다";
+"Originals are kept for %d days" = "원본은 %d일 동안 보관합니다";
+"Pause compressing" = "줄이기 일시 정지";
+"Paused until %@" = "%@까지";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "이미지·화면 녹화·GIF·PDF의 용량을 줄입니다. 폴더를 고르면 안에 든 파일의 용량을 모두 줄입니다. 용량을 줄인 파일이 원래 자리에 들어가고, 원본은 7일 동안 보관합니다";
+"Restore original" = "원본으로 되돌리기";
+"Restore the %d just compressed" = "방금 용량을 줄인 %d개 되돌리기";
+"Resume compressing" = "줄이기 다시 켜기";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "PNG·JPEG보다 작지만 일부 앱에서는 열리지 않습니다";
+"Smaller, with a loss you may see when you zoom in" = "더 작게 줄입니다. 확대하면 차이가 보일 수 있습니다";
+"Stop compressing" = "용량 줄이기 멈추기";
+"Stopped" = "멈췄습니다";
+"Strength" = "세기";
+"Strong" = "강하게";
+"Strong (smaller)" = "강하게(더 작게)";
+"The same pixels, smaller files" = "화소는 그대로 두고 파일만 줄입니다";
+"Until turned back on" = "다시 켤 때까지";
+"You can also drop files and folders on the menu bar icon" = "메뉴 막대 아이콘에 파일이나 폴더를 끌어다 놓아도 됩니다";
+"lossless" = "무손실";
+"Menu bar icon" = "메뉴 막대 아이콘";
+"Clothespin" = "빨래집게";
+"Folded paper" = "접힌 종이";
+"Pegged paper" = "집게에 물린 종이";
+"Clothesline" = "가랜드";
+"T-shirt" = "티셔츠";
+"Files" = "파일";
+"Files you copy hang where they are, and are never compressed on their own" = "복사한 파일은 그 자리에 둔 채 가랜드에 걸리며, 저절로 용량을 줄이지 않습니다";
+"From iPhone and iPad" = "iPhone·iPad에서 복사한 것";
+"What you copy on an iPhone or iPad hangs on the line too" = "iPhone이나 iPad에서 복사한 것도 가랜드에 걸립니다";
+"Deleted" = "삭제됨";
+"Cannot read" = "읽을 수 없음";
+"Could not read the screenshot folder" = "스크린샷 폴더를 읽지 못했습니다";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "클리펙이 폴더를 다시 읽을 수 있을 때까지 스크린샷이 가랜드에 걸리지 않습니다. 폴더가 있는지 확인하거나 「스크린샷 위치」에서 다른 폴더를 선택하십시오.";
+"%d could not be restored" = "%d개는 되돌리지 못했습니다";
+"Check that the files are not open in another app, then try again from the menu." = "다른 앱에서 파일을 열고 있지 않은지 확인한 후 메뉴에서 다시 시도하십시오.";
+"Could not read a watched folder" = "지켜보는 폴더를 읽지 못했습니다";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "클리펙이 폴더를 다시 읽을 수 있을 때까지 그 폴더의 이미지가 가랜드에 걸리지 않습니다. 폴더가 있는지, 디스크가 연결되어 있는지 확인해 주세요.";
+"%d could not be put back" = "%d개는 다시 걸 수 없습니다";
+"The Trash was emptied, or the file was moved." = "휴지통을 비웠거나 파일이 옮겨졌습니다.";
+"Markup could not be saved" = "마크업을 저장하지 못했습니다";
+"The picture on the line is unchanged." = "가랜드의 그림은 그대로입니다.";
+"CliPeg could not save its records" = "클리펙이 기록을 저장하지 못했습니다";
+"The disk may be full. What you see now is unchanged." = "디스크가 가득 찼을 수 있습니다. 지금 보이는 것은 그대로입니다.";
+"Only the first %d files were hung" = "처음 %d개 파일만 걸었습니다";
+"Something copied was too large to hang" = "복사한 것이 너무 커서 걸지 못했습니다";
+"Up to 100,000 characters of text or 64 MB of image." = "글은 10만 자, 그림은 64MB까지 걸 수 있습니다.";
+"What you copied could not be hung" = "복사한 것을 걸지 못했습니다";
+"(unavailable)" = "(사용할 수 없음)";
+"A keyboard shortcut is in use by another app" = "다른 앱이 단축키를 사용하고 있습니다";
+"Choose another in the menu, under Shortcut." = "메뉴의 「단축키」에서 다른 키를 고르십시오.";
+"This recording cannot be trimmed" = "이 녹화는 다듬을 수 없습니다";
+"The trimmed recording could not be saved" = "다듬은 녹화를 저장하지 못했습니다";
+"The recording on the line is unchanged." = "가랜드의 녹화는 그대로입니다.";
+"Could not share" = "공유하지 못했습니다";
+"Appearance" = "화면 모드";
+"Same as System Settings" = "시스템 설정 따름";
+"Appearance: System" = "시스템";
+"Light appearance" = "밝게";
+"Dark appearance" = "어둡게";
+"Light by day, dark at night" = "낮엔 밝게, 밤엔 어둡게";
+"Appearance: Day and night" = "낮밤";
+"Light from 7:00 to 19:00" = "7시부터 19시까지 밝게";
+
+/* 0.2.24 notices */
+"Could not open it" = "열지 못했습니다";
+"No app opens this file, or it was moved or deleted." = "이 파일을 여는 앱이 없거나, 파일이 옮겨졌거나 지워졌습니다.";
+"Could not copy it" = "복사하지 못했습니다";
+"The clipboard still has what was copied before." = "클립보드에는 앞서 복사한 것이 그대로 있습니다.";
+"Could not compress this file" = "이 파일의 용량을 줄이지 못했습니다";
+"The file was moved or deleted." = "파일이 옮겨졌거나 지워졌습니다.";
+"CliPeg cannot compress this kind of file." = "클리펙이 용량을 줄일 수 없는 종류의 파일입니다.";
+"Try again from the photo's menu on the line." = "가랜드에 걸린 사진의 메뉴에서 다시 시도하십시오.";
+"Could not restore the original" = "원본으로 되돌리지 못했습니다";
+"Originals are kept for only %d days, and this one is already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";
+"Originals are kept for only %d days, and these are already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";
+"Check that the file is not open in another app, then try again." = "다른 앱에서 파일을 열고 있지 않은지 확인한 후 다시 시도하십시오.";

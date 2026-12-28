@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg controlla la cartella in cui macOS salva i tuoi screenshot per appenderli alla ghirlanda.";
+"NSDocumentsFolderUsageDescription" = "CliPeg controlla la cartella che hai scelto per appendere alla ghirlanda le nuove immagini.";
+"NSDownloadsFolderUsageDescription" = "CliPeg controlla la cartella che hai scelto per appendere alla ghirlanda le nuove immagini.";

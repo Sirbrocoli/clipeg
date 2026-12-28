@@ -1,0 +1,4 @@
+/* macOS 폴더 접근 허락 창에 나오는 설명. */
+"NSDesktopFolderUsageDescription" = "클리펙은 macOS가 스크린샷을 저장하는 폴더를 확인하여 새 스크린샷을 가랜드에 겁니다.";
+"NSDocumentsFolderUsageDescription" = "클리펙은 선택하신 폴더를 확인하여 새 이미지를 가랜드에 겁니다.";
+"NSDownloadsFolderUsageDescription" = "클리펙은 선택하신 폴더를 확인하여 새 이미지를 가랜드에 겁니다.";

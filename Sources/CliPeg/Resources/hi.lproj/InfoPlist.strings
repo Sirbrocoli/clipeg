@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg उस फ़ोल्डर पर नज़र रखता है जहाँ macOS आपके स्क्रीनशॉट सहेजता है, ताकि उन्हें बंदनवार पर टाँग सके।";
+"NSDocumentsFolderUsageDescription" = "CliPeg आपके चुने हुए फ़ोल्डर पर नज़र रखता है, ताकि नई तस्वीरें बंदनवार पर टाँग सके।";
+"NSDownloadsFolderUsageDescription" = "CliPeg आपके चुने हुए फ़ोल्डर पर नज़र रखता है, ताकि नई तस्वीरें बंदनवार पर टाँग सके।";

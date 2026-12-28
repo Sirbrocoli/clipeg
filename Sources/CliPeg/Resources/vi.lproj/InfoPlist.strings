@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPeg theo dõi thư mục macOS lưu ảnh chụp màn hình để treo chúng lên dây trang trí.";
+"NSDocumentsFolderUsageDescription" = "CliPeg theo dõi thư mục bạn đã chọn để treo ảnh mới lên dây trang trí.";
+"NSDownloadsFolderUsageDescription" = "CliPeg theo dõi thư mục bạn đã chọn để treo ảnh mới lên dây trang trí.";

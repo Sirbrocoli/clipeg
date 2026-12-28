@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Nén một thư mục…";
+"Win: At the top of the screen" = "Khi con trỏ dừng ở mép trên màn hình";
+"Win: Taskbar icon" = "Biểu tượng trên thanh tác vụ";
+"Win: Start with Windows" = "Mở khi khởi động Windows";
+"Win: Compress in File Explorer" = "Nén từ menu của File Explorer";
+"Win: Edit in Paint" = "Sửa trong Paint";
+"Win: Show in File Explorer" = "Hiển thị trong File Explorer";
+"Win: copy question" = "Ảnh, văn bản và liên kết bạn sao chép cũng có thể được treo lên dây trang trí: văn bản dưới dạng ghi chú, liên kết kèm trang web. Tất cả chỉ ở trên PC này và không có gì được lấy từ trình quản lý mật khẩu. Bạn có thể đổi bất cứ lúc nào ở mục Treo những gì bạn sao chép trong menu của biểu tượng trên thanh tác vụ.";
+"Win: shortcut taken" = "Một ứng dụng khác đang dùng %@. Hãy chọn phím tắt khác trong menu CliPeg trên thanh tác vụ.";
+"Win: (unavailable)" = "(không dùng được)";
+"Win: Red clothespin" = "Kẹp phơi đỏ";
+"Win: Folder" = "Thư mục";
+"Win: Link" = "Liên kết";
+"Win: Text" = "Văn bản";
+"Win: %d characters" = "%d ký tự";
+"Win: saved files unreadable" = "Không đọc được các tệp đã lưu nên CliPeg bắt đầu lại. Bản gốc được giữ bên cạnh:";
+"Win: edited copy" = "đã sửa";
+"Win: saved files locked" = "Các tệp này đang được chương trình khác mở, nên CliPeg sẽ không lưu vào chúng cho đến khi khởi động lại:";
+"Win: Could not do that" = "Không làm được";
+"Win: Could not change the File Explorer menu" = "Không đổi được menu của File Explorer";
+"Win: A window could not open" = "Không mở được cửa sổ";
+"Win: CliPeg did not answer" = "CliPeg không phản hồi";
+"Win: Quit CliPeg from its tray icon and open it again." = "Hãy thoát CliPeg từ biểu tượng khay rồi mở lại.";
+"Win: The new version could not replace the old one" = "Phiên bản mới không thay được bản cũ";
+"Win: The compression engines could not be unpacked" = "Không giải nén được các bộ nén";
+"Win: Up to 100,000 characters of text." = "Tối đa 100.000 ký tự văn bản.";

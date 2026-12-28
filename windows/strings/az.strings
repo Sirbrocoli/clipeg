@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "Qovluğu sıxışdır…";
+"Win: At the top of the screen" = "Göstərici ekranın yuxarı kənarında dayananda";
+"Win: Taskbar icon" = "Tapşırıq paneli nişanı";
+"Win: Start with Windows" = "Windows başlayanda aç";
+"Win: Compress in File Explorer" = "Fayl Bələdçisi menyusundan sıxışdır";
+"Win: Edit in Paint" = "Paint-də redaktə et";
+"Win: Show in File Explorer" = "Fayl Bələdçisində göstər";
+"Win: copy question" = "Kopyaladığınız şəkillər, mətnlər və keçidlər də girlyandadan asıla bilər: mətn qeyd kimi, keçid saytı ilə birlikdə. Hamısı bu kompüterdə qalır və parol menecerindən heç nə götürülmür. Tapşırıq paneli nişanının menyusunda Kopyaladığını as bölməsindən istənilən vaxt dəyişə bilərsiniz.";
+"Win: shortcut taken" = "%@ başqa tətbiq tərəfindən istifadə olunur. Tapşırıq panelindəki CliPeg menyusundan başqa qısayol seçin.";
+"Win: (unavailable)" = "(istifadə edilə bilmir)";
+"Win: Red clothespin" = "Qırmızı paltar sancağı";
+"Win: Folder" = "Qovluq";
+"Win: Link" = "Keçid";
+"Win: Text" = "Mətn";
+"Win: %d characters" = "%d simvol";
+"Win: saved files unreadable" = "Saxlanmış faylları oxumaq olmadı, CliPeg yenidən başladı. Orijinallar yanında saxlanıldı:";
+"Win: edited copy" = "redaktə";
+"Win: saved files locked" = "Bu fayllar başqa proqram tərəfindən açıq saxlanılır, ona görə CliPeg yenidən başlayana qədər onlara yazmayacaq:";
+"Win: Could not do that" = "Bunu etmək olmadı";
+"Win: Could not change the File Explorer menu" = "Fayl Bələdçisi menyusunu dəyişmək olmadı";
+"Win: A window could not open" = "Pəncərə açıla bilmədi";
+"Win: CliPeg did not answer" = "CliPeg cavab vermədi";
+"Win: Quit CliPeg from its tray icon and open it again." = "CliPeg-dən tray ikonu ilə çıxın və yenidən açın.";
+"Win: The new version could not replace the old one" = "Yeni versiya köhnəsini əvəz edə bilmədi";
+"Win: The compression engines could not be unpacked" = "Sıxışdırma mühərrikləri açıla bilmədi";
+"Win: Up to 100,000 characters of text." = "Mətn 100 000 simvola qədər.";

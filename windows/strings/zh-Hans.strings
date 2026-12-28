@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "压缩文件夹…";
+"Win: At the top of the screen" = "指针停在屏幕顶部时";
+"Win: Taskbar icon" = "任务栏图标";
+"Win: Start with Windows" = "Windows 启动时打开";
+"Win: Compress in File Explorer" = "从文件资源管理器菜单压缩";
+"Win: Edit in Paint" = "在画图中编辑";
+"Win: Show in File Explorer" = "在文件资源管理器中显示";
+"Win: copy question" = "复制的图片、文字和链接也可以挂到彩带上：文字作为便条，链接带上网站。它们只留在这台电脑上，从密码管理器复制的内容绝不会挂上。可随时在任务栏图标菜单的“挂上复制的内容”中更改。";
+"Win: shortcut taken" = "另一个应用正在使用 %@。请在任务栏的 CliPeg 菜单中选择其他快捷键。";
+"Win: (unavailable)" = "(不可用)";
+"Win: Red clothespin" = "红色晾衣夹";
+"Win: Folder" = "文件夹";
+"Win: Link" = "链接";
+"Win: Text" = "文本";
+"Win: %d characters" = "%d 个字符";
+"Win: saved files unreadable" = "无法读取已保存的文件，CliPeg 已重新开始。原文件保留在同一文件夹中：";
+"Win: edited copy" = "已编辑";
+"Win: saved files locked" = "这些文件正被其他程序打开，CliPeg 在下次启动前不会保存到其中：";
+"Win: Could not do that" = "无法完成该操作";
+"Win: Could not change the File Explorer menu" = "无法更改文件资源管理器菜单";
+"Win: A window could not open" = "无法打开窗口";
+"Win: CliPeg did not answer" = "CliPeg 没有响应";
+"Win: Quit CliPeg from its tray icon and open it again." = "请从托盘图标退出 CliPeg，然后重新打开。";
+"Win: The new version could not replace the old one" = "新版本无法替换旧版本";
+"Win: The compression engines could not be unpacked" = "无法解压压缩引擎";
+"Win: Up to 100,000 characters of text." = "文本最多 10 万字。";

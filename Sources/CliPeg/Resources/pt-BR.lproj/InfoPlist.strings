@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "O CliPeg observa a pasta onde o macOS salva suas capturas para pendurá-las na guirlanda.";
+"NSDocumentsFolderUsageDescription" = "O CliPeg observa a pasta que você escolheu para pendurar as novas imagens na guirlanda.";
+"NSDownloadsFolderUsageDescription" = "O CliPeg observa a pasta que você escolheu para pendurar as novas imagens na guirlanda.";

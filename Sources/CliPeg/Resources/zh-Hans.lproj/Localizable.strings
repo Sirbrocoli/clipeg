@@ -1,0 +1,270 @@
+/* Chinese (Simplified). */
+
+/* AppDelegate */
+"Let CliPeg handle your screenshots?" = "让 CliPeg 接管你的截图？";
+"Screenshots will hang on the line the instant you take them, without the floating thumbnail, and will not pile up on your Desktop. Drag one to a folder to keep it, or discard it with the cross. You can turn this off from the menu bar, and your settings come back when CliPeg quits." = "你截图的那一瞬间，图片就会挂到彩带上——没有浮动缩略图，也不会堆到桌面上。拖进文件夹即保留，点叉即丢弃。随时可以从菜单栏关掉，退出 CliPeg 后你的设置会自动还原。";
+"Turn on" = "开启";
+"Not now" = "以后再说";
+"Hide line" = "隐藏彩带";
+"Show line" = "显示彩带";
+"Take everything down" = "全部取下";
+"Put back" = "挂回去";
+"Screenshots" = "截图";
+"Handle screenshots" = "接管截图";
+"Screenshots hang instantly and skip the Desktop" = "截图即刻挂上，不再经过桌面";
+"Copy each screenshot" = "自动复制每张截图";
+"Each new screenshot goes to the clipboard as it hangs" = "新截图挂上时即复制到剪贴板";
+"Open screenshots folder" = "打开截图文件夹";
+"Open originals folder" = "打开原件文件夹";
+"Sounds" = "声音";
+"Open at login" = "登录时打开";
+"Check for Updates…" = "检查更新…";
+"Quit CliPeg" = "退出 CliPeg";
+"Could not change the login setting" = "无法更改登录项设置";
+"Move CliPeg to the Applications folder and try again." = "请先把 CliPeg 移到「应用程序」文件夹，再试一次。";
+"Keep on line" = "彩带上保留";
+"As many as fit" = "放得下的数量";
+"Also watch folders" = "同时监视文件夹";
+"Add Folder…" = "添加文件夹…";
+"Watch" = "监视";
+"Show “%@” in Finder" = "在访达中显示“%@”";
+"New images saved to this folder will hang on the line." = "保存到此文件夹的新图片会挂到彩带上。";
+"Shortcut" = "快捷键";
+"Change Shortcut…" = "更改快捷键…";
+"Change Shortcut" = "更改快捷键";
+"None" = "无";
+"Space" = "空格";
+"Press the new shortcut" = "请按下新的快捷键";
+"Escape cancels. Delete removes the shortcut." = "按 Esc 取消，按删除键移除快捷键。";
+"Size" = "大小";
+"Small" = "小";
+"Medium" = "中";
+"Large" = "大";
+"Bring the line down" = "放下彩带";
+"When the pointer rests in the menu bar" = "指针停在菜单栏时";
+"When something new hangs" = "有新内容挂上时";
+"Over full screen apps" = "在全屏 App 上";
+"Hang what you copy" = "挂上复制的内容";
+"Hang what you copy too?" = "也挂上你复制的内容？";
+"Images, text and links you copy can hang on the line as well: text as a note, a link with its site. They stay on this Mac, and nothing is ever kept from a password field. Change it anytime under Hang what you copy in the menu bar." = "你复制的图片、文字和链接也可以挂到彩带上：文字成为一张便签，链接显示所属网站。它们只留在这台 Mac 上，密码栏里的内容绝不会被保存。随时可在菜单栏的“挂上复制的内容”中更改。";
+"Images" = "图片";
+"Text" = "文字";
+"Links" = "链接";
+"Images you copy hang on the line too" = "复制的图片也会挂上彩带";
+"CliPeg, hanging copied images" = "CliPeg，正在挂上复制的图片";
+"The line is empty" = "彩带上是空的";
+"%d on the line" = "彩带上有 %d 张";
+
+/* GrabArea */
+"Copy" = "复制";
+"Copy Path" = "复制路径";
+"Copy Paths" = "复制路径";
+"Open" = "打开";
+"Open Link" = "打开链接";
+"Quick Look" = "快速查看";
+"Markup" = "标记";
+"Show in Finder" = "在访达中显示";
+"Share…" = "共享…";
+"Save to Desktop" = "存储到桌面";
+"Discard" = "丢弃";
+"Take down" = "取下";
+"Move to Trash" = "移到废纸篓";
+"Take down everything to the left" = "取下左侧全部";
+"Take down everything to the right" = "取下右侧全部";
+
+/* LineView */
+"Take a screenshot and it will hang here" = "截个图，它就会挂在这里";
+
+/* PeggedView */
+"Copied" = "已复制";
+
+/* Pinning and holding photos */
+"Pin" = "固定";
+"Unpin" = "取消固定";
+"Hold" = "拿在手上";
+"Hang back" = "放回彩带上";
+"Hang everything back" = "全部放回彩带上";
+"Actual Size" = "实际大小";
+
+/* Selecting photos */
+"%d selected" = "已选择 %d 张";
+"Shift-click to select photos" = "按住 Shift 点击以选择图片";
+// Save availability
+"Save to Desktop (inbox or Desktop only)" = "存储到桌面（仅收纳目录或桌面）";
+
+/* Open at login, offered on each install and update */
+"Open CliPeg at login?" = "登录时打开 CliPeg？";
+"CliPeg does not open when you log in, so after a restart the line is gone until you open it again." = "CliPeg 不会在登录时打开，所以重新启动后，彩带会一直不见，直到你再次打开它。";
+
+/* Copied text */
+"Text you copy hangs on the line too" = "复制的文字也会挂在彩带上";
+"Links you copy hang on the line too" = "复制的链接也会挂上彩带";
+
+/* Searching the line */
+"Search the line" = "在彩带上搜索";
+"%d of %d" = "%d / %d";
+
+/* Zoom on hover */
+"Zoom on hover" = "悬停时放大";
+
+/* Screenshot location */
+"Screenshot location" = "截图位置";
+"Choose Folder…" = "选取文件夹…";
+"CliPeg’s hidden folder" = "CliPeg 的隐藏文件夹";
+"Screenshots saved in a folder you choose stay there when you take them off the line." = "保存在你所选文件夹中的截图，从彩带上取下后仍会留在那里。";
+"Could not use the screenshot folder" = "无法使用截图文件夹";
+"Choose a writable folder and try again." = "请选取一个可写入的文件夹，然后重试。";
+
+/* Where the line comes down from */
+"Area" = "区域";
+"Middle of the menu bar" = "菜单栏中间";
+"Small middle" = "中间（窄）";
+"Whole menu bar" = "整个菜单栏";
+"Top left corner" = "左上角";
+"Top right corner" = "右上角";
+"CliPeg icon only" = "仅 CliPeg 图标";
+"Nowhere (shortcut only)" = "无（仅快捷键）";
+"Leave out the notch" = "排除刘海区域";
+"Delay" = "延迟";
+"Short wait" = "短";
+"Medium wait" = "中";
+"Long wait" = "长";
+"Very long wait" = "很长";
+"Drag across the bar to add a part. Drag a part or its ends to change it, click it and press Delete to remove it. Return to save, Esc to cancel." = "沿菜单栏拖移以添加一段。拖移某一段或其两端可更改它；点按它后按 Delete 键可移除。按 Return 存储，按 Esc 取消。";
+
+/* When the line is full */
+"When the line is full" = "彩带满了时";
+"Leave the oldest in its folder" = "将最早的一张留在其文件夹中";
+"Move the oldest to the Trash" = "将最早的一张移到废纸篓";
+
+/* Keep on line, your own number */
+"%d photos" = "%d 张";
+"Custom…" = "自定…";
+"How many photos the line keeps, from 1 to 100." = "彩带保留的照片张数，1 至 100。";
+"OK" = "好";
+"Cancel" = "取消";
+
+/* Open With */
+"Open With" = "打开方式";
+"%@ (default)" = "%@（默认）";
+"Other…" = "其他…";
+
+/* Passwords */
+"Passwords" = "密码";
+"Off" = "关";
+"Keep hidden on the line for" = "在彩带上隐藏保留";
+"Passwords you copy from a password manager hang hidden, and only for a moment" = "从密码管理器拷贝的密码会以隐藏方式挂起，且只停留片刻";
+
+/* Keep the line down */
+"Keep the line down" = "保持彩带放下";
+
+/* Keep on line, for how long */
+"For how long" = "保留时长";
+"Always" = "始终";
+"How long a photo stays on the line, up to 30 days." = "照片在彩带上保留的时长，最长 30 天。";
+"days" = "天";
+"hours" = "小时";
+"minutes" = "分钟";
+
+/* Only on this desktop */
+"Only on this desktop" = "仅在此桌面";
+
+/* CliPeg: compressing and menu bar icon (machine translated, corrections welcome) */
+"%d already small, left as they were" = "%d 个已经很小，保持原样";
+"%d could not be compressed" = "%d 个无法压缩";
+"%d files, %@ → %@" = "%d 个文件，%@ → %@";
+"A quarter of the pixels, for a much smaller file" = "像素减为四分之一，文件小得多";
+"Already small" = "已经很小";
+"Compress" = "压缩";
+"Compress %d files?" = "要压缩 %d 个文件吗？";
+"Compress Files…" = "压缩文件…";
+"Compress more strongly" = "更强力地压缩";
+"Compressing %d of %d" = "正在压缩第 %d 个，共 %d 个";
+"Compressing…" = "正在压缩…";
+"Convert to WebP" = "转换为 WebP";
+"Each file is replaced by a smaller one where it is. The originals are kept for 7 days." = "每个文件都会在原位置被更小的文件替换。原件保留 7 天。";
+"For an hour" = "1 小时";
+"Half the width and height" = "宽高减半";
+"Hard to tell apart from the original" = "与原件难以区分的画质";
+"Light" = "轻度";
+"Light (lossless)" = "轻度（无损）";
+"New screenshots and copies hang as they are" = "新截图和复制的图片按原样挂上";
+"Normal" = "标准";
+"Normal (hard to tell apart)" = "标准（难以区分）";
+"Nothing CliPeg can compress there" = "那里没有 CliPeg 可以压缩的文件";
+"Nothing got smaller" = "没有文件变小";
+"Originals are kept for %d days" = "原件保留 %d 天";
+"Pause compressing" = "暂停压缩";
+"Paused until %@" = "暂停至 %@";
+"Pictures, recordings, GIFs and PDFs; folders with everything inside them" = "图片、录屏、GIF 和 PDF；选择文件夹则压缩其中的所有文件";
+"Restore original" = "恢复原件";
+"Restore the %d just compressed" = "恢复刚压缩的 %d 个";
+"Resume compressing" = "继续压缩";
+"Smaller than PNG or JPEG, but some apps cannot open it" = "比 PNG 或 JPEG 更小，但有些应用无法打开";
+"Smaller, with a loss you may see when you zoom in" = "更小，放大后可能看出差异";
+"Stop compressing" = "停止压缩";
+"Stopped" = "已停止";
+"Strength" = "强度";
+"Strong" = "强";
+"Strong (smaller)" = "强（更小）";
+"The same pixels, smaller files" = "像素不变，只让文件更小";
+"Until turned back on" = "直到重新打开";
+"You can also drop files and folders on the menu bar icon" = "也可以把文件和文件夹拖到菜单栏图标上";
+"lossless" = "无损";
+"Menu bar icon" = "菜单栏图标";
+"Clothespin" = "晾衣夹";
+"Folded paper" = "折叠的纸";
+"Pegged paper" = "夹着的纸";
+"Clothesline" = "彩带";
+"T-shirt" = "T 恤";
+"Files" = "文件";
+"Files you copy hang where they are, and are never compressed on their own" = "复制的文件留在原处挂上彩带，不会自动压缩";
+"From iPhone and iPad" = "来自 iPhone 和 iPad";
+"What you copy on an iPhone or iPad hangs on the line too" = "在 iPhone 或 iPad 上复制的内容也会挂上彩带";
+"Deleted" = "已删除";
+"Cannot read" = "无法读取";
+"Could not read the screenshot folder" = "无法读取截图文件夹";
+"Screenshots will not hang until CliPeg can read it again. Check that the folder is there, or choose another in Screenshot location." = "在 CliPeg 能再次读取该文件夹之前，截图不会挂上。请确认文件夹存在，或在“截图位置”中选择其他文件夹。";
+"%d could not be restored" = "%d 个无法还原";
+"Check that the files are not open in another app, then try again from the menu." = "请确认文件未在其他应用中打开，然后从菜单重试。";
+"Could not read a watched folder" = "无法读取监视的文件夹";
+"Its images will not hang until CliPeg can read it again. Check that the folder is there and its disk is connected." = "在 CliPeg 能再次读取该文件夹之前，其中的图片不会挂上。请确认文件夹存在，并且其所在磁盘已连接。";
+"%d could not be put back" = "%d 项无法放回";
+"The Trash was emptied, or the file was moved." = "废纸篓已清空，或文件已被移动。";
+"Markup could not be saved" = "无法保存标记";
+"The picture on the line is unchanged." = "彩带上的图片未改变。";
+"CliPeg could not save its records" = "CliPeg 无法保存记录";
+"The disk may be full. What you see now is unchanged." = "磁盘可能已满。当前显示的内容未改变。";
+"Only the first %d files were hung" = "只挂了前 %d 个文件";
+"Something copied was too large to hang" = "复制的内容太大，无法挂上";
+"Up to 100,000 characters of text or 64 MB of image." = "文本最多 10 万字，图片最多 64 MB。";
+"What you copied could not be hung" = "无法挂上复制的内容";
+"(unavailable)" = "（不可用）";
+"A keyboard shortcut is in use by another app" = "键盘快捷键已被其他应用占用";
+"Choose another in the menu, under Shortcut." = "请在菜单的“快捷键”中选择其他按键。";
+"This recording cannot be trimmed" = "此录屏无法修剪";
+"The trimmed recording could not be saved" = "无法保存修剪后的录屏";
+"The recording on the line is unchanged." = "彩带上的录屏未改变。";
+"Could not share" = "无法共享";
+"Appearance" = "外观";
+"Same as System Settings" = "跟随系统设置";
+"Appearance: System" = "系统";
+"Light appearance" = "浅色";
+"Dark appearance" = "深色";
+"Light by day, dark at night" = "白天浅色，夜间深色";
+"Appearance: Day and night" = "昼夜";
+"Light from 7:00 to 19:00" = "7:00 至 19:00 为浅色";
+
+/* 0.2.24 notices */
+"Could not open it" = "无法打开";
+"No app opens this file, or it was moved or deleted." = "没有可以打开此文件的应用，或文件已被移动或删除。";
+"Could not copy it" = "无法复制";
+"The clipboard still has what was copied before." = "剪贴板中仍是之前复制的内容。";
+"Could not compress this file" = "无法压缩此文件";
+"The file was moved or deleted." = "文件已被移动或删除。";
+"CliPeg cannot compress this kind of file." = "CliPeg 无法压缩这种文件。";
+"Try again from the photo's menu on the line." = "请在彩带上照片的菜单中重试。";
+"Could not restore the original" = "无法恢复原件";
+"Originals are kept for only %d days, and this one is already gone." = "原件只保留 %d 天，这个已被删除。";
+"Originals are kept for only %d days, and these are already gone." = "原件只保留 %d 天，这些已被删除。";
+"Check that the file is not open in another app, then try again." = "请确认没有其他应用正在打开该文件，然后重试。";

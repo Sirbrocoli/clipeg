@@ -1,0 +1,27 @@
+/* Lines only the Windows app has (machine translated except ko and en, corrections welcome) */
+"Win: Compress a Folder…" = "फ़ोल्डर संपीड़ित करें…";
+"Win: At the top of the screen" = "जब पॉइंटर स्क्रीन के सबसे ऊपर रुके";
+"Win: Taskbar icon" = "टास्कबार आइकन";
+"Win: Start with Windows" = "Windows शुरू होने पर खोलें";
+"Win: Compress in File Explorer" = "फ़ाइल एक्सप्लोरर के मेनू से संपीड़ित करें";
+"Win: Edit in Paint" = "Paint में संपादित करें";
+"Win: Show in File Explorer" = "फ़ाइल एक्सप्लोरर में दिखाएँ";
+"Win: copy question" = "आपकी कॉपी की गई छवियाँ, टेक्स्ट और लिंक भी बंदनवार पर टाँगे जा सकते हैं: टेक्स्ट नोट के रूप में, लिंक उसकी साइट के साथ। सब कुछ इसी PC पर रहता है, और पासवर्ड मैनेजर से कुछ भी नहीं रखा जाता। टास्कबार आइकन के मेनू में «कॉपी की गई चीज़ें टाँगें» से इसे कभी भी बदलें।";
+"Win: shortcut taken" = "%@ को कोई दूसरा ऐप इस्तेमाल कर रहा है। टास्कबार में CliPeg के मेनू से कोई दूसरा शॉर्टकट चुनें।";
+"Win: (unavailable)" = "(उपलब्ध नहीं)";
+"Win: Red clothespin" = "लाल चिमटी";
+"Win: Folder" = "फ़ोल्डर";
+"Win: Link" = "लिंक";
+"Win: Text" = "टेक्स्ट";
+"Win: %d characters" = "%d अक्षर";
+"Win: saved files unreadable" = "सहेजी गई फ़ाइलें पढ़ी नहीं जा सकीं, इसलिए CliPeg नए सिरे से शुरू हुआ। मूल फ़ाइलें पास में रखी गई हैं:";
+"Win: edited copy" = "संपादित";
+"Win: saved files locked" = "ये फ़ाइलें किसी दूसरे प्रोग्राम में खुली हैं, इसलिए CliPeg दोबारा शुरू होने तक इनमें सहेजेगा नहीं:";
+"Win: Could not do that" = "यह नहीं हो सका";
+"Win: Could not change the File Explorer menu" = "फ़ाइल एक्सप्लोरर मेनू बदला नहीं जा सका";
+"Win: A window could not open" = "विंडो खुल नहीं सकी";
+"Win: CliPeg did not answer" = "CliPeg ने जवाब नहीं दिया";
+"Win: Quit CliPeg from its tray icon and open it again." = "ट्रे आइकन से CliPeg बंद करें और फिर खोलें।";
+"Win: The new version could not replace the old one" = "नया संस्करण पुराने की जगह नहीं ले सका";
+"Win: The compression engines could not be unpacked" = "संपीड़न इंजन खोले नहीं जा सके";
+"Win: Up to 100,000 characters of text." = "पाठ 1,00,000 अक्षर तक।";

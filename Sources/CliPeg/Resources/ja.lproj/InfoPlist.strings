@@ -1,0 +1,4 @@
+/* Folder access prompts in macOS. */
+"NSDesktopFolderUsageDescription" = "CliPegは、macOSがスクリーンショットを保存するフォルダを確認して、新しいスクリーンショットをガーランドに吊るします。";
+"NSDocumentsFolderUsageDescription" = "CliPegは、選択したフォルダを確認して、新しい画像をガーランドに吊るします。";
+"NSDownloadsFolderUsageDescription" = "CliPegは、選択したフォルダを確認して、新しい画像をガーランドに吊るします。";
