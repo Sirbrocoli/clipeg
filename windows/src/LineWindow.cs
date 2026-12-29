@@ -38,7 +38,7 @@ namespace CliPeg
         readonly HashSet<string> selected = new HashSet<string>();
         HashSet<string> shown = new HashSet<string>();
         IntPtr hwnd;
-        bool dark, holding, peeking, sliding;
+        bool dark, holding, peeking, sliding, rising;
         // A card dragged along the line takes a new place on it: the card, where each place is, and an end held.
         Item dragged;
         List<double> slots = new List<double>();
@@ -152,15 +152,16 @@ namespace CliPeg
             // An empty search box gives up the keyboard when the line does, or Windows hands it back on the
             // next click and the box stays showing for as long as the line is in front.
             Deactivated += (s, e) => { if (search.Text.Length == 0) FocusManager.SetFocusedElement(this, this); };
-            Deactivated += (s, e) => { if (!holding && !peeking && IsVisible) { hiddenAt = DateTime.Now; HideLine(); } };
+            Deactivated += (s, e) => { ShowNumbers(false); if (!holding && !peeking && IsVisible && !Settings.S.KeepDown && !QuickLook.IsOpen) { hiddenAt = DateTime.Now; HideLine(); } };
             // A click on a line that came down by itself (the search box above all) keeps it down:
             // it goes up with Esc or a click elsewhere, not when the pointer leaves.
             Activated += (s, e) => { if (peeking) { peeking = false; peekTimer.Stop(); } };
             PreviewKeyDown += Keys;
+            PreviewKeyUp += (s, e) => { if (e.Key == Key.LeftCtrl || e.Key == Key.RightCtrl) ShowNumbers(false); };
             MouseEnter += (s, e) => { if (peeking) peekTimer.Stop(); };
             MouseLeave += (s, e) => { if (peeking) { peekTimer.Interval = TimeSpan.FromSeconds(1); peekTimer.Start(); } };
             restTimer.Tick += (s, e) => { restTimer.Stop(); if (!IsVisible) Native.GiveBackMemory(); };
-            peekTimer = new DispatcherTimer(TimeSpan.FromSeconds(2.5), DispatcherPriority.Normal, (s, e) => { peekTimer.Stop(); if (peeking && !IsMouseOver && !search.IsKeyboardFocusWithin && search.Text.Length == 0) HideLine(); }, Dispatcher);
+            peekTimer = new DispatcherTimer(TimeSpan.FromSeconds(2.5), DispatcherPriority.Normal, (s, e) => { peekTimer.Stop(); if (peeking && !Settings.S.KeepDown && !IsMouseOver && !search.IsKeyboardFocusWithin && search.Text.Length == 0) HideLine(); }, Dispatcher);
             peekTimer.Stop();
             Line.Changed += () => { if (IsVisible) Relayout(); };
             // A recording's percentage: the one label, not the whole line again.
@@ -171,9 +172,10 @@ namespace CliPeg
                 if (progressLabels.TryGetValue(item.Id, out var label)) label.Text = (int)Math.Floor((item.Progress ?? 0) * 100) + "%";
             };
             Line.Falling += Fall;
+            Line.Dropped += i => { selected.Remove(i.Id); if (Zoom.Shown == i) Zoom.Hide(); HeldWindow.Close(i); };
             gapTimer = new DispatcherTimer(TimeSpan.FromMilliseconds(600), DispatcherPriority.Normal, (s, e) => { gapTimer.Stop(); CloseGaps(); }, Dispatcher);
             gapTimer.Stop();
-            MouseLeave += (s, e) => CloseGaps();
+            MouseLeave += (s, e) => { CloseGaps(); Zoom.Leave(); };
             AllowDrop = true;
             DragOver += (s, e) => Follow(e);
             DragEnter += (s, e) => Follow(e);
@@ -199,6 +201,8 @@ namespace CliPeg
             Theme();
         }
 
+        internal IntPtr Hwnd => hwnd;
+
         /// A tray click right after a click outside hid the line: that click meant «hide», not «show again».
         public bool JustHidden => (DateTime.Now - hiddenAt).TotalMilliseconds < 400;
 
@@ -206,7 +210,12 @@ namespace CliPeg
         {
             hwnd = new WindowInteropHelper(this).Handle;
             Native.SetWindowLong(hwnd, Native.GWL_EXSTYLE, (Native.GetWindowLong(hwnd, Native.GWL_EXSTYLE) | Native.WS_EX_TOOLWINDOW) & ~Native.WS_EX_APPWINDOW);
+            // Down from the last screenshot, the line stays out of the next one.
+            if (Settings.S.HideFromCaptures) Native.LeaveOutOfCaptures(hwnd, true);
         }
+
+        /// The setting was turned on or off in the menu.
+        public void CapturesChanged() => Native.LeaveOutOfCaptures(hwnd, Settings.S.HideFromCaptures);
 
         // ---------- Look ----------
         /// Light or dark changed, by CliPeg's setting, the hour or Windows: the line is drawn again.
@@ -267,11 +276,15 @@ namespace CliPeg
         }
 
         // ---------- Showing and hiding ----------
-        public void Toggle() { if (IsVisible && !peeking) HideLine(); else Open(); }
+        /// Put away by hand: kept down, it stays up until it is asked for again.
+        public bool Tucked { get; private set; }
+
+        public void Toggle() { if (IsVisible && !rising && !peeking) HideLine(byHand: true); else Open(); }
 
         public void Open()
         {
-            peeking = false; peekTimer.Stop();
+            if (rising) { comeBack = Open; return; }
+            peeking = false; peekTimer.Stop(); Tucked = false;
             ShowActivated = true;
             Descend();
             Activate();
@@ -280,16 +293,40 @@ namespace CliPeg
             if (search.Text.Length == 0) { FocusManager.SetFocusedElement(this, this); Keyboard.Focus(this); Pill(); }
         }
 
+        /// Down with the search box ready.
+        public void OpenSearch() { if (rising) { comeBack = OpenSearch; return; } Open(); search.Focus(); search.SelectAll(); Pill(); }
+
+        /// Kept down: it comes down without taking the keyboard, and stays.
+        public void ShowKept()
+        {
+            if (IsVisible) return;
+            Tucked = false; peeking = false; peekTimer.Stop();
+            ShowActivated = false;
+            Descend();
+        }
+
+        /// No longer kept down: it goes up by itself once the pointer is away.
+        public void LetGo()
+        {
+            if (!IsVisible || IsActive) return;
+            peeking = true; peekTimer.Interval = TimeSpan.FromSeconds(1); peekTimer.Start();
+        }
+
         /// Something new hung: the line comes down without taking the keyboard, and goes up again by itself.
         public void Peek()
         {
+            if (rising) { comeBack = comeBack ?? Peek; return; }
             if (IsVisible) { Relayout(); return; }
+            if (Settings.S.KeepDown && !Tucked) { ShowKept(); return; }
             peeking = true;
             ShowActivated = false;
             Descend();
             peekTimer.Interval = TimeSpan.FromSeconds(2.5);
             peekTimer.Start();
         }
+
+        /// Asked down while it was going up: it comes back once it is up.
+        Action comeBack;
 
         void Descend()
         {
@@ -304,7 +341,9 @@ namespace CliPeg
             lineW = w / k;
             // As many as fit, the Mac's way: photos a step apart, with room at both ends.
             Line.FitCount = Math.Max(3, (int)((lineW - 200) / Spacing) + 1);
-            Relayout();
+            // Whatever goes wrong with what hangs, the window still comes down: left above the screen it would count
+            // as shown, and nothing but the shortcut would ever bring it back.
+            try { Relayout(); } catch (Exception e) { Log.Write("ui", e); }
             if (!wasVisible) openedAt = DateTime.Now;
             breeze.Start();
             if (wasVisible) { Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, x, y, w, h, Native.SWP_NOACTIVATE); return; }
@@ -312,9 +351,11 @@ namespace CliPeg
         }
         double lineW = 1200;
 
-        public void HideLine()
+        public void HideLine(bool byHand = false)
         {
+            if (byHand) Tucked = true;
             if (!IsVisible || sliding) return;
+            Zoom.Hide();
             peeking = false; peekTimer.Stop();
             Native.WindowRect(hwnd, out var r);
             breeze.Stop();
@@ -333,7 +374,7 @@ namespace CliPeg
 
         void Slide(int x, int from, int to, int w, int h, Action after)
         {
-            sliding = true;
+            sliding = true; rising = after != null;
             var start = DateTime.Now;
             double ms = after == null ? 190 : 140;
             Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, x, from, w, h, Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
@@ -343,7 +384,7 @@ namespace CliPeg
                 double p = Math.Min(1, (DateTime.Now - start).TotalMilliseconds / ms);
                 double eased = after == null ? 1 - Math.Pow(1 - p, 3) : p * p;
                 Native.SetWindowPos(hwnd, IntPtr.Zero, x, (int)(from + (to - from) * eased), 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
-                if (p >= 1) { t.Stop(); sliding = false; after?.Invoke(); }
+                if (p >= 1) { t.Stop(); sliding = false; rising = false; after?.Invoke(); var again = comeBack; comeBack = null; again?.Invoke(); }
             };
             t.Start();
         }
@@ -356,12 +397,15 @@ namespace CliPeg
                 if (Picking) PickCancel();
                 else if (search.Text.Length > 0) { search.Text = ""; LeaveSearch(); }
                 else if (search.IsKeyboardFocusWithin) LeaveSearch();
-                else HideLine();
+                else HideLine(byHand: true);
                 e.Handled = true;
             }
             else if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control) { search.Focus(); e.Handled = true; }
             else if (search.IsKeyboardFocused) return;
-            else if (e.Key == Key.Delete && selected.Count > 0) { foreach (var i in Selected()) Line.TakeDown(i); selected.Clear(); e.Handled = true; }
+            else if ((e.Key == Key.LeftCtrl || e.Key == Key.RightCtrl) && !Picking) ShowNumbers(true);
+            else if (e.Key == Key.Z && Keyboard.Modifiers == ModifierKeys.Control) { Undo.PutBack(); e.Handled = true; }
+            else if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.None) { if (!e.IsRepeat) Closer(Marked() ?? Under()); e.Handled = true; }
+            else if (e.Key == Key.Delete && selected.Count > 0) { Line.TakeDown(Selected()); selected.Clear(); e.Handled = true; }
             else if (e.Key == Key.C && Keyboard.Modifiers == ModifierKeys.Control && selected.Count > 0) { CopyOrSay(Selected().First(), Selected()); e.Handled = true; }
             else if (e.Key == Key.Left || e.Key == Key.Right) { int d = e.Key == Key.Left ? -1 : 1; if (Picking) PickMove(d); else MoveKey(d); e.Handled = true; }
             else if (e.Key == Key.Enter) { CopyAndHide(Marked() ?? Numbered(1)); e.Handled = true; }
@@ -388,6 +432,7 @@ namespace CliPeg
             int at = m == null ? l.Count - 1 : Round(l.IndexOf(m) + d, l.Count);
             selected.Clear(); selected.Add(l[at].Id);
             Relayout();
+            Zoom.Over(l[at], SheetH);
             int idx = laid.IndexOf(l[at]);
             if (idx >= 0 && idx < slots.Count) scroll.ScrollToHorizontalOffset(slots[idx] - scroll.ActualWidth / 2);
         }
@@ -447,7 +492,39 @@ namespace CliPeg
             if (chose && IsVisible) CopyAndHide(Marked());
         }
 
-        public void PickCancel() { EndPick(); HideLine(); }
+        public void PickCancel() { EndPick(); HideLine(byHand: true); }
+
+        /// The card under the pointer.
+        Item Under() => laid.FirstOrDefault(i => cards.TryGetValue(i.Id, out var c) && c.frame.IsMouseOver);
+
+        /// The space bar: a closer look, with the arrows through the rest.
+        void Closer(Item i)
+        {
+            if (i == null || i.IsSecret || i.Gone) return;
+            Zoom.Hide();
+            QuickLook.Show(Marks(), i, () => { if (IsVisible && !sliding) Activate(); });
+        }
+
+        /// Ctrl held: which number copies each of the newest nine.
+        readonly List<UIElement> numbers = new List<UIElement>();
+        void ShowNumbers(bool on)
+        {
+            foreach (var n in numbers) rope.Children.Remove(n);
+            numbers.Clear();
+            if (!on || !IsVisible) return;
+            for (int n = 1; n <= 9; n++)
+            {
+                var i = Numbered(n);
+                if (i == null || !cards.TryGetValue(i.Id, out var c)) break;
+                var b = new Border { CornerRadius = new CornerRadius(12), Padding = new Thickness(9, 3, 9, 4), IsHitTestVisible = false, Child = new TextBlock { Text = "Ctrl+" + n, FontSize = 12, FontWeight = FontWeights.SemiBold, Foreground = Foreground } };
+                Glass(b, 0xF4);
+                b.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                Canvas.SetLeft(b, slots[laid.IndexOf(i)] - b.DesiredSize.Width / 2);
+                Canvas.SetTop(b, Canvas.GetTop(c.frame) + PhotoSize(i).Height + FrameInset * 2 - 12);
+                Panel.SetZIndex(b, 5);
+                rope.Children.Add(b); numbers.Add(b);
+            }
+        }
 
         List<Item> Selected() => Line.Items.Where(i => selected.Contains(i.Id)).ToList();
 
@@ -464,7 +541,7 @@ namespace CliPeg
         Size PhotoSize(Item i)
         {
             double maxW = CardW - 14, maxH = PhotoMaxH;
-            if (i.Type == "text" || i.Type == "link") return new Size(maxW, Math.Round(maxH * 0.8));
+            if (!i.HasPath) return new Size(maxW, Math.Round(maxH * 0.8));
             if (i.IsFile && !(i.Width > 0 && i.Height > 0)) return new Size(maxW, Math.Round(maxW * 0.72));
             double w = i.Width > 0 ? i.Width : 1.4, h = i.Height > 0 ? i.Height : 1;
             double k = Math.Min(maxW / w, maxH / h);
@@ -476,9 +553,10 @@ namespace CliPeg
         public void Relayout()
         {
             if (!IsVisible) return; // nothing to see: the cards are made when the line comes down
-            rope.Children.Clear();
+            rope.Children.Clear(); numbers.Clear();
             swings.Clear();
             wanted.Clear();
+            holes.RemoveAll(h => Line.Items.Contains(h.item)); // put back meanwhile
             var items = WithGaps(Visible().ToList(), holes);
             laid = items;
             cards.Clear();
@@ -509,8 +587,11 @@ namespace CliPeg
                 double cx = slots[idx], ry = ropeY(cx);
                 var size = PhotoSize(item);
                 double cw = size.Width + FrameInset * 2;
-                var card = Card(item, size);
+                FrameworkElement card;
+                // One that cannot be drawn leaves its place empty, not the whole line.
+                try { card = Card(item, size); } catch (Exception e) { Log.Write("card", item.Type + " " + e); continue; }
                 if (dragged != null && item == dragged) card.Opacity = 0.45;
+                if (item.Held) card.Opacity = 0.3;
                 double left = cx - cw / 2, top = ry - PinAbove + 26 - 12;
                 Canvas.SetLeft(card, left); Canvas.SetTop(card, top);
                 rope.Children.Add(card);
@@ -588,7 +669,8 @@ namespace CliPeg
         FrameworkElement Caption(Item item)
         {
             string text;
-            if (item.HasPath)
+            if (item.IsSecret) text = L("Passwords");
+            else if (item.HasPath)
             {
                 bool folder = Directory.Exists(item.Path);
                 long bytes = 0; try { if (!folder) bytes = new FileInfo(item.Path).Length; } catch { }
@@ -675,9 +757,28 @@ namespace CliPeg
                 });
                 face.Children.Add(img);
             }
+            else if (item.IsSecret)
+            {
+                face.Background = page;
+                var stack = new StackPanel { VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
+                stack.Children.Add(new TextBlock { Text = "\uE72E", FontFamily = Icons, FontSize = 20, Foreground = ink, TextAlignment = TextAlignment.Center, Margin = new Thickness(0, 0, 0, 6) });
+                stack.Children.Add(new TextBlock { Text = item.Text, FontSize = 15, Foreground = ink });
+                face.Children.Add(stack);
+            }
             else if (item.IsFile || item.IsImage)
             {
+                // A recording or a PDF shows the picture File Explorer has of it, once Windows has made it.
+                var kind = Optimiser.KindOf(item.Path);
+                var had = kind == Kind.Video || kind == Kind.Pdf ? Thumb(item, size.Width, size.Height, _ => { }) : null;
+                void Picture(BitmapSource b)
+                {
+                    face.Children.RemoveAt(0);
+                    face.Children.Insert(0, new Image { Source = b, Stretch = Stretch.UniformToFill });
+                    if (kind == Kind.Video) face.Children.Insert(1, new Border { Width = 30, Height = 30, CornerRadius = new CornerRadius(15), Background = new SolidColorBrush(Color.FromArgb(0x99, 0, 0, 0)), HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false, Child = new TextBlock { Text = "\uE768", FontFamily = Icons, FontSize = 13, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+                }
                 face.Children.Add(FileFace());
+                if (had != null) Picture(had);
+                else if (kind == Kind.Video || kind == Kind.Pdf) LoadShellThumb(item, size.Height, Picture);
             }
             else if (item.Type == "text")
             {
@@ -747,8 +848,8 @@ namespace CliPeg
                 shadow.BeginAnimation(DropShadowEffect.ShadowDepthProperty, new DoubleAnimation(up ? 8 : 5, d));
                 if (badge.Tag is Action<bool> sizes) sizes(up);
             }
-            frame.MouseEnter += (s, e) => Lift(true);
-            frame.MouseLeave += (s, e) => Lift(false);
+            frame.MouseEnter += (s, e) => { Lift(true); if (dragged == null && !holding && !item.Held) Zoom.Over(item, SheetH); };
+            frame.MouseLeave += (s, e) => { Lift(false); Zoom.Leave(); };
             Wire(frame, item);
             AutomationName(frame, item);
             cards[item.Id] = (frame, cross);
@@ -756,10 +857,10 @@ namespace CliPeg
         }
 
         static void AutomationName(FrameworkElement e, Item i) =>
-            System.Windows.Automation.AutomationProperties.SetName(e, i.HasPath ? i.Name : i.Text);
+            System.Windows.Automation.AutomationProperties.SetName(e, (i.HasPath ? i.Name : i.Text) ?? "");
 
         /// A file's own icon, as File Explorer shows it; a folder icon for folders.
-        static ImageSource FileIcon(string path)
+        internal static ImageSource FileIcon(string path)
         {
             try
             {
@@ -1029,6 +1130,24 @@ namespace CliPeg
             }, TaskScheduler.FromCurrentSynchronizationContext());
         }
 
+        readonly HashSet<string> noThumb = new HashSet<string>();
+        void LoadShellThumb(Item i, double h, Action<BitmapSource> done)
+        {
+            var key = ThumbKey(i, h);
+            if (noThumb.Contains(key)) return;
+            var path = i.Path;
+            int px = (int)(h * VisualTreeHelper.GetDpi(this).PixelsPerDip * 1.6);
+            Task.Run(() => Shell.Thumbnail(path, px)).ContinueWith(t =>
+            {
+                if (t.Result == null) { noThumb.Add(key); return; }
+                if (!wanted.Contains(key)) return;
+                thumbs[key] = t.Result;
+                // Its shape is known now: the card takes it.
+                if (i.Width == 0 && i.Path == path) { i.Width = t.Result.PixelWidth; i.Height = t.Result.PixelHeight; Line.Save(); if (dragged == null) { Relayout(); return; } }
+                done(t.Result);
+            }, TaskScheduler.FromCurrentSynchronizationContext());
+        }
+
         // ---------- Clicks, drags and the menu ----------
         void Wire(FrameworkElement card, Item item)
         {
@@ -1036,6 +1155,8 @@ namespace CliPeg
             card.MouseLeftButtonDown += (s, e) =>
             {
                 if (search.Text.Length == 0 && search.IsKeyboardFocusWithin) LeaveSearch();
+                Zoom.Hide();
+                if (item.Held) { e.Handled = true; HeldWindow.HangBack(item); return; }
                 if (e.ClickCount == 2) { OpenItem(item); e.Handled = true; pressed = false; return; }
                 down = e.GetPosition(this); pressed = true; card.CaptureMouse(); e.Handled = true;
             };
@@ -1045,7 +1166,7 @@ namespace CliPeg
                 var p = e.GetPosition(this);
                 if (Math.Abs(p.X - down.X) < SystemParameters.MinimumHorizontalDragDistance && Math.Abs(p.Y - down.Y) < SystemParameters.MinimumVerticalDragDistance) return;
                 pressed = false; card.ReleaseMouseCapture();
-                Drag(card, item);
+                if (!item.IsSecret) Drag(card, item);
             };
             card.MouseLeftButtonUp += (s, e) =>
             {
@@ -1053,6 +1174,7 @@ namespace CliPeg
                 pressed = false; card.ReleaseMouseCapture();
                 if ((Keyboard.Modifiers & (ModifierKeys.Shift | ModifierKeys.Control)) != 0)
                 {
+                    if (item.IsSecret || item.Gone) return;
                     if (!selected.Remove(item.Id)) selected.Add(item.Id);
                     Relayout();
                     return;
@@ -1066,7 +1188,7 @@ namespace CliPeg
 
         void Drag(FrameworkElement card, Item item)
         {
-            var group = selected.Contains(item.Id) && selected.Count > 1 ? Selected() : new List<Item> { item };
+            var group = selected.Contains(item.Id) && selected.Count > 1 ? Selected().Where(i => !i.IsSecret).ToList() : new List<Item> { item };
             var data = new DataObject();
             var files = new StringCollection();
             foreach (var i in group.Where(i => i.HasPath && i.Exists)) files.Add(i.Path);
@@ -1130,7 +1252,8 @@ namespace CliPeg
         {
             // A deleted file has nothing to copy: its card turns grey, here and now.
             if (item.Gone || (group != null && group.Any(i => i.Gone))) Relayout();
-            if (group != null) group = group.Where(i => !i.Gone).ToList();
+            if (item.IsSecret) return CliPeg.Clip.CopySecret(item.Secret);
+            if (group != null) group = group.Where(i => !i.Gone && !i.IsSecret).ToList();
             if (item.Gone && (group == null || group.Count == 0)) return false;
             if (group != null && group.Count == 1) item = group[0];
             if (group != null && group.Count > 1)
@@ -1198,7 +1321,9 @@ namespace CliPeg
 
         void OpenItem(Item i)
         {
-            if (i.Type == "link" || i.HasPath) Controller.Open(i.HasPath ? i.Path : i.Text);
+            if (i.Gone) return;
+            if (i.IsSecret) CopyOrSay(i, null);
+            else if (i.Type == "link" || i.HasPath) Controller.Open(i.HasPath ? i.Path : i.Text);
             else CopyTextOrSay(i, i.Text);
         }
 
@@ -1215,58 +1340,116 @@ namespace CliPeg
             CouldNotCopy(i);
         }
 
+        /// Once the menu has closed, so what opens keeps the keyboard.
+        void Later(Action act) => Dispatcher.BeginInvoke(DispatcherPriority.Background, act);
+
         void ShowMenu(Item item)
         {
+            Zoom.Hide();
+            ShowNumbers(false);
+            bool several = selected.Contains(item.Id) && selected.Count > 1;
+            if (!several && selected.Count > 0 && !selected.Contains(item.Id)) { selected.Clear(); Relayout(); }
+            holding = true;
+            try { Menu.ShowAtPointer(hwnd, several ? SeveralMenu(Selected().Where(i => !i.IsSecret).ToList()) : CardMenu(item)); }
+            finally { holding = false; }
+            if (IsVisible && !sliding && !IsActive) Activate();
+        }
+
+        Point Centre() => new Point(Left + ActualWidth / 2, Top + SheetH);
+
+        void Trash(List<Item> list)
+        {
+            foreach (var i in list) if (i.Source != null) Capture.BackToSource(i); // the recording itself goes
+            if (!Line.Trash(list)) App.Say(L("Win: Could not do that") + "\n" + L("Check that the file is not open in another app, then try again."));
+        }
+
+        void ToDesktop(List<Item> list) { if (!Line.ToDesktop(list)) App.Say(L("Win: Could not do that") + "\n" + L("The disk may be full. What you see now is unchanged.")); }
+
+        /// Several cards at once: what is chosen here acts on them alone.
+        internal List<MenuItem> SeveralMenu(List<Item> list)
+        {
+            var files = list.Where(i => i.HasPath && !i.Gone).ToList();
+            var there = list.Where(i => !i.Gone).ToList();
+            var m = new List<MenuItem> { Menu.Header(F("%d selected", list.Count)), Menu.Line() };
+            if (list.Count == 0) return m;
+            m.Add(Menu.Item(L("Copy"), () => CopyOrSay(list[0], list), disabled: there.Count == 0));
+            m.Add(Menu.Item(L("Copy Paths"), () => CopyTextOrSay(files[0], string.Join("\r\n", files.Select(i => i.Path))), disabled: files.Count == 0));
+            m.Add(Menu.Item(L("Open"), () => { foreach (var i in there.Where(i => i.Type != "text")) OpenItem(i); }, disabled: !there.Any(i => i.Type != "text")));
+            m.Add(Menu.Item(L("Quick Look"), () => Later(() => QuickLook.Show(there, there[0])), disabled: there.Count == 0));
+            m.Add(Menu.Item(L("Win: Show in File Explorer"), () => { foreach (var i in files.GroupBy(i => IOPath.GetDirectoryName(i.Path), StringComparer.OrdinalIgnoreCase).Select(g => g.First())) Native.ShowInExplorer(i.Path); }, disabled: files.Count == 0));
+            m.Add(Menu.Line());
+            m.Add(Menu.Item(L("Share…"), () => Later(() => Shell.Share(there, Centre())), disabled: there.Count == 0));
+            m.Add(Menu.Line());
+            if (list.Any(i => !i.Pinned)) m.Add(Menu.Item(L("Pin"), () => Undo.Together(() => { foreach (var i in list) Line.SetPinned(i, true); })));
+            if (list.Any(i => i.Pinned)) m.Add(Menu.Item(L("Unpin"), () => Undo.Together(() => { foreach (var i in list) Line.SetPinned(i, false); })));
+            m.Add(Menu.Item(L("Save to Desktop"), () => ToDesktop(list), disabled: !list.All(Line.CanSaveToDesktop)));
+            m.Add(Menu.Line());
+            m.Add(Menu.Item(list.All(i => i.Owned) ? L("Discard") : L("Take down"), () => Line.TakeDown(list)));
+            return m;
+        }
+
+        internal List<MenuItem> CardMenu(Item item)
+        {
             var m = new List<MenuItem>();
-            int index = Line.Items.IndexOf(item);
-            if (item.IsImage)
+            var all = Menu.Item(L("Take everything down"), () => Line.TakeDownAll(), disabled: !Line.Items.Any(i => !i.Pinned && !i.Held));
+            // A hidden password only copies or leaves; a deleted file only leaves.
+            if (item.Gone || item.IsSecret)
             {
-                m.Add(Menu.Item(L("Copy"), () => CopyOrSay(item, null)));
-                m.Add(Menu.Item(L("Copy Path"), () => CopyTextOrSay(item, item.Path)));
-                m.Add(Menu.Line());
-                m.Add(Menu.Item(L("Open"), () => OpenItem(item)));
-                if (Paintable(item.Path)) m.Add(Menu.Item(L("Win: Edit in Paint"), () => Paint(item.Path)));
-                m.Add(Menu.Item(L("Win: Show in File Explorer"), () => Native.ShowInExplorer(item.Path)));
-                m.Add(Menu.Line());
-                var r = item.Result;
-                bool busy = item.Compressing;
-                if (busy) m.Add(Menu.Item(L("Stop compressing"), () => Line.StopCompressing(item), disabled: item.Job == null));
-                m.Add(Menu.Item(L("Compress more strongly"), () => Redo(item, OptimiseLevel.Strong, r?.Transform ?? Transform.None), disabled: busy || (r != null && r.Changed && r.Level == OptimiseLevel.Strong)));
-                m.Add(Menu.Item(L("Half the width and height"), () => Redo(item, r?.Level ?? Settings.LevelNow, Transform.Halve), disabled: busy || r?.Transform == Transform.Halve));
-                m.Add(Menu.Item(L("Convert to WebP"), () => Redo(item, r?.Level ?? Settings.LevelNow, Transform.WebP), disabled: busy || r?.Transform == Transform.WebP || item.Path.EndsWith(".webp", StringComparison.OrdinalIgnoreCase)));
-                m.Add(Menu.Item(L("Restore original"), () => RestoreItem(item), disabled: busy || r == null || !r.CanRestore));
+                if (item.IsSecret) { m.Add(Menu.Item(L("Copy"), () => CopyOrSay(item, null))); m.Add(Menu.Line()); }
+                m.Add(Menu.Item(L("Take down"), () => Line.TakeDown(item)));
+                m.Add(all);
+                return m;
             }
-            else if (item.IsFile)
+            int index = Line.Items.IndexOf(item);
+            bool file = item.HasPath && File.Exists(item.Path), busy = item.Compressing;
+            m.Add(Menu.Item(L("Copy"), () => CopyOrSay(item, null)));
+            if (item.HasPath)
             {
-                // Someone's original: CliPeg compresses it only when asked, and keeps the original for 7 days.
-                m.Add(Menu.Item(L("Copy"), () => CopyOrSay(item, null)));
                 m.Add(Menu.Item(L("Copy Path"), () => CopyTextOrSay(item, item.Path)));
-                m.Add(Menu.Line());
                 m.Add(Menu.Item(L("Open"), () => OpenItem(item)));
-                m.Add(Menu.Item(L("Win: Show in File Explorer"), () => Native.ShowInExplorer(item.Path)));
-                if (File.Exists(item.Path) && Optimiser.KindOf(item.Path) != null)
+                if (file) m.Add(Menu.Item(L("Open With") + "…", () => Later(() => Shell.OpenWith(hwnd, item.Path))));
+            }
+            else if (item.Type == "link") m.Add(Menu.Item(L("Open Link"), () => OpenItem(item)));
+            m.Add(Menu.Item(L("Quick Look") + "\t" + L("Space"), () => Later(() => Closer(item))));
+            if (item.Held) m.Add(Menu.Item(L("Hang back"), () => HeldWindow.HangBack(item)));
+            else if (HeldWindow.CanHold(item)) m.Add(Menu.Item(L("Hold"), () => { if (!HeldWindow.Hold(item)) App.Say(L("Could not open it") + "\n" + item.Name); }));
+            if (Markup.CanEdit(item)) m.Add(Menu.Item(L("Markup"), () => Later(() => Markup.Edit(item))));
+            if (Trim.CanEdit(item)) m.Add(Menu.Item(L("Win: Trim…"), () => Later(() => Trim.Edit(item))));
+            if (item.IsImage && Paintable(item.Path)) m.Add(Menu.Item(L("Win: Edit in Paint"), () => Paint(item.Path)));
+            if (item.HasPath) m.Add(Menu.Item(L("Win: Show in File Explorer"), () => Native.ShowInExplorer(item.Path)));
+
+            var r = item.Result;
+            var kind = file ? Optimiser.KindOf(item.Path) : null;
+            if (kind != null || r != null)
+            {
+                m.Add(Menu.Line());
+                if (busy) m.Add(Menu.Item(L("Stop compressing"), () => Line.StopCompressing(item), disabled: item.Job == null));
+                else
                 {
-                    m.Add(Menu.Line());
-                    var r = item.Result;
-                    if (item.Compressing) m.Add(Menu.Item(L("Stop compressing"), () => Line.StopCompressing(item), disabled: item.Job == null));
-                    m.Add(Menu.Item(L("Compress"), () => Redo(item, Settings.LevelNow, Transform.None), disabled: item.Compressing || (r != null && r.Changed)));
-                    m.Add(Menu.Item(L("Restore original"), () => RestoreItem(item), disabled: item.Compressing || r == null || !r.CanRestore));
+                    var level = r?.Level ?? Settings.LevelNow;
+                    bool changed = r != null && r.Changed;
+                    // Someone's original is compressed only when asked, and the original is kept for 7 days.
+                    if (!changed && kind != null) m.Add(Menu.Item(L("Compress"), () => Redo(item, Settings.LevelNow, Transform.None)));
+                    if (!(changed && r.Level == OptimiseLevel.Strong) && kind != null) m.Add(Menu.Item(L("Compress more strongly"), () => Redo(item, OptimiseLevel.Strong, r?.Transform ?? Transform.None)));
+                    if (kind != Kind.Pdf && kind != null && r?.Transform != Transform.Halve) m.Add(Menu.Item(L("Half the width and height"), () => Redo(item, level, Transform.Halve)));
+                    if ((kind == Kind.Png || kind == Kind.Jpeg || kind == Kind.Heic) && r?.Transform != Transform.WebP) m.Add(Menu.Item(L("Convert to WebP"), () => Redo(item, level, Transform.WebP)));
+                    if (item.Source != null || r?.CanRestore == true) m.Add(Menu.Item(L("Restore original"), () => RestoreItem(item)));
                 }
             }
-            else
-            {
-                if (item.Type == "link") m.Add(Menu.Item(L("Open Link"), () => OpenItem(item)));
-                m.Add(Menu.Item(L("Copy"), () => CopyOrSay(item, null)));
-            }
+            m.Add(Menu.Line());
+            m.Add(Menu.Item(L("Share…"), () => Later(() => Shell.Share(new List<Item> { item }, Centre()))));
             m.Add(Menu.Line());
             m.Add(Menu.Item(item.Pinned ? L("Unpin") : L("Pin"), () => Line.SetPinned(item, !item.Pinned)));
-            m.Add(Menu.Item(L("Take down"), () => { selected.Remove(item.Id); Line.TakeDown(item); }));
-            m.Add(Menu.Item(L("Take down everything to the left"), () => { foreach (var i in Line.Items.Take(index).Where(x => !x.Pinned).ToList()) Line.TakeDown(i); }, disabled: index <= 0));
-            m.Add(Menu.Item(L("Take down everything to the right"), () => { foreach (var i in Line.Items.Skip(index + 1).Where(x => !x.Pinned).ToList()) Line.TakeDown(i); }, disabled: index >= Line.Items.Count - 1));
-            holding = true;
-            try { Menu.ShowAtPointer(hwnd, m); }
-            finally { holding = false; }
-            if (!IsActive) { Activate(); }
+            if (item.HasPath) m.Add(Menu.Item(L("Save to Desktop"), () => ToDesktop(new List<Item> { item }), disabled: !Line.CanSaveToDesktop(item)));
+            m.Add(Menu.Line());
+            m.Add(Menu.Item(item.Owned && item.Source == null ? L("Discard") : L("Take down"), () => Line.TakeDown(item)));
+            if (item.HasPath && !item.Pinned && (!item.Owned || item.Source != null)) m.Add(Menu.Item(L("Move to Trash"), () => Trash(new List<Item> { item }), disabled: busy));
+            var before = Line.Items.Take(index).Where(x => !x.Pinned && !x.Held).ToList();
+            var after = Line.Items.Skip(index + 1).Where(x => !x.Pinned && !x.Held).ToList();
+            m.Add(Menu.Item(L("Take down everything to the left"), () => Line.TakeDown(before), disabled: before.Count == 0));
+            m.Add(Menu.Item(L("Take down everything to the right"), () => Line.TakeDown(after), disabled: after.Count == 0));
+            m.Add(all);
+            return m;
         }
 
         static bool Paintable(string p)
@@ -1283,6 +1466,8 @@ namespace CliPeg
 
         void Redo(Item item, OptimiseLevel level, Transform t)
         {
+            // A recording Windows saved is never touched: a smaller copy hangs instead.
+            if (IsRecording(item)) { app.Capture.Smaller(item, level, t, r => { if (!r.Changed) NotSmaller(item, r); }); return; }
             item.Compressing = true;
             item.Progress = null;
             // Its percentage too, as when it first hung.
@@ -1305,14 +1490,28 @@ namespace CliPeg
                     Line.Touch();
                     // Nothing changed: the card says why for a moment, as on the Mac.
                     if (r.Changed) return;
-                    if (r.Skipped == Skip.NotWorthIt || r.Skipped == Skip.AlreadyDone) Say(item, L("Already small"));
-                    else Fail(item, L("Could not compress this file"), Why(r.Skipped));
+                    NotSmaller(item, r);
                 }));
             });
         }
 
+        void NotSmaller(Item item, Result r)
+        {
+            if (r.Skipped == Skip.NotWorthIt || r.Skipped == Skip.AlreadyDone) Say(item, L("Already small"));
+            else Fail(item, L("Could not compress this file"), Why(r.Skipped));
+        }
+
+        static bool IsRecording(Item i) => i.Source != null || (i.IsVideo && !i.Owned && FolderWatch.Recording(i.Path, Native.KnownFolder(Native.AppCaptures)));
+
         void RestoreItem(Item item)
         {
+            if (item.Source != null)
+            {
+                bool there = Capture.BackToSource(item);
+                Line.Touch();
+                if (!there) Fail(item, L("Could not restore the original"), L("The file was moved or deleted."));
+                return;
+            }
             var r = item.Result;
             item.Compressing = true; Line.Touch();
             Optimiser.Live.Post(() =>

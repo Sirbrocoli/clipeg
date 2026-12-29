@@ -83,7 +83,6 @@ namespace CliPeg
         readonly Dispatcher ui;
         readonly DispatcherTimer reveal, files;
         readonly List<string> waiting = new List<string>();
-        bool hotkeyOk;
 
         public Controller()
         {
@@ -92,26 +91,34 @@ namespace CliPeg
             Tray = new Tray();
             Line = new LineWindow(this);
             Capture = new Capture(ui);
-            Capture.Hung += i => { if (Settings.S.ShowOnNew) Line.Peek(); };
+            Capture.Hung += i => { if (Settings.S.ShowOnNew) PeekSoon(); };
+            // The snipping tool covers the screen while it copies, and looks like a full screen app: asked again until it is gone.
+            peekAgain = new DispatcherTimer(TimeSpan.FromMilliseconds(200), DispatcherPriority.Normal, (s, e) =>
+            {
+                if (!Blocked()) { peekAgain.Stop(); Line.Peek(); }
+                else if (DateTime.Now > peekUntil) peekAgain.Stop();
+            }, ui);
+            peekAgain.Stop();
             CliPeg.Line.Changed += RefreshIcon;
 
-            Tray.Click += () => { if (Line.JustHidden) return; Line.Toggle(); };
+            Tray.Click += () => { suppressed = true; if (Line.JustHidden) return; Line.Toggle(); };
             Tray.Menu += ShowMenu;
-            Tray.Hotkey += id => Line.Shortcut(id == 2 ? -1 : 1);
-            KeyHook.Pressed += step => Line.Shortcut(step);
+            Tray.Hotkey += Pressed;
+            KeyHook.Pressed += Pressed;
             KeyHook.Step += d => Line.PickMove(d);
             KeyHook.Cancel += () => Line.PickCancel();
             Tray.ClipboardChanged += () => Capture.ClipboardChanged();
             Tray.ThemeChanged += () => ui.BeginInvoke((Action)(() => { RefreshIcon(); Line.Retheme(); }), DispatcherPriority.Background);
             // Light by day, dark at night: looked at every minute, so it also turns after sleep.
-            appearance = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (s, e) => Line.Retheme(), ui);
+            appearance = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (s, e) => { KeyHook.Renew(); Line.Retheme(); if (!CliPeg.Line.Reordering && CliPeg.Line.Trim()) CliPeg.Line.Touch(); }, ui);
             appearance.Start();
+            Capture.Watch();
             Tray.Message += Received;
             RefreshIcon();
-            RegisterHotkey(false);
+            RegisterHotkey();
 
             reveal = new DispatcherTimer(TimeSpan.FromMilliseconds(100), DispatcherPriority.Background, (s, e) => Reveal(), ui);
-            files = new DispatcherTimer(TimeSpan.FromMilliseconds(600), DispatcherPriority.Normal, (s, e) => { files.Stop(); CompressWaiting(); }, ui);
+            files = new DispatcherTimer(TimeSpan.FromMilliseconds(600), DispatcherPriority.Normal, (s, e) => { files.Stop(); HangWaiting(); CompressWaiting(); }, ui);
             files.Stop();
             reveal.Start();
 
@@ -162,8 +169,6 @@ namespace CliPeg
         }
 
         // ---------- Shortcut ----------
-        public string ShortcutText => Settings.S.HotKey == 0 ? L("None") : Keys(Settings.S.HotMods, Settings.S.HotKey);
-
         public static string Keys(uint mods, uint vk)
         {
             var parts = new List<string>();
@@ -179,43 +184,101 @@ namespace CliPeg
             return string.Join("+", parts);
         }
 
-        public void RegisterHotkey(bool tell)
+        /// The shortcuts Windows would not give: shown so in the menu.
+        readonly HashSet<int> taken = new HashSet<int>();
+
+        static (uint mods, uint key) Keys(int id)
         {
-            Native.UnregisterHotKey(Tray.Handle, 1);
-            Native.UnregisterHotKey(Tray.Handle, 2);
-            KeyHook.Clear();
-            hotkeyOk = true;
-            if (Settings.S.HotKey == 0) return;
-            // Windows keeps most Win combinations for itself and refuses to register them: those go through
-            // the keyboard hook. The rest are ordinary hotkeys.
-            if ((Settings.S.HotMods & Native.MOD_WIN) != 0) hotkeyOk = KeyHook.Set(Settings.S.HotMods, Settings.S.HotKey);
-            else
+            var s = Settings.S;
+            return id == KeyHook.Search ? (s.SearchMods, s.SearchKey) : id == KeyHook.Clear ? (s.ClearMods, s.ClearKey) : (s.HotMods, s.HotKey);
+        }
+        string KeysText(int id) { var (m, k) = Keys(id); return k == 0 ? "" : "\t" + Keys(m, k) + (taken.Contains(id) ? " " + L("Win: (unavailable)") : ""); }
+
+        void ReleaseKeys()
+        {
+            for (int id = KeyHook.Main; id <= KeyHook.Clear; id++) Native.UnregisterHotKey(Tray.Handle, id);
+            KeyHook.Stop();
+            taken.Clear();
+        }
+
+        /// Windows keeps most Win combinations for itself and refuses to register them: those go through
+        /// the keyboard hook. The rest are ordinary hotkeys.
+        bool Take(int id, uint mods, uint key) => (mods & Native.MOD_WIN) != 0 ? KeyHook.Set(mods, key, id) : Native.RegisterHotKey(Tray.Handle, id, mods | Native.MOD_NOREPEAT, key);
+
+        /// All three, and the key left of the first, which moves the other way. `chosen` is the one just chosen,
+        /// which says so when another program has it, as the first always does.
+        public void RegisterHotkey(int chosen = 0)
+        {
+            ReleaseKeys();
+            foreach (int id in new[] { KeyHook.Main, KeyHook.Search, KeyHook.Clear })
             {
-                hotkeyOk = Native.RegisterHotKey(Tray.Handle, 1, Settings.S.HotMods | Native.MOD_NOREPEAT, Settings.S.HotKey);
-                // The key left of it moves the other way. Taken by another program, the arrows still do.
-                uint pair = KeyHook.LeftOf(Settings.S.HotKey);
-                if (hotkeyOk && pair != 0) Native.RegisterHotKey(Tray.Handle, 2, Settings.S.HotMods | Native.MOD_NOREPEAT, pair);
+                var (mods, key) = Keys(id);
+                if (key == 0) continue;
+                bool ok = Take(id, mods, key);
+                if (!ok) taken.Add(id);
+                Log.Write("hotkey", (ok ? "on: " : "failed: ") + Keys(mods, key) + ((mods & Native.MOD_WIN) != 0 ? " (hook)" : ""));
+                if (!ok && (id == KeyHook.Main || id == chosen)) App.Say(F("Win: shortcut taken", Keys(mods, key)), NoticeKind.Info);
             }
-            Log.Write("hotkey", (hotkeyOk ? "on: " : "failed: ") + ShortcutText + (KeyHook.IsOn ? " (hook)" : ""));
-            if (!hotkeyOk)
-            {
-                App.Say(F("Win: shortcut taken", ShortcutText), NoticeKind.Info);
-            }
+            // Taken by another program, the arrows still do.
+            uint pair = KeyHook.LeftOf(Settings.S.HotKey);
+            if (pair != 0 && !taken.Contains(KeyHook.Main)) Take(KeyHook.Pair, Settings.S.HotMods, pair);
+        }
+
+        void Pressed(int id)
+        {
+            if (id == KeyHook.Search) Line.OpenSearch();
+            else if (id == KeyHook.Clear) CliPeg.Line.TakeDownAll();
+            else Line.Shortcut(id == KeyHook.Pair ? -1 : 1);
         }
 
         // ---------- The pointer at the top of the screen ----------
-        double rested;
+        double rested; int ticks;
+        Native.POINT anchor;
+        /// After a click on the tray icon, or with a menu open, resting there does nothing until the pointer leaves.
+        bool suppressed, menuOpen;
+
+        /// Not brought down by itself now: a full screen app, or another desktop than the one chosen.
+        public static bool Blocked()
+        {
+            var s = Settings.S;
+            if (!s.OverFullScreen && Native.FullScreenAppInFront(Native.MonitorAtPointer().screen)) return true;
+            return s.Desktop.Length > 0 && Shell.CurrentDesktop() is string now && now != s.Desktop;
+        }
+
+        /// Something new hung: the line comes down now, or once what covers the screen is gone, within a few seconds.
+        void PeekSoon()
+        {
+            peekAgain.Stop();
+            if (!Blocked()) { Line.Peek(); return; }
+            peekUntil = DateTime.Now.AddSeconds(5);
+            peekAgain.Start();
+        }
+        readonly DispatcherTimer peekAgain; DateTime peekUntil;
+
         void Reveal()
         {
-            if (!Settings.S.RevealAtTop || Line.IsVisible || Native.MouseButtons) { rested = 0; return; }
+            if (++ticks % 5 == 0) Kept();
+            var s = Settings.S;
+            if (!s.RevealAtTop || Line.IsVisible || Native.MouseButtons || menuOpen || AreaEditor.IsOpen) { rested = 0; return; }
             Native.GetCursorPos(out var p);
-            var (screen, _, _) = Native.MonitorAtPointer();
-            int w = screen.Right - screen.Left;
-            bool atTop = p.Y <= screen.Top + 1 && p.X > screen.Left + w * 0.25 && p.X < screen.Right - w * 0.25;
-            if (!atTop || Native.FullScreenAppInFront(screen)) { rested = 0; return; }
+            var (screen, _, dpi) = Native.MonitorAtPointer();
+            double k = dpi / 96.0;
+            if (!RevealArea.Holds(p, screen, k, s.RevealArea, s.RevealSpans, s.RevealArea == "icon" ? Tray.IconRect() : null)) { rested = 0; suppressed = false; return; }
+            if (suppressed) return;
+            if (rested == 0 || Math.Abs(p.X - anchor.X) > RevealArea.Stillness * k || Math.Abs(p.Y - anchor.Y) > RevealArea.Stillness * k) { anchor = p; rested = 0.0001; return; }
             rested += 0.1;
-            double[] waits = { 0.25, 0.5, 0.9, 1.5 };
-            if (rested >= waits[Math.Max(0, Math.Min(3, Settings.S.RevealDelay))]) { rested = 0; Line.Open(); }
+            if (rested < RevealArea.Delays[Math.Max(0, Math.Min(3, s.RevealDelay))]) return;
+            rested = 0;
+            if (!Blocked()) Line.Open();
+        }
+
+        /// Kept down: back once what sent it up is over, unless it was put away by hand; and up while nothing hangs.
+        void Kept()
+        {
+            if (!Settings.S.KeepDown || menuOpen || AreaEditor.IsOpen) return;
+            bool up = CliPeg.Line.Items.Count == 0 || Blocked();
+            if (Line.IsVisible) { if (up && !Line.IsActive) Line.HideLine(); }
+            else if (!up && !Line.Tucked && !Native.MouseButtons) Line.ShowKept();
         }
 
         // ---------- Messages from a second CliPeg ----------
@@ -224,15 +287,29 @@ namespace CliPeg
             text = text.TrimEnd('\0');
             var lines = text.Split('\n');
             if (lines[0] == "compress") { waiting.AddRange(lines.Skip(1).Where(l => l.Length > 0)); files.Stop(); files.Start(); }
+            else if (lines[0] == "hang") { hanging.AddRange(lines.Skip(1).Where(l => l.Length > 0)); files.Stop(); files.Start(); }
             else if (lines[0] == "quit") Quit();
-            else if (lines[0] == "hide") Line.HideLine();
+            else if (lines[0] == "hide") Line.HideLine(byHand: true);
             else Line.Open();
         }
 
         public void CompressFromArgs(IEnumerable<string> paths) { waiting.AddRange(paths); files.Stop(); files.Start(); }
 
+        public void HangFromArgs(IEnumerable<string> paths) { hanging.AddRange(paths); files.Stop(); files.Start(); }
+        readonly List<string> hanging = new List<string>();
+
+        /// «Hang on CliPeg» in File Explorer: pinned, as what is hung by hand is on the Mac, and the line shows it.
+        void HangWaiting()
+        {
+            if (hanging.Count == 0) return;
+            var given = hanging.ToList(); hanging.Clear();
+            Capture.HangFiles(given, pinned: true);
+            Line.Peek();
+        }
+
         void CompressWaiting()
         {
+            if (waiting.Count == 0) return;
             var given = waiting.ToList(); waiting.Clear();
             Compress(given, ask: true);
         }
@@ -352,24 +429,59 @@ namespace CliPeg
         // ---------- The menu ----------
         void ShowMenu()
         {
+            menuOpen = true;
+            try { Native.GetCursorPos(out var p); Menu.Show(Tray.Handle, TrayMenu(), p.X, p.Y, above: true); }
+            finally { menuOpen = false; suppressed = true; }
+        }
+
+        /// A folder's name in a menu, where & would underline the next letter.
+        static string Plain(string path) { var n = System.IO.Path.GetFileName(path.TrimEnd('\\')); return (n.Length > 0 ? n : path).Replace("&", "&&"); }
+
+        internal List<MenuItem> TrayMenu()
+        {
             var s = Settings.S;
             var m = new List<MenuItem>();
             // In the Mac's order and words; what only Windows has sits where the Mac has its nearest kin.
             // The shortcut always shows beside it, and says so when it cannot be used.
-            m.Add(Menu.Item((Line.IsVisible ? L("Hide line") : L("Show line")) + (s.HotKey != 0 ? "\t" + ShortcutText + (hotkeyOk ? "" : " " + L("Win: (unavailable)")) : ""), () => Line.Toggle()));
-            m.Add(Menu.Item(L("Take everything down"), () => CliPeg.Line.TakeDownAll(), disabled: CliPeg.Line.Items.Count == 0));
+            m.Add(Menu.Item((Line.IsVisible ? L("Hide line") : L("Show line")) + KeysText(KeyHook.Main), () => Line.Toggle()));
+            m.Add(Menu.Item(L("Keep the line down"), KeepDown, s.KeepDown));
+            m.Add(Menu.Item(L("Search the line") + KeysText(KeyHook.Search), () => Line.OpenSearch(), disabled: CliPeg.Line.Items.Count == 0));
+            m.Add(Menu.Item(L("Take everything down") + KeysText(KeyHook.Clear), () => CliPeg.Line.TakeDownAll(), disabled: !CliPeg.Line.Items.Any(i => !i.Pinned && !i.Held)));
+            m.Add(Menu.Item(L("Put back") + "\tCtrl+Z", () => { if (!Line.IsVisible) Line.Peek(); Undo.PutBack(); }, disabled: !Undo.Any));
+            if (HeldWindow.Any) m.Add(Menu.Item(L("Hang everything back"), HeldWindow.HangEverythingBack));
 
             m.Add(Menu.Line());
             m.Add(Menu.Header(L("Screenshots")));
-            m.Add(Menu.Item(L("Handle screenshots"), () => Flip(() => s.Screenshots = !s.Screenshots), s.Screenshots));
+            m.Add(Menu.Item(L("Handle screenshots"), () => { Flip(() => s.Screenshots = !s.Screenshots); Capture.Watch(); }, s.Screenshots));
+            if (Native.CanLeaveOut)
+                m.Add(Menu.Item(L("Keep the line out of screenshots"), () => { Flip(() => s.HideFromCaptures = !s.HideFromCaptures); Line.CapturesChanged(); }, s.HideFromCaptures));
+            var places = new List<MenuItem> { Menu.Choice(L("CliPeg’s hidden folder"), s.ShotFolder.Length == 0, () => Flip(() => s.ShotFolder = "")) };
+            if (s.ShotFolder.Length > 0) places.Add(Menu.Choice(Plain(s.ShotFolder) + (Directory.Exists(s.ShotFolder) ? "" : " (" + L("Cannot read") + ")"), true, () => { }));
+            places.Add(Menu.Line());
+            places.Add(Menu.Item(L("Choose Folder…"), ChooseShotFolder));
+            m.Add(Menu.Sub(L("Screenshot location"), places));
             m.Add(Menu.Item(L("Open screenshots folder"), OpenScreenshots));
+            var folders = new List<MenuItem>();
+            foreach (var f in s.Folders.ToList())
+            {
+                folders.Add(Menu.Item(Plain(f) + (Capture.CannotRead(f) ? " (" + L("Cannot read") + ")" : ""), () => { Flip(() => s.Folders.Remove(f)); Capture.Watch(); }, true));
+                folders.Add(Menu.Item(L("Win: Show in File Explorer") + ": " + Plain(f), () => Open(f)));
+            }
+            if (folders.Count > 0) folders.Add(Menu.Line());
+            folders.Add(Menu.Item(L("Add Folder…"), AddFolder, disabled: s.Folders.Count >= Settings.MaxFolders));
+            m.Add(Menu.Sub(L("Also watch folders"), folders));
             m.Add(Menu.Item(L("Copy each screenshot"), () => Flip(() => s.CopyScreenshot = !s.CopyScreenshot), s.CopyScreenshot, disabled: !s.Screenshots));
 
             m.Add(Menu.Line());
             m.Add(Menu.Header(L("Hang what you copy")));
+            m.Add(Menu.Item(L("Images"), () => Flip(() => s.HangImages = !s.Images), s.Images));
             m.Add(Menu.Item(L("Text"), () => Flip(() => s.HangText = !s.HangText), s.HangText));
             m.Add(Menu.Item(L("Links"), () => Flip(() => s.HangLinks = !s.HangLinks), s.HangLinks));
             m.Add(Menu.Item(L("Files"), () => Flip(() => s.HangFiles = !s.HangFiles), s.HangFiles));
+            m.Add(Menu.Item(L("Fetch web pictures"), () => Flip(() => s.FetchImages = !s.FetchImages), s.FetchImages, disabled: !s.Images));
+            var secrets = new List<MenuItem> { Menu.Choice(L("Off"), s.PasswordSeconds == 0, () => Flip(() => s.PasswordSeconds = 0)), Menu.Line(), Menu.Header(L("Keep hidden on the line for")) };
+            foreach (var n in Settings.PasswordChoices) secrets.Add(Menu.Choice(n % 60 == 0 ? n / 60 + " " + L("minutes") : n + " " + L("Win: seconds"), s.PasswordSeconds == n, () => Flip(() => s.PasswordSeconds = n)));
+            m.Add(Menu.Sub(L("Passwords"), secrets));
 
             m.Add(Menu.Line());
             m.Add(Menu.Header(L("Compress")));
@@ -397,19 +509,38 @@ namespace CliPeg
             if (lastBatch.Count > 0 && !running) m.Add(Menu.Item(F("Restore the %d just compressed", lastBatch.Count), RestoreBatch));
 
             m.Add(Menu.Line());
-            var delays = new[] { "Short wait", "Medium wait", "Long wait", "Very long wait" };
             var bring = new List<MenuItem> { Menu.Item(L("When something new hangs"), () => Flip(() => s.ShowOnNew = !s.ShowOnNew), s.ShowOnNew), Menu.Line() };
-            bring.Add(Menu.Item(L("Win: At the top of the screen"), () => Flip(() => s.RevealAtTop = !s.RevealAtTop), s.RevealAtTop));
-            var delayItems = new List<MenuItem>();
-            for (int i = 0; i < delays.Length; i++) { int k = i; delayItems.Add(Menu.Choice(L(delays[i]), s.RevealDelay == i, () => Flip(() => s.RevealDelay = k))); }
-            bring.Add(new MenuItem { Text = L("Delay"), Items = delayItems, Disabled = !s.RevealAtTop });
+            bring.Add(Menu.Item(L("Win: At the top of the screen"), () => { Flip(() => s.RevealAtTop = !s.RevealAtTop); if (s.RevealAtTop) RevealArea.Preview(); }, s.RevealAtTop));
+            // Choosing where also turns it on, as on the Mac.
+            var areas = RevealArea.Fixed.Select(a => Menu.Choice(RevealArea.Title(a), s.RevealArea == a, () => SetArea(a))).ToList();
+            areas.Add(Menu.Line());
+            areas.Add(Menu.Choice(L("Custom…"), s.RevealArea == "custom", DrawArea));
+            bring.Add(Menu.Sub(L("Area"), areas));
+            var delays = new[] { "Short wait", "Medium wait", "Long wait", "Very long wait" };
+            bring.Add(new MenuItem { Text = L("Delay"), Items = delays.Select((d, i) => Menu.Choice(L(d), s.RevealDelay == i, () => Flip(() => s.RevealDelay = i))).ToList(), Disabled = !s.RevealAtTop });
+            bring.Add(Menu.Line());
+            bring.Add(Menu.Item(L("Over full screen apps"), () => Flip(() => s.OverFullScreen = !s.OverFullScreen), s.OverFullScreen));
+            var desktop = Shell.CurrentDesktop();
+            bring.Add(Menu.Item(L("Only on this desktop"), () => Flip(() => s.Desktop = s.Desktop == desktop ? "" : desktop), s.Desktop.Length > 0 && s.Desktop == desktop, disabled: desktop == null));
             m.Add(Menu.Sub(L("Bring the line down"), bring));
+
+            var counts = new[] { 10, 20, 50, 100 };
             var keep = new List<MenuItem> { Menu.Choice(L("As many as fit"), s.Keep == 0, () => SetKeep(0)) };
-            foreach (var n in new[] { 10, 20, 50, 100 }) keep.Add(Menu.Choice(F("%d photos", n), s.Keep == n, () => SetKeep(n)));
+            foreach (var n in counts) keep.Add(Menu.Choice(F("%d photos", n), s.Keep == n, () => SetKeep(n)));
+            bool ownCount = s.Keep > 0 && !counts.Contains(s.Keep);
+            keep.Add(Menu.Choice(L("Custom…") + (ownCount ? "\t" + F("%d photos", s.Keep) : ""), ownCount, () => { if (NumberWindow.Count(s.Keep > 0 ? s.Keep : Math.Min(Settings.MaxKeep, CliPeg.Line.FitCount)) is int n) SetKeep(n); }));
             keep.Add(Menu.Line());
-            var days = new List<MenuItem> { Menu.Choice(L("Always"), s.KeepDays == 0, () => SetDays(0)) };
-            foreach (var n in new[] { 1, 7, 30 }) days.Add(Menu.Choice(n + " " + L("days"), s.KeepDays == n, () => SetDays(n)));
-            keep.Add(Menu.Sub(L("For how long"), days));
+            keep.Add(Menu.Header(L("For how long")));
+            keep.Add(Menu.Choice(L("Always"), s.KeepMinutes == 0, () => SetMinutes(0)));
+            var days = new[] { 1, 7, 30 };
+            foreach (var n in days) keep.Add(Menu.Choice(n + " " + L("days"), s.KeepMinutes == n * 1440, () => SetMinutes(n * 1440)));
+            bool ownTime = s.KeepMinutes > 0 && !days.Any(x => x * 1440 == s.KeepMinutes);
+            keep.Add(Menu.Choice(L("Custom…") + (ownTime ? "\t" + Duration(s.KeepMinutes) : ""), ownTime, () => { if (NumberWindow.Time(s.KeepMinutes > 0 ? s.KeepMinutes : 1440) is int n) SetMinutes(n); }));
+            keep.Add(Menu.Line());
+            keep.Add(Menu.Header(L("When the line is full")));
+            // In CliPeg's own folder nobody would find it again, so there it is deleted.
+            keep.Add(Menu.Choice(s.ShotFolder.Length > 0 ? L("Leave the oldest in its folder") : L("Win: Delete the oldest"), !s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = false)));
+            keep.Add(Menu.Choice(L("Move the oldest to the Trash"), s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = true)));
             m.Add(Menu.Sub(L("Keep on line"), keep));
             m.Add(Menu.Sub(L("Size"),
                 Menu.Choice(L("Small"), s.Size == 0, () => SetSize(0)),
@@ -422,11 +553,19 @@ namespace CliPeg
                 Menu.Choice(L("Light by day, dark at night"), s.Appearance == 3, () => SetAppearance(3)),
                 Menu.Line(),
                 Menu.Item(L("Light from 7:00 to 19:00"), null, disabled: true)));
-            m.Add(Menu.Sub(L("Shortcut"),
-                Menu.Item(L("Change Shortcut…") + (s.HotKey != 0 ? "\t" + ShortcutText : ""), ChangeShortcut),
-                Menu.Item(L("None"), () => { s.HotKey = 0; Settings.Save(); RegisterHotkey(false); }, s.HotKey == 0)));
+            m.Add(Menu.Item(L("Zoom on hover"), () => { Flip(() => s.Zoom = !s.Zoom); Zoom.Hide(); }, s.Zoom));
+            var shortcuts = new List<MenuItem>();
+            foreach (var (name, id) in new[] { ("Show line", KeyHook.Main), ("Search the line", KeyHook.Search), ("Take everything down", KeyHook.Clear) })
+            {
+                if (shortcuts.Count > 0) shortcuts.Add(Menu.Line());
+                shortcuts.Add(Menu.Header(L(name)));
+                shortcuts.Add(Menu.Item(L("Change Shortcut…") + KeysText(id), () => ChangeShortcut(id)));
+                shortcuts.Add(Menu.Item(L("None"), () => { SetKeys(id, 0, 0); RegisterHotkey(); }, Keys(id).key == 0));
+            }
+            m.Add(Menu.Sub(L("Shortcut"), shortcuts));
 
             m.Add(Menu.Line());
+            m.Add(Menu.Item(L("Sounds"), () => { Flip(() => s.Sounds = !s.Sounds); Sound.Play(Sound.Kind.Hang); }, s.Sounds));
             m.Add(Menu.Item(L("Win: Start with Windows"), () => Settings.StartWithWindows = !Settings.StartWithWindows, Settings.StartWithWindows));
             m.Add(Menu.Item(L("Win: Compress in File Explorer"), () =>
             {
@@ -435,19 +574,60 @@ namespace CliPeg
                 if (!Explorer.Register(on)) { App.Say(L("Win: Could not change the File Explorer menu")); return; }
                 s.ExplorerMenu = on; Settings.Save();
             }, Explorer.IsOn()));
-            // The app never connects to anything, as on the Mac: the releases page says whether there is a newer one.
+            // CliPeg looks for no updates itself, as on the Mac: the releases page says whether there is a newer one.
             m.Add(Menu.Item("CliPeg " + App.Version, null, disabled: true));
             m.Add(Menu.Item(L("Check for Updates…"), () => Open(App.UpdatesUrl)));
             m.Add(Menu.Line());
             m.Add(Menu.Item(L("Quit CliPeg"), Quit));
-            Native.GetCursorPos(out var p);
-            Menu.Show(Tray.Handle, m, p.X, p.Y, above: true);
+            return m;
+        }
+
+        /// 1 days 6 hours 30 minutes, leaving out what is 0.
+        internal static string Duration(int minutes) => string.Join(" ", new[] { (minutes / 1440, "days"), (minutes % 1440 / 60, "hours"), (minutes % 60, "minutes") }.Where(p => p.Item1 > 0).Select(p => p.Item1 + " " + L(p.Item2)));
+
+        void KeepDown()
+        {
+            Flip(() => Settings.S.KeepDown = !Settings.S.KeepDown);
+            if (Settings.S.KeepDown) { if (!Line.IsVisible) Line.Open(); } else Line.LetGo();
+        }
+
+        void SetArea(string area) { Flip(() => { Settings.S.RevealArea = area; Settings.S.RevealAtTop = true; }); RevealArea.Preview(); }
+
+        void DrawArea()
+        {
+            var (screen, k) = Look.Screen();
+            var s = Settings.S;
+            var start = RevealArea.Parse(s.RevealSpans);
+            if (start.Count == 0) start = RevealArea.Spans(s.RevealArea == "icon" ? "middle" : s.RevealArea, "", screen.Width);
+            // Once the menu has closed, so the editor takes the keys.
+            ui.BeginInvoke((Action)(() => AreaEditor.Open(start, kept => { s.RevealSpans = RevealArea.Write(kept); SetArea("custom"); })), DispatcherPriority.Background);
+        }
+
+        void ChooseShotFolder()
+        {
+            var f = Dialogs.Pick(Tray.Handle, L("Screenshot location"), true).FirstOrDefault();
+            if (f == null) return;
+            try
+            {
+                var probe = System.IO.Path.Combine(f, ".clipeg-" + Guid.NewGuid().ToString("N"));
+                File.WriteAllText(probe, ""); File.Delete(probe);
+            }
+            catch (Exception e) { Log.Write("shot folder", e.Message); App.Say(L("Could not use the screenshot folder") + "\n" + L("Choose a writable folder and try again.")); return; }
+            Flip(() => Settings.S.ShotFolder = f);
+        }
+
+        void AddFolder()
+        {
+            foreach (var f in Dialogs.Pick(Tray.Handle, L("Add Folder…").TrimEnd('…', '.'), true, L("Watch")))
+                if (Settings.S.Folders.Count < Settings.MaxFolders && !Settings.S.Folders.Contains(f, StringComparer.OrdinalIgnoreCase)) Settings.S.Folders.Add(f);
+            Settings.Save();
+            Capture.Watch();
         }
 
         void Flip(Action change) { change(); Settings.Save(); RefreshIcon(); }
         void SetLevel(string l) { Settings.S.Level = l; Settings.Save(); }
         void SetKeep(int n) { Settings.S.Keep = n; Settings.Save(); CliPeg.Line.Trim(); CliPeg.Line.Touch(); }
-        void SetDays(int n) { Settings.S.KeepDays = n; Settings.Save(); CliPeg.Line.Trim(); CliPeg.Line.Touch(); }
+        void SetMinutes(int n) { Settings.S.KeepMinutes = n; Settings.Save(); CliPeg.Line.Trim(); CliPeg.Line.Touch(); }
         void SetSize(int n) { Settings.S.Size = n; Settings.Save(); Line.Relayout(); }
         void SetAppearance(int n) { Settings.S.Appearance = n; Settings.Save(); Line.Retheme(); }
         DispatcherTimer appearance;
@@ -472,26 +652,36 @@ namespace CliPeg
             }
         }
 
-        void ChangeShortcut()
+        void SetKeys(int id, uint mods, uint key)
         {
-            // While a new one is chosen, the old one stays out of the way.
-            Native.UnregisterHotKey(Tray.Handle, 1);
-            Native.UnregisterHotKey(Tray.Handle, 2);
-            KeyHook.Clear();
-            var w = new ShortcutWindow(Settings.S.HotMods, Settings.S.HotKey);
-            if (w.ShowDialog() != true) { RegisterHotkey(false); return; }
-            Settings.S.HotMods = w.Mods; Settings.S.HotKey = w.Key;
+            var s = Settings.S;
+            if (id == KeyHook.Search) { s.SearchMods = mods; s.SearchKey = key; }
+            else if (id == KeyHook.Clear) { s.ClearMods = mods; s.ClearKey = key; }
+            else { s.HotMods = mods; s.HotKey = key; }
             Settings.Save();
-            RegisterHotkey(true);
+        }
+
+        void ChangeShortcut(int id)
+        {
+            // While a new one is chosen, the old ones stay out of the way.
+            ReleaseKeys();
+            var (mods, key) = Keys(id);
+            var w = new ShortcutWindow(mods, key);
+            if (w.ShowDialog() != true) { RegisterHotkey(); return; }
+            foreach (int other in new[] { KeyHook.Main, KeyHook.Search, KeyHook.Clear })
+                if (other != id && w.Key != 0 && Keys(other) == (w.Mods, w.Key))
+                { App.Say(F("Win: shortcut taken", Keys(w.Mods, w.Key)), NoticeKind.Info); RegisterHotkey(); return; }
+            SetKeys(id, w.Mods, w.Key);
+            RegisterHotkey(id);
         }
 
         public void Quit()
         {
+            Capture.Close();
+            Undo.Empty(); // what waited to be put back goes with CliPeg
             CliPeg.Line.Save();
             Settings.Save();
-            Native.UnregisterHotKey(Tray.Handle, 1);
-            Native.UnregisterHotKey(Tray.Handle, 2);
-            KeyHook.Clear();
+            ReleaseKeys();
             Tray.Dispose();
             Line.Close();
             Application.Current.Shutdown();

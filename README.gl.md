@@ -51,7 +51,7 @@ Unha aplicación de portapapeis garda o que copias, e un compresor reduce os fic
   - macOS: clic dereito no Finder › «Services», ao final do menú › «Comprimir con CliPeg». Tamén podes soltalos sobre a icona de CliPeg na barra de menús.
   - Windows: clic dereito no File Explorer › «Comprimir con CliPeg» (en Windows 11, dentro de «Show more options»). Tamén está no menú «Send to».
 - **Atopa palabras.** Escribe na busca da grilanda e tamén atopará capturas polo texto que mostraban. O texto recoñécese só no teu ordenador.
-- **En macOS, tamén vixía outros cartafoles.** Escolle un cartafol e as imaxes novas que se garden alí penduraranse na grilanda.
+- **Tamén vixía outros cartafoles.** Escolle un cartafol e as imaxes novas que se garden alí penduraranse na grilanda.
 - **Os orixinais gárdanse 7 días.** Se non che gusta o resultado, fai clic dereito na imaxe e escolle «Restaurar o orixinal». Despois dun lote, unha opción do menú como «Restaurar os 12 recén comprimidos» devólveos todos.
 
 Fai clic dereito nunha imaxe para «Comprimir máis», «Metade de ancho e alto», «Converter a WebP» e «Deter a compresión». Comprimir máis, reducir á metade e converter comezan de novo desde o orixinal gardado, así que a calidade nunca se perde dúas veces. No menú escolles a intensidade, pausas a compresión, o tamaño da grilanda e a aparencia (igual que Axustes do Sistema, clara, escura, ou clara de día e escura de noite).
@@ -101,7 +101,7 @@ Os nomes dos menús de macOS e Windows poden aparecer doutra maneira segundo o i
 Escolle «Abrir o cartafol de orixinais» no menú. O cartafol está en macOS en `~/Library/Application Support/CliPeg/Originals` e en Windows en `%LOCALAPPDATA%\CliPeg\Originals`. En macOS, `~` significa o teu cartafol persoal, así que non é o cartafol Library da parte superior do disco. Pega a ruta completa, `~` incluído, en Go › Go to Folder… do Finder. En Windows, pégaa na barra de enderezos do File Explorer. Cada orixinal bórrase aos 7 días.
 
 **CliPeg envía algo por internet?**
-Non. Todo pasa no teu ordenador. «Buscar actualizacións…» só abre a páxina de versións no teu navegador.
+O que copias e os teus ficheiros nunca se envían. Todo pasa no teu ordenador. «Buscar actualizacións…» só abre a páxina de versións no teu navegador. A única excepción: cando copias un GIF, WebP ou JPEG desde un navegador que só copia unha imaxe fixa refeita, como Chrome, o orixinal descárgase unha vez do seu enderezo web, sen cookies. Para evitalo, desactiva «Descargar imaxes orixinais da web» no menú.
 
 **Que lles pasa aos meus axustes de captura cando o pecho?**
 En macOS, ao pechar CliPeg a localización das capturas volve ser a que era.

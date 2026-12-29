@@ -51,7 +51,7 @@ Un’app per gli appunti conserva ciò che copi, un compressore riduce i file ch
   - macOS: clic destro nel Finder › Servizi, in fondo al menu › «Comprimi con CliPeg». Puoi anche trascinarli sull’icona di CliPeg nella barra dei menu.
   - Windows: clic destro in Esplora file › «Comprimi con CliPeg» (su Windows 11, in «Mostra altre opzioni»). Si trova anche nel menu «Invia a».
 - **Trova le parole.** Scrivi nella ricerca della ghirlanda e trova anche gli screenshot in base al testo che mostravano. Il testo viene riconosciuto solo sul tuo computer.
-- **Su macOS tiene d’occhio anche altre cartelle.** Scegli una cartella e le nuove immagini salvate lì verranno appese alla ghirlanda.
+- **Tiene d’occhio anche altre cartelle.** Scegli una cartella e le nuove immagini salvate lì verranno appese alla ghirlanda.
 - **Gli originali vengono conservati per 7 giorni.** Se il risultato non ti piace, fai clic destro sull’immagine e scegli «Ripristina originale». Dopo un gruppo, una voce del menu come «Ripristina i 12 appena compressi» li riporta tutti indietro.
 
 Il clic destro su un’immagine offre «Comprimi di più», «Dimezza larghezza e altezza», «Converti in WebP» e «Interrompi la compressione». Comprimere di più, dimezzare e convertire ripartono dall’originale conservato, quindi la qualità non si perde mai due volte. Nel menu scegli l’intensità, sospendi la compressione, imposti la dimensione della ghirlanda e l’aspetto (come in Impostazioni di Sistema, chiaro, scuro, oppure chiaro di giorno e scuro di notte).
@@ -99,7 +99,7 @@ CliPeg non è firmato con un certificato sviluppatore a pagamento, quindi la pri
 Scegli «Apri la cartella degli originali» nel menu. La cartella si trova su macOS in `~/Library/Application Support/CliPeg/Originals`, su Windows in `%LOCALAPPDATA%\CliPeg\Originals`. Su macOS, `~` indica la tua cartella Inizio, quindi non è la cartella Libreria in cima al disco. Incolla il percorso completo, `~` compreso, in Vai › Vai alla cartella… del Finder. Su Windows, incollalo nella barra degli indirizzi di Esplora file. Ogni originale viene eliminato dopo 7 giorni.
 
 **CliPeg invia qualcosa su internet?**
-No. Tutto avviene sul tuo computer. «Verifica aggiornamenti…» apre solo la pagina delle versioni nel browser.
+Ciò che copi e i tuoi file non vengono mai inviati. Tutto avviene sul tuo computer. «Verifica aggiornamenti…» apre solo la pagina delle versioni nel browser. L’unica eccezione: quando copi una GIF, WebP o JPEG da un browser che copia solo un’immagine ferma rifatta, come Chrome, l’originale viene scaricato una volta dal suo indirizzo web, senza cookie. Per evitarlo, disattiva «Scarica le immagini originali dal web» nel menu.
 
 **Cosa succede alle mie impostazioni degli screenshot quando chiudo l’app?**
 Su macOS, quando chiudi CliPeg la posizione degli screenshot torna com’era.

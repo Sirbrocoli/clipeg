@@ -19,7 +19,7 @@ cat > "$CHECK_APP/Contents/Info.plist" <<'PLIST'
 </dict></plist>
 PLIST
 SOURCES=()
-for name in Line LineView LineReorder LineFiles LinePanel PeggedView GrabArea Share Markup Trim QuickLook Localization ScreenshotWatcher SearchIndex NoteSheet Held Markdown Optimiser LineOptimise OptimiseMenu Batch Trouble Notice NoticeLayout; do
+for name in Line LineView LineReorder LineFiles LinePanel PeggedView GrabArea Share Markup Trim QuickLook Localization ScreenshotWatcher SearchIndex NoteSheet Held Markdown Optimiser LineOptimise OptimiseMenu Batch Trouble Notice NoticeLayout CopiedImage; do
     SOURCES+=("Sources/CliPeg/$name.swift")
 done
 swiftc -module-name CliPeg -target "$(uname -m)-apple-macosx14.0" -parse-as-library "${SOURCES[@]}" scripts/test-selection.swift \

@@ -51,7 +51,7 @@ A clipboard app keeps what you copy, and a compressor shrinks the files you pick
   - macOS: right-click in Finder › Services at the bottom of the menu › "Compress with CliPeg". You can also drop them on the CliPeg icon in the menu bar.
   - Windows: right-click in File Explorer › "Compress with CliPeg" (on Windows 11, under "Show more options"). It is also in the "Send to" menu.
 - **It finds words.** Type in the garland's search and it also finds screenshots by the text they showed. Text is recognised on your computer only.
-- **On macOS, it watches other folders too.** Pick a folder, and new images saved there hang on the garland.
+- **It watches other folders too.** Pick a folder, and new images saved there hang on the garland.
 - **Originals are kept for 7 days.** If you don't like the result, right-click the picture and choose "Restore original". After a batch, "Restore the n just compressed" in the menu puts them all back.
 
 Right-click a picture for "Compress more strongly", "Half the width and height", "Convert to WebP" and "Stop compressing". Compressing more strongly, halving and converting start again from the kept original, so quality is never lost twice. In the menu you pick the strength, pause compressing, the size of the garland, and the appearance (same as System Settings, light, dark, or light by day and dark at night).
@@ -99,7 +99,7 @@ CliPeg is not signed with a paid developer certificate, so the system stops it t
 Choose "Open originals folder" in the menu. The folder is on macOS in `~/Library/Application Support/CliPeg/Originals`, on Windows in `%LOCALAPPDATA%\CliPeg\Originals`. On macOS, `~` means your home folder, so it is not the Library folder at the top of the disk. Paste the whole path, `~` included, into Go › Go to Folder… in Finder. On Windows, paste it into the address bar of File Explorer. Each one is deleted after 7 days.
 
 **Does CliPeg send anything over the internet?**
-No. Everything happens on your computer. "Check for Updates…" only opens the Releases page in your browser.
+Your copies and files are never sent. Everything happens on your computer. "Check for Updates…" only opens the Releases page in your browser. The one exception: when you copy a GIF, WebP or JPEG from a browser that copies only a still picture made anew, such as Chrome, the original is fetched once from its web address, without cookies. Turn off "Fetch web pictures" in the menu to stop this.
 
 **What happens to my screenshot settings when I quit?**
 On macOS, CliPeg puts the screenshot location back the way it was when you quit it.

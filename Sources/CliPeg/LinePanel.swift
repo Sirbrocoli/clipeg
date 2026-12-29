@@ -4,6 +4,16 @@ import AppKit
 /// app and every Space except full screen ones, never takes focus, and lets clicks pass through
 /// everywhere except over the photos.
 final class LinePanel: NSPanel {
+    /// Left out of screenshots, screen recordings and screen sharing, so a
+    /// second screenshot can be taken while the line is still down. On unless
+    /// turned off, for when the line itself is to be captured.
+    static var hidesFromCaptures: Bool {
+        get { !UserDefaults.standard.bool(forKey: "showLineInCaptures") }
+        set { UserDefaults.standard.set(!newValue, forKey: "showLineInCaptures") }
+    }
+    /// What the line and the capture flying to it are, for capturing.
+    static var sharing: NSWindow.SharingType { hidesFromCaptures ? .none : .readOnly }
+
     init(content: NSView) {
         super.init(contentRect: .zero, styleMask: [.borderless, .nonactivatingPanel],
                    backing: .buffered, defer: false)
@@ -15,6 +25,7 @@ final class LinePanel: NSPanel {
         // over a full screen app is up to the user, see FullScreen.showLineOver.
         collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
         hidesOnDeactivate = false
+        sharingType = Self.sharing
         isMovable = false
         becomesKeyOnlyIfNeeded = true
         ignoresMouseEvents = true

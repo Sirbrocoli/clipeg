@@ -41,7 +41,7 @@ extension AppDelegate {
         if let image = Batch.shared.statusImage {
             button.image = image
             button.appearsDisabled = false
-            button.toolTip = Batch.shared.progressTitle
+            statusTip?.text = Batch.shared.progressTitle
             Batch.shared.menuLine?.title = Batch.shared.progressTitle
         }
     }

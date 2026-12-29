@@ -271,3 +271,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, यह पहले ही हट चुकी है।";
 "Originals are kept for only %d days, and these are already gone." = "मूल फ़ाइलें केवल %d दिन रखी जाती हैं, ये पहले ही हट चुकी हैं।";
 "Check that the file is not open in another app, then try again." = "देखें कि फ़ाइल किसी दूसरे ऐप में खुली न हो, फिर से कोशिश करें।";
+"Fetch web pictures" = "वेब तस्वीरों की मूल फ़ाइल लाएँ";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "जब ब्राउज़र सिर्फ़ नए सिरे से बनी रुकी हुई तस्वीर कॉपी करता है, तो CliPeg उसके वेब पते से मूल GIF, WebP या JPEG लाता है। बंद होने पर कुछ भी नहीं भेजा जाता।";
+"Keep the line out of screenshots" = "स्क्रीनशॉट में बंदनवार न दिखाएँ";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "स्क्रीनशॉट, स्क्रीन रिकॉर्डिंग और स्क्रीन शेयरिंग में बंदनवार के पीछे का हिस्सा दिखता है। बंदनवार को ही कैप्चर करना हो तो बंद करें।";

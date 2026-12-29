@@ -51,7 +51,7 @@ CliPeg gộp trình quản lý bộ nhớ tạm và công cụ nén tệp vào m
   - macOS: bấm chuột phải trong Finder › Dịch vụ ở cuối menu › "Nén bằng CliPeg". Bạn cũng có thể thả chúng lên biểu tượng CliPeg trên thanh menu.
   - Windows: bấm chuột phải trong File Explorer › "Nén bằng CliPeg" (trên Windows 11, nằm trong "Hiển thị thêm tùy chọn"). Lệnh này cũng có trong menu "Gửi tới".
 - **Tìm được theo chữ.** Gõ vào ô tìm kiếm của dây trang trí, nó cũng tìm ra ảnh chụp màn hình theo chữ hiển thị trong ảnh. Chữ chỉ được nhận dạng trên máy tính của bạn.
-- **Trên macOS, nó còn theo dõi thư mục khác.** Chọn một thư mục, và ảnh mới lưu vào đó sẽ được treo lên dây trang trí.
+- **Nó còn theo dõi thư mục khác.** Chọn một thư mục, và ảnh mới lưu vào đó sẽ được treo lên dây trang trí.
 - **Bản gốc được giữ 7 ngày.** Nếu không ưng kết quả, bấm chuột phải vào hình và chọn "Khôi phục bản gốc". Sau khi nén một loạt, mục menu như "Khôi phục 12 tệp vừa nén" sẽ trả lại tất cả.
 
 Bấm chuột phải vào một hình để chọn "Nén mạnh hơn", "Giảm một nửa chiều rộng và chiều cao", "Chuyển sang WebP" và "Dừng nén". Nén mạnh hơn, giảm một nửa và chuyển định dạng đều bắt đầu lại từ bản gốc đã giữ, nên chất lượng không bao giờ bị mất hai lần. Trong menu, bạn chọn mức nén, tạm dừng nén, kích thước dây trang trí và giao diện (theo Cài đặt hệ thống, sáng, tối, hoặc ban ngày sáng ban đêm tối).
@@ -99,7 +99,7 @@ CliPeg không được ký bằng chứng chỉ nhà phát triển trả phí, n
 Chọn "Mở thư mục bản gốc" trong menu. Thư mục nằm ở `~/Library/Application Support/CliPeg/Originals` trên macOS và ở `%LOCALAPPDATA%\CliPeg\Originals` trên Windows. Trên macOS, `~` là thư mục người dùng của bạn, nên đó không phải thư mục Thư viện ở cấp cao nhất của ổ đĩa. Dán toàn bộ đường dẫn, kể cả `~`, vào Đi › Đi tới thư mục… trong Finder. Trên Windows, dán nó vào thanh địa chỉ của File Explorer. Mỗi bản gốc bị xóa sau 7 ngày.
 
 **CliPeg có gửi gì qua internet không?**
-Không. Mọi việc đều diễn ra trên máy tính của bạn. "Kiểm tra bản cập nhật…" chỉ mở trang phát hành trong trình duyệt.
+Nội dung bạn sao chép và tệp của bạn không bao giờ được gửi đi. Mọi việc đều diễn ra trên máy tính của bạn. "Kiểm tra bản cập nhật…" chỉ mở trang phát hành trong trình duyệt. Ngoại lệ duy nhất: khi bạn sao chép GIF, WebP hoặc JPEG từ trình duyệt chỉ sao chép ảnh tĩnh được tạo lại, như Chrome, ảnh gốc được tải một lần từ địa chỉ web của nó, không gửi cookie. Để ngừng việc này, hãy tắt "Tải ảnh gốc từ web" trong menu.
 
 **Cài đặt chụp màn hình của tôi sẽ ra sao khi tôi thoát?**
 Trên macOS, khi bạn thoát CliPeg, nơi lưu ảnh chụp màn hình được trả về như cũ.

@@ -1747,8 +1747,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             statusIconKey = nil
             return
         }
-        // Only what changed: a tip put in again while it shows can be left
-        // standing under the menu bar.
         let key = "\(StatusIconStyle.current)|\(on)|\(description), \(state)"
         if key != statusIconKey {
             statusIconKey = key
@@ -1757,13 +1755,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             button.image = image
         }
         if button.appearsDisabled != (count == 0) { button.appearsDisabled = count == 0 }
-        let tip = "\(description)\n\(state)"
-        if button.toolTip != tip { button.toolTip = tip }
-        if statusTipCloser == nil { statusTipCloser = StatusTipCloser(button) }
+        if statusTip == nil { statusTip = StatusTip(button) }
+        statusTip?.text = "\(description)\n\(state)"
     }
 
     private var statusIconKey: String?
-    private var statusTipCloser: StatusTipCloser?
+    private(set) var statusTip: StatusTip?
 
     /// From outside, which may have put its own picture on the icon.
     func refreshStatusIcon() {
@@ -1772,6 +1769,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        statusTip?.menuOpened()
         menu.removeAllItems()
 
         let toggleItem = ClosureMenuItem(isRevealed ? L("Hide line") : L("Show line")) { [weak self] in
@@ -1837,6 +1835,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         inbox.state = handling ? .on : .off
         inbox.toolTip = L("Screenshots hang instantly and skip the Desktop")
         menu.addItem(inbox)
+        // The line down from the last screenshot stays out of the next one.
+        let hideFromCaptures = ClosureMenuItem(L("Keep the line out of screenshots")) { [weak self] in
+            LinePanel.hidesFromCaptures.toggle()
+            self?.panel.sharingType = LinePanel.sharing
+        }
+        hideFromCaptures.state = LinePanel.hidesFromCaptures ? .on : .off
+        hideFromCaptures.toolTip = L("Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself.")
+        menu.addItem(hideFromCaptures)
 
         // Where screenshots are saved. Pictures/CliPeg, the hidden folder
         // only for whoever already had it, or a folder of your own.
@@ -1931,6 +1937,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             item.toolTip = tip
             menu.addItem(item)
         }
+        // Chrome copies a still picture of a GIF: its original is only on the web.
+        let fetchImages = ClosureMenuItem(L("Fetch web pictures")) { CopiedImage.fetchEnabled.toggle() }
+        fetchImages.state = CopiedImage.fetchEnabled ? .on : .off
+        fetchImages.toolTip = L("When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere.")
+        menu.addItem(fetchImages)
         // What arrives from an iPhone or an iPad by Universal Clipboard.
         let remoteItem = NSMenuItem(title: L("From iPhone and iPad"), action: nil, keyEquivalent: "")
         remoteItem.toolTip = L("What you copy on an iPhone or iPad hangs on the line too")
@@ -2314,28 +2325,5 @@ final class DurationPicker: NSObject, NSTextFieldDelegate {
             steppers[i].integerValue = parts[i]
         }
         return minutes
-    }
-}
-
-/// Closes the menu bar icon's tip once the pointer leaves the icon. macOS
-/// can leave it standing under the menu bar after the pointer has gone; the
-/// tip taken off and put back is always closed.
-@MainActor
-final class StatusTipCloser: NSResponder {
-    private weak var button: NSStatusBarButton?
-
-    init(_ button: NSStatusBarButton) {
-        self.button = button
-        super.init()
-        button.addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-                                              owner: self, userInfo: nil))
-    }
-
-    required init?(coder: NSCoder) { nil }
-
-    override func mouseExited(with event: NSEvent) {
-        guard let button, let tip = button.toolTip else { return }
-        button.toolTip = nil
-        button.toolTip = tip
     }
 }

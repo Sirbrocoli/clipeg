@@ -271,3 +271,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "Bản gốc chỉ được giữ %d ngày, bản này đã bị xoá.";
 "Originals are kept for only %d days, and these are already gone." = "Bản gốc chỉ được giữ %d ngày, các bản này đã bị xoá.";
 "Check that the file is not open in another app, then try again." = "Hãy kiểm tra tệp không đang mở trong ứng dụng khác rồi thử lại.";
+"Fetch web pictures" = "Tải ảnh gốc từ web";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "Khi trình duyệt chỉ sao chép ảnh tĩnh được tạo lại, CliPeg tải GIF, WebP hoặc JPEG gốc từ địa chỉ web. Tắt: không gửi gì cả.";
+"Keep the line out of screenshots" = "Không chụp dây trang trí vào ảnh màn hình";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "Ảnh chụp, bản ghi và chia sẻ màn hình sẽ hiện phần phía sau dây trang trí. Tắt đi để chụp chính dây trang trí.";

@@ -51,7 +51,7 @@ Um app de área de transferência guarda o que você copia, e um compressor redu
   - macOS: clique com o botão direito no Finder › Serviços, no fim do menu › "Comprimir com o CliPeg". Você também pode soltá-los no ícone do CliPeg na barra de menus.
   - Windows: clique com o botão direito no Explorador de Arquivos › "Comprimir com o CliPeg" (no Windows 11, em "Mostrar mais opções"). Também está no menu "Enviar para".
 - **Ele encontra palavras.** Digite na busca da guirlanda e ela também encontra capturas de tela pelo texto que mostravam. O texto é reconhecido apenas no seu computador.
-- **No macOS, ele também observa outras pastas.** Escolha uma pasta, e as novas imagens salvas nela serão penduradas na guirlanda.
+- **Ele também observa outras pastas.** Escolha uma pasta, e as novas imagens salvas nela serão penduradas na guirlanda.
 - **Os originais são guardados por 7 dias.** Se não gostar do resultado, clique com o botão direito na imagem e escolha "Restaurar original". Depois de um lote, um item do menu como "Restaurar os 12 recém-comprimidos" devolve todos.
 
 Clique com o botão direito em uma imagem para "Comprimir mais", "Metade da largura e da altura", "Converter para WebP" e "Parar a compressão". Comprimir mais, reduzir à metade e converter recomeçam a partir do original guardado, então a qualidade nunca é perdida duas vezes. No menu você escolhe a intensidade, pausa a compressão, o tamanho da guirlanda e a aparência (igual aos Ajustes do Sistema, clara, escura, ou clara de dia e escura à noite).
@@ -99,7 +99,7 @@ O CliPeg não é assinado com um certificado de desenvolvedor pago, então o sis
 Escolha "Abrir pasta de originais" no menu. A pasta fica no macOS em `~/Library/Application Support/CliPeg/Originals` e no Windows em `%LOCALAPPDATA%\CliPeg\Originals`. No macOS, `~` significa a sua pasta pessoal, então não é a pasta Biblioteca no topo do disco. Cole o caminho completo, com o `~`, em Ir › Ir para a Pasta… no Finder. No Windows, cole-o na barra de endereços do Explorador de Arquivos. Cada original é apagado depois de 7 dias.
 
 **O CliPeg envia alguma coisa pela internet?**
-Não. Tudo acontece no seu computador. "Buscar Atualizações…" só abre a página de versões no seu navegador.
+O que você copia e os seus arquivos nunca são enviados. Tudo acontece no seu computador. "Buscar Atualizações…" só abre a página de versões no seu navegador. A única exceção: quando você copia um GIF, WebP ou JPEG de um navegador que copia só uma imagem parada refeita, como o Chrome, o original é baixado uma vez do endereço web dele, sem cookies. Para evitar isso, desligue "Baixar imagens originais da web" no menu.
 
 **O que acontece com os meus ajustes de captura de tela quando eu saio?**
 No macOS, ao sair do CliPeg o local das capturas de tela volta a ser o que era.

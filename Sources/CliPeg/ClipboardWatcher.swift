@@ -179,18 +179,51 @@ final class ClipboardWatcher {
               let type = pb.availableType(from: [.png, .tiff]),
               let data = pb.data(forType: type),
               pb.changeCount == count else { return }
-        guard data.count <= Self.maxBytes else { Self.tooLarge("image of \(data.count) bytes"); return }
         // Decoding a large image takes a moment, so it happens off the main thread.
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let png = ClipboardWatcher.png(from: data, type: type)
-            DispatchQueue.main.async {
-                // Copied over again in the meantime: that copy is the one that
-                // counts. Turned off in the meantime: nothing hangs.
-                guard let png, NSPasteboard.general.changeCount == count,
-                      let self, self.timer != nil else { return }
-                self.save(png)
+            // A picture from a web page hangs as itself, not as a PNG made anew:
+            // a GIF or WebP keeps moving and a JPEG photo stays its size.
+            // Safari's still picture of a GIF holds every frame, so it can be
+            // past the limit while the GIF is not.
+            let general = NSPasteboard.general
+            if let found = CopiedImage.original(general, still: data) {
+                DispatchQueue.main.async { self?.hang(found.data, ext: found.ext, count: count) }
+                return
             }
+            guard data.count <= Self.maxBytes else {
+                DispatchQueue.main.async { Self.tooLarge("image of \(data.count) bytes") }
+                return
+            }
+            if let url = CopiedImage.address(general) {
+                if let picture = CopiedImage.inline(url), CopiedImage.fits(picture, still: data), let ext = CopiedImage.kind(of: picture) {
+                    DispatchQueue.main.async { self?.hang(picture, ext: ext, count: count) }
+                    return
+                }
+                if CopiedImage.fetchEnabled, CopiedImage.fetchable(url) {
+                    let page = general.string(forType: CopiedImage.sourceType).flatMap(URL.init(string:))
+                    CopiedImage.fetch(url, page: page) { picture in
+                        if let picture, CopiedImage.fits(picture, still: data), let ext = CopiedImage.kind(of: picture) {
+                            self?.hang(picture, ext: ext, count: count)
+                        } else {
+                            DispatchQueue.global(qos: .userInitiated).async {
+                                let png = ClipboardWatcher.png(from: data, type: type)
+                                DispatchQueue.main.async { if let png { self?.hang(png, ext: "png", count: count) } }
+                            }
+                        }
+                    }
+                    return
+                }
+            }
+            let png = ClipboardWatcher.png(from: data, type: type)
+            DispatchQueue.main.async { if let png { self?.hang(png, ext: "png", count: count) } }
         }
+    }
+
+    /// Copied over again in the meantime: that copy is the one that counts.
+    /// Turned off in the meantime: nothing hangs.
+    private func hang(_ data: Data, ext: String, count: Int) {
+        guard NSPasteboard.general.changeCount == count, timer != nil else { return }
+        save(data, ext: ext)
     }
 
     /// A copy from an iPhone, an iPad or another Mac. Private and temporary

@@ -35,7 +35,7 @@ namespace CliPeg
             const uint FO_DELETE = 3;
             const ushort FOF_SILENT = 0x4, FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_NOERRORUI = 0x400;
             var op = new SHFILEOPSTRUCT { wFunc = FO_DELETE, pFrom = System.IO.Path.GetFullPath(path) + "\0\0", fFlags = FOF_SILENT | FOF_NOCONFIRMATION | FOF_ALLOWUNDO | FOF_NOERRORUI };
-            try { return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted && !System.IO.File.Exists(path); }
+            try { return SHFileOperation(ref op) == 0 && !op.fAnyOperationsAborted && !System.IO.File.Exists(path) && !System.IO.Directory.Exists(path); }
             catch (Exception e) { Log.Write("recycle", e.Message); return false; }
         }
 
@@ -59,6 +59,17 @@ namespace CliPeg
         [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern uint RegisterClipboardFormat(string name);
         [DllImport("user32.dll")] public static extern bool IsClipboardFormatAvailable(uint format);
+
+        [DllImport("user32.dll")] static extern IntPtr GetClipboardOwner();
+        [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        /// The program that filled the clipboard, in small letters; null when no window owns it.
+        public static string ClipboardOwner()
+        {
+            var h = GetClipboardOwner();
+            if (h == IntPtr.Zero) return null;
+            GetWindowThreadProcessId(h, out var pid);
+            try { using (var p = System.Diagnostics.Process.GetProcessById((int)pid)) return p.ProcessName.ToLowerInvariant(); } catch { return "?"; }
+        }
 
         // ---- Windows ----
         [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
@@ -85,6 +96,10 @@ namespace CliPeg
         public struct MONITORINFO { public int cbSize; public RECT rcMonitor, rcWork; public uint dwFlags; }
         [StructLayout(LayoutKind.Sequential)]
         public struct COPYDATASTRUCT { public IntPtr dwData; public int cbData; public IntPtr lpData; }
+
+        /// Up out of Alt+Tab and the taskbar, like the line.
+        public static void ToolWindow(IntPtr h) =>
+            SetWindowLong(h, GWL_EXSTYLE, (GetWindowLong(h, GWL_EXSTYLE) | WS_EX_TOOLWINDOW) & ~WS_EX_APPWINDOW);
 
         /// The monitor under the pointer: its whole area and the part not under the taskbar, in pixels.
         public static (RECT screen, RECT work, uint dpi) MonitorAtPointer()
@@ -121,6 +136,9 @@ namespace CliPeg
             var c = cls.ToString();
             if (c == "Progman" || c == "WorkerW" || c == "Shell_TrayWnd") return false;
             if (!GetWindowRect(h, out var r)) return false;
+            // A maximized window with a title bar, over a taskbar that hides itself, is not full screen.
+            const int GWL_STYLE = -16, WS_CAPTION = 0xC00000;
+            if ((GetWindowLong(h, GWL_STYLE) & WS_CAPTION) == WS_CAPTION) return false;
             return r.Left <= screen.Left && r.Top <= screen.Top && r.Right >= screen.Right && r.Bottom >= screen.Bottom;
         }
 
@@ -131,6 +149,20 @@ namespace CliPeg
 
         public static int Build => Environment.OSVersion.Version.Build;
         public static bool Windows11 => Build >= 22000;
+
+        // ---- Left out of screenshots ----
+        [DllImport("user32.dll", SetLastError = true)] static extern bool SetWindowDisplayAffinity(IntPtr h, uint affinity);
+        /// Windows 10 2004. Before it the same call leaves a black box in the picture, so it is not made there.
+        public static bool CanLeaveOut => Build >= 19041;
+        /// This window is on the screen but not in screenshots, recordings or screen sharing: what is behind it shows.
+        public static bool LeaveOutOfCaptures(IntPtr h, bool on)
+        {
+            if (!CanLeaveOut || h == IntPtr.Zero) return false;
+            if (SetWindowDisplayAffinity(h, on ? 0x11u : 0u)) return true; // WDA_EXCLUDEFROMCAPTURE, WDA_NONE
+            Log.Write("capture", "SetWindowDisplayAffinity " + on + ": error " + Marshal.GetLastWin32Error());
+            return false;
+        }
+
         /// Acrylic and Mica set by attribute (Windows 11 22H2).
         public static bool Backdrops => Build >= 22621;
 
@@ -151,6 +183,8 @@ namespace CliPeg
         static extern int SHGetKnownFolderPath([MarshalAs(UnmanagedType.LPStruct)] Guid id, uint flags, IntPtr token, out IntPtr path);
         public static readonly Guid Screenshots = new Guid("b7bede81-df94-4682-a7d8-57a52620b86f");
         public static readonly Guid Pictures = new Guid("33E28130-4E1E-4676-835A-98395C3BC3BB");
+        public static readonly Guid Videos = new Guid("18989B1D-99B5-455B-841C-AB7C74E4DDFC");
+        public static readonly Guid AppCaptures = new Guid("EDC0FE71-98D8-4F4A-B920-C8DC133CB165");
         public static readonly Guid SendTo = new Guid("8983036C-27C0-404B-8F08-102D10DCFD74");
         public static string KnownFolder(Guid id)
         {

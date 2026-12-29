@@ -39,7 +39,7 @@ namespace CliPeg
         bool added;
 
         public event Action Click, Menu, ClipboardChanged, ThemeChanged;
-        /// The hot key's id: 1 the shortcut, 2 the key left of it.
+        /// The hot key's id: KeyHook.Main, Pair, Search or Clear.
         public event Action<int> Hotkey;
         public event Action<string> Message;
 
@@ -52,6 +52,15 @@ namespace CliPeg
         }
 
         public IntPtr Handle => Window.Handle;
+
+        [StructLayout(LayoutKind.Sequential)] struct NOTIFYICONIDENTIFIER { public int cbSize; public IntPtr hWnd; public uint uID; public Guid guidItem; }
+        [DllImport("shell32.dll")] static extern int Shell_NotifyIconGetRect(ref NOTIFYICONIDENTIFIER id, out Native.RECT r);
+        /// Where the icon is on the screen, in pixels; hidden behind the arrow, where the arrow is.
+        public Native.RECT? IconRect()
+        {
+            var id = new NOTIFYICONIDENTIFIER { cbSize = Marshal.SizeOf(typeof(NOTIFYICONIDENTIFIER)), hWnd = Window.Handle, uID = 1 };
+            return added && Shell_NotifyIconGetRect(ref id, out var r) == 0 ? r : (Native.RECT?)null;
+        }
 
         NOTIFYICONDATA Data() => new NOTIFYICONDATA { cbSize = Marshal.SizeOf(typeof(NOTIFYICONDATA)), hWnd = Window.Handle, uID = 1, szTip = "", szInfo = "", szInfoTitle = "" };
 

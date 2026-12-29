@@ -269,3 +269,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "Les originaux ne sont gardés que %d jours, et celui-ci n’existe plus.";
 "Originals are kept for only %d days, and these are already gone." = "Les originaux ne sont gardés que %d jours, et ceux-ci n’existent plus.";
 "Check that the file is not open in another app, then try again." = "Vérifiez que le fichier n’est pas ouvert dans une autre app, puis réessayez.";
+"Fetch web pictures" = "Récupérer les images d’origine du web";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "Quand un navigateur ne copie qu’une image fixe refaite, CliPeg récupère le GIF, WebP ou JPEG d’origine à son adresse web. Désactivé : rien n’est envoyé.";
+"Keep the line out of screenshots" = "Exclure la guirlande des captures d’écran";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "Les captures, enregistrements et partages d’écran montrent ce qui se trouve derrière la guirlande. Désactivez pour capturer la guirlande elle-même.";

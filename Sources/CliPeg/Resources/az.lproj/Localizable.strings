@@ -271,3 +271,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "Orijinallar yalnız %d gün saxlanır, bu artıq silinib.";
 "Originals are kept for only %d days, and these are already gone." = "Orijinallar yalnız %d gün saxlanır, bunlar artıq silinib.";
 "Check that the file is not open in another app, then try again." = "Faylın başqa tətbiqdə açıq olmadığını yoxlayın və yenidən cəhd edin.";
+"Fetch web pictures" = "Veb şəkillərinin orijinalını yüklə";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "Brauzer yalnız yenidən yaradılmış hərəkətsiz şəkli kopyaladıqda CliPeg orijinal GIF, WebP və ya JPEG faylını veb ünvanından yükləyir. Söndürülüb: heç nə göndərilmir.";
+"Keep the line out of screenshots" = "Girlyandanı ekran şəkillərinə salma";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "Ekran şəkilləri, ekran yazıları və ekran paylaşımı girlyandanın arxasındakını göstərir. Girlyandanın özünü çəkmək üçün söndürün.";

@@ -6,7 +6,8 @@ cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
 APP="build/CliPeg.app"
-VERSION="1.0.1"
+# 1.0.2.(1), (2) … between releases; a release is 1.0.2, without the brackets.
+VERSION="1.0.2"
 
 # Builds one architecture and prints the binary's path.
 # The Command Line Tools for macOS 27 ship an SDK whose SwiftUI needs a macro

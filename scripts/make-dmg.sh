@@ -6,6 +6,9 @@ cd "$(dirname "$0")/.."
 
 scripts/build-app.sh release
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' build/CliPeg.app/Contents/Info.plist)"
+case "$VERSION" in *"("*)
+  echo "$VERSION is between releases: take the brackets off in build-app.sh and CliPeg.csproj, build and test again, then make the image." >&2; exit 1 ;;
+esac
 DMG="build/CliPeg-$VERSION.dmg"
 NAME="CliPeg"
 

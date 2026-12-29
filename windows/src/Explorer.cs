@@ -1,7 +1,8 @@
-// «Compress with CliPeg» in File Explorer: on the right-click menu of pictures, recordings, GIFs, PDFs and
+// «Hang on CliPeg» and «Compress with CliPeg» in File Explorer: on the right-click menu of pictures, recordings, GIFs, PDFs and
 // folders (Windows 11 shows it under «Show more options»), and in «Send to». Only for this user (HKCU),
 // so no administrator is needed. Also the Start menu shortcut.
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -12,17 +13,24 @@ namespace CliPeg
 {
     static class Explorer
     {
-        const string Verb = "CliPeg.Compress";
+        const string Verb = "CliPeg.Compress", HangVerb = "CliPeg.Hang";
         static readonly string[] Types = { ".png", ".jpg", ".jpeg", ".heic", ".heif", ".mov", ".mp4", ".m4v", ".gif", ".pdf" };
+        static readonly string[] HangTypes = Types.Concat(new[] { ".webp", ".bmp", ".tif", ".tiff" }).ToArray();
+
+        /// Each item: its key in the registry, its words and what it runs.
+        static IEnumerable<(string key, string label, string command)> Items()
+        {
+            foreach (var t in HangTypes) yield return (@"Software\Classes\SystemFileAssociations\" + t + @"\shell\" + HangVerb, Strings.L("Hang on CliPeg"), "\"" + App.Exe + "\" --hang \"%1\"");
+            foreach (var key in Types.Select(t => @"Software\Classes\SystemFileAssociations\" + t + @"\shell\" + Verb).Concat(new[] { @"Software\Classes\Directory\shell\" + Verb }))
+                yield return (key, Strings.L("Compress with CliPeg"), "\"" + App.Exe + "\" --compress \"%1\"");
+        }
 
         /// Whether the right-click item is really there, with this copy of CliPeg behind it: what the menu's tick shows.
         public static bool IsOn()
         {
             try
             {
-                var command = "\"" + App.Exe + "\" --compress \"%1\"";
-                return Types.Select(t => @"Software\Classes\SystemFileAssociations\" + t + @"\shell\" + Verb).Concat(new[] { @"Software\Classes\Directory\shell\" + Verb })
-                    .All(key => { using (var k = Registry.CurrentUser.OpenSubKey(key + @"\command")) return k?.GetValue("") as string == command; });
+                return Items().All(i => { using (var k = Registry.CurrentUser.OpenSubKey(i.key + @"\command")) return k?.GetValue("") as string == i.command; });
             }
             catch (Exception e) { Log.Write("explorer", e); return false; }
         }
@@ -33,14 +41,13 @@ namespace CliPeg
             try
             {
                 var label = Strings.L("Compress with CliPeg");
-                var command = "\"" + App.Exe + "\" --compress \"%1\"";
-                foreach (var key in Types.Select(t => @"Software\Classes\SystemFileAssociations\" + t + @"\shell\" + Verb).Concat(new[] { @"Software\Classes\Directory\shell\" + Verb }))
+                foreach (var (key, words, command) in Items())
                 {
                     if (!on) { Registry.CurrentUser.DeleteSubKeyTree(key, false); continue; }
                     using (var k = Registry.CurrentUser.CreateSubKey(key))
                     {
-                        k.SetValue("", label);
-                        k.SetValue("MUIVerb", label);
+                        k.SetValue("", words);
+                        k.SetValue("MUIVerb", words);
                         k.SetValue("Icon", "\"" + App.Exe + "\",0");
                         k.SetValue("MultiSelectModel", "Player");
                         using (var c = k.CreateSubKey("command")) c.SetValue("", command);

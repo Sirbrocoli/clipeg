@@ -269,3 +269,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "Τα πρωτότυπα κρατούνται μόνο %d ημέρες και αυτό έχει ήδη διαγραφεί.";
 "Originals are kept for only %d days, and these are already gone." = "Τα πρωτότυπα κρατούνται μόνο %d ημέρες και αυτά έχουν ήδη διαγραφεί.";
 "Check that the file is not open in another app, then try again." = "Βεβαιωθείτε ότι το αρχείο δεν είναι ανοιχτό σε άλλη εφαρμογή και δοκιμάστε ξανά.";
+"Fetch web pictures" = "Λήψη αρχικών εικόνων από τον ιστό";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "Όταν ένα πρόγραμμα περιήγησης αντιγράφει μόνο μια ακίνητη εικόνα φτιαγμένη από την αρχή, το CliPeg κατεβάζει το αρχικό GIF, WebP ή JPEG από τη διεύθυνσή του. Ανενεργό: δεν αποστέλλεται τίποτα.";
+"Keep the line out of screenshots" = "Εξαίρεση της γιρλάντας από τα στιγμιότυπα";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "Τα στιγμιότυπα, οι εγγραφές και η κοινή χρήση οθόνης δείχνουν ό,τι υπάρχει πίσω από τη γιρλάντα. Απενεργοποιήστε για να καταγράψετε την ίδια τη γιρλάντα.";

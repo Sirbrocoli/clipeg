@@ -269,3 +269,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";
 "Originals are kept for only %d days, and these are already gone." = "원본은 %d일 동안만 보관해서 이미 지워졌습니다.";
 "Check that the file is not open in another app, then try again." = "다른 앱에서 파일을 열고 있지 않은지 확인한 후 다시 시도하십시오.";
+"Fetch web pictures" = "웹 그림 원본 받기";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "브라우저가 그림을 새로 만든 멈춘 그림으로만 복사하면 웹 주소에서 원본 GIF·WebP·JPEG를 받아 겁니다. 끄면 아무것도 보내지 않습니다.";
+"Keep the line out of screenshots" = "스크린샷에 가랜드 찍지 않기";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "스크린샷·화면 녹화·화면 공유에 가랜드 대신 그 뒤의 화면이 찍힙니다. 가랜드 자체를 찍으려면 끄십시오.";

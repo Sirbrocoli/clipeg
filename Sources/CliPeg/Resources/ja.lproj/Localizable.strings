@@ -269,3 +269,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";
 "Originals are kept for only %d days, and these are already gone." = "元のファイルは%d日間だけ保管されるため、すでに削除されています。";
 "Check that the file is not open in another app, then try again." = "ほかのアプリでファイルを開いていないか確認してから、もう一度お試しください。";
+"Fetch web pictures" = "Web の画像の元ファイルを取得";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "ブラウザが作り直した静止画しかコピーしないとき、Web アドレスから元の GIF・WebP・JPEG を取得して吊るします。オフなら何も送信しません。";
+"Keep the line out of screenshots" = "スクリーンショットにガーランドを写さない";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "スクリーンショット・画面収録・画面共有では、ガーランドの代わりにその後ろの画面が写ります。ガーランド自体を撮るときはオフにしてください。";

@@ -1,17 +1,22 @@
 // What comes to hang:
 //  - pictures put on the clipboard: Win+Shift+S, Print Screen, «Copy image» in any app
-//    saved as CliPeg's own file in its Line folder. Other apps' files (the Screenshots folder, the Snipping
-//    Tool's temporary PNG) are never watched, compressed or deleted: a capture saved only as a file
-//    (Win+Print Screen) does not hang.
+//    saved as CliPeg's own file in its Line folder, compressed there, and a screenshot then moved to the folder
+//    chosen for them, if any
+//  - screen recordings Windows saved, and new pictures in the folders chosen to watch (Watch.cs). Those files are
+//    other apps': the card points at them and CliPeg never changes or deletes them. A recording hangs smaller, as
+//    a copy of CliPeg's own.
+//    A GIF, WebP or JPEG copied from a web page hangs as itself, not as the PNG the browser made (CopiedImage.cs)
 //  - text and links you copy, when asked for
 // Nothing is taken from a password manager or a password field: apps mark those copies
-// (ExcludeClipboardContentFromMonitorProcessing, CanIncludeInClipboardHistory = 0), and they are left alone.
+// (ExcludeClipboardContentFromMonitorProcessing, CanIncludeInClipboardHistory = 0), and they are left alone, unless
+// «Passwords» is on: then the text hangs hidden for a moment, in memory only.
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -60,7 +65,10 @@ namespace CliPeg
                 if (ext == ".png" || ext == ".jpg" || ext == ".jpeg" || ext == ".gif" || ext == ".webp")
                 {
                     var bytes = File.ReadAllBytes(path);
-                    try
+                    bool moves = (ext == ".gif" || ext == ".webp") && CopiedImage.Measure(bytes)?.frames > 1;
+                    // As a picture it would be its first frame, and stop: a moving one goes as the file.
+                    if (moves) { if (ext == ".gif") d.SetData("GIF", new MemoryStream(bytes)); }
+                    else try
                     {
                         var img = BitmapFrame.Create(new MemoryStream(bytes), BitmapCreateOptions.IgnoreColorProfile, BitmapCacheOption.OnLoad);
                         d.SetImage(img);
@@ -90,6 +98,41 @@ namespace CliPeg
                 return true;
             }, false);
         }
+
+        /// A password again, marked as its manager marked it, so no clipboard history keeps it.
+        public static bool CopySecret(string text)
+        {
+            return Retry(() =>
+            {
+                var d = new DataObject(DataFormats.UnicodeText, text);
+                d.SetData("ExcludeClipboardContentFromMonitorProcessing", new MemoryStream(new byte[4]));
+                d.SetData("CanIncludeInClipboardHistory", new MemoryStream(new byte[4]));
+                d.SetData("CanUploadToCloudClipboard", new MemoryStream(new byte[4]));
+                Clipboard.SetDataObject(d, true);
+                Ours = Native.GetClipboardSequenceNumber();
+                return true;
+            }, false);
+        }
+
+        /// A password: text on its own, marked private, and short, as a password is.
+        public static string SecretText()
+        {
+            var text = Retry(() => Clipboard.ContainsText() && !Clipboard.ContainsFileDropList() && !Clipboard.ContainsImage() ? Clipboard.GetText() : null, null);
+            return string.IsNullOrWhiteSpace(text) || text.Length > 1000 ? null : text;
+        }
+
+        static readonly string[] shooters = { "screenclippinghost", "snippingtool", "screensketch", "csrss", "gamebar", "sharex", "greenshot", "lightshot", "picpick", "alcapture", "snagiteditor", "snagit32", "flameshot" };
+
+        /// A picture of the screen rather than one copied in an app: a snip brings its PNG along, Print Screen has no
+        /// owner, and the screenshot programs are known by name. One from a web page brings its HTML.
+        public static bool IsScreenshot(IList<string> files)
+        {
+            if (Native.IsClipboardFormatAvailable(html)) return false;
+            if (files != null && files.Count > 0) return true;
+            var owner = Native.ClipboardOwner();
+            return owner == null || shooters.Contains(owner);
+        }
+        static readonly uint html = Native.RegisterClipboardFormat("HTML Format");
 
         static readonly uint exclude = Native.RegisterClipboardFormat("ExcludeClipboardContentFromMonitorProcessing");
         static readonly uint history = Native.RegisterClipboardFormat("CanIncludeInClipboardHistory");
@@ -154,6 +197,12 @@ namespace CliPeg
             catch { return false; }
         }
 
+        /// The HTML copy, with its header: a picture's web address when a browser copied it.
+        public static string Html() => Retry(() => Clipboard.GetData(DataFormats.Html) as string, null);
+
+        /// The page's address as Chromium browsers put it.
+        public static byte[] Source() => Retry(() => (Clipboard.GetData("Chromium internal source URL") as MemoryStream)?.ToArray(), null);
+
         public static string Text() => Retry(() => Clipboard.ContainsText() ? Clipboard.GetText() : null, null);
     }
 
@@ -177,35 +226,36 @@ namespace CliPeg
             settle.Stop(); settle.Start();
         }
 
-        void ReadClipboard()
+        internal void ReadClipboard()
         {
             uint seq = Native.GetClipboardSequenceNumber();
             if (seq == Clip.Ours) return;
             var s = Settings.S;
-            if (!s.Screenshots && !s.HangText && !s.HangLinks && !s.HangFiles) return;
-            if (Clip.Private()) return;
+            if (!s.Screenshots && !s.Images && !s.HangText && !s.HangLinks && !s.HangFiles && s.PasswordSeconds == 0) return;
+            if (Clip.Private())
+            {
+                if (s.PasswordSeconds > 0) HangSecret(Clip.SecretText(), s.PasswordSeconds);
+                return;
+            }
             // Files copied in File Explorer hang where they are, and are never compressed on their own.
             // A snip from the Snipping Tool brings its temporary PNG as a file as well as the picture:
             // only the picture hangs. Files in temporary folders never hang.
-            var files = Clip.Files()?.Where(f => !Clip.Temporary(f)).ToList();
+            var all = Clip.Files();
+            var files = all?.Where(f => !Clip.Temporary(f)).ToList();
             if (files != null && files.Count == 0) files = null;
             bool picture = Clip.HasPicture();
             if (picture && (files == null || Clip.IsSnip(true, files)))
             {
-                if (!s.Screenshots) return;
+                bool shot = Clip.IsScreenshot(all);
+                if (!(shot ? s.Screenshots : s.Images)) return;
                 var snip = Clip.Picture(files: true);
-                if (snip != null) HangPicture(snip, seq);
+                if (snip != null) HangCopied(snip, seq, shot);
                 return;
             }
             if (files != null)
             {
                 if (s.HangFiles) HangFiles(files);
                 return;
-            }
-            if (s.Screenshots)
-            {
-                var png = Clip.Picture();
-                if (png != null) { HangPicture(png, seq); return; }
             }
             var text = Clip.Text();
             if (string.IsNullOrWhiteSpace(text)) return;
@@ -224,10 +274,144 @@ namespace CliPeg
             Hung?.Invoke(item);
         }
 
+        /// Hidden, in memory only, and off the line by itself. One already hanging keeps its own time.
+        public void HangSecret(string text, int seconds)
+        {
+            if (text == null || Line.Items.Any(i => i.Secret == text)) return;
+            var item = new Item { Type = "secret", Secret = text, Text = "••••••••" };
+            Line.Hang(item);
+            Hung?.Invoke(item);
+            var t = new DispatcherTimer(DispatcherPriority.Normal, ui) { Interval = TimeSpan.FromSeconds(seconds) };
+            t.Tick += (s, e) => { t.Stop(); if (Line.Items.Contains(item)) Line.TakeDown(item); item.Secret = ""; };
+            t.Start();
+        }
+
+        // ---------- Folders ----------
+        readonly List<FolderWatch> watches = new List<FolderWatch>();
+        FolderWatch[] recordings = new FolderWatch[0];
+        public bool CannotRead(string folder) => watches.Any(w => w.Unreadable && string.Equals(w.Folder, folder, StringComparison.OrdinalIgnoreCase));
+
+        /// The folders in the settings now, and Windows' own for recordings while screenshots are handled.
+        public void Watch()
+        {
+            foreach (var w in watches.Concat(recordings)) w.Dispose();
+            watches.Clear();
+            foreach (var f in Settings.S.Folders.Take(Settings.MaxFolders)) watches.Add(new FolderWatch(f, FolderWatch.Picture, HangWatched, ui));
+            if (!Settings.S.Screenshots) { recordings = new FolderWatch[0]; return; }
+            var videos = Native.KnownFolder(Native.Videos);
+            var captures = Native.KnownFolder(Native.AppCaptures);
+            var there = new List<string>();
+            if (videos != null && Directory.Exists(videos)) there.Add(videos);
+            if (captures != null && Directory.Exists(captures) && !(videos != null && Ours(captures, videos))) there.Add(captures);
+            recordings = there.Select(f => new FolderWatch(f, p => FolderWatch.Recording(p, captures), HangRecording, ui, deep: true, quiet: true)).ToArray();
+        }
+
+        public void Close() { foreach (var w in watches.Concat(recordings)) w.Dispose(); watches.Clear(); recordings = new FolderWatch[0]; }
+
+        /// A new picture in a watched folder: the card points at it.
+        internal void HangWatched(string path)
+        {
+            if (Line.Find(path) != null) return;
+            var item = new Item { Type = "file", Path = path };
+            Measure(item);
+            // A screenshot program that saves a file and copies it too: it hangs already, from the clipboard.
+            if (Line.Items.Any(i => i.IsImage && i.Owned && DateTime.Now.Ticks - i.Added < TimeSpan.FromSeconds(30).Ticks && Alike(i, item))) { Log.Write("watch", "the same picture as one copied just now, not hung"); return; }
+            Line.Hang(item);
+            Hung?.Invoke(item);
+        }
+
+        /// The same size and the same picture, allowing for what compressing changed.
+        internal static bool Alike(Item a, Item b)
+        {
+            if (a.Width == 0 || a.Width != b.Width || a.Height != b.Height) return false;
+            var x = Small(a.Path); var y = Small(b.Path);
+            if (x == null || y == null || x.Length != y.Length) return false;
+            long off = 0;
+            for (int i = 0; i < x.Length; i++) off += Math.Abs(x[i] - y[i]);
+            return off / (double)x.Length < 4;
+        }
+
+        static byte[] Small(string path)
+        {
+            try
+            {
+                var b = new BitmapImage();
+                b.BeginInit(); b.CacheOption = BitmapCacheOption.OnLoad; b.CreateOptions = BitmapCreateOptions.IgnoreImageCache | BitmapCreateOptions.IgnoreColorProfile;
+                b.UriSource = new Uri(path); b.DecodePixelWidth = 64; b.DecodePixelHeight = 64; b.EndInit();
+                var g = new FormatConvertedBitmap(b, System.Windows.Media.PixelFormats.Bgr24, null, 0);
+                var px = new byte[64 * 64 * 3]; g.CopyPixels(px, 64 * 3, 0);
+                return px;
+            }
+            catch { return null; }
+        }
+
+        /// A new recording hangs at once, and a smaller copy takes its place on the card when it is ready.
+        internal void HangRecording(string path)
+        {
+            if (!Settings.S.Screenshots || Line.Find(path) != null || Line.Items.Any(i => string.Equals(i.Source, path, StringComparison.OrdinalIgnoreCase))) return;
+            var item = new Item { Type = "file", Path = path };
+            Line.Hang(item);
+            Hung?.Invoke(item);
+            if (!Settings.Paused) Smaller(item, Settings.LevelNow, Transform.None, null);
+        }
+
+        /// A recording compressed as a copy in CliPeg's own folder; the recording itself is not touched.
+        public void Smaller(Item item, OptimiseLevel level, Transform t, Action<Result> done)
+        {
+            var source = item.Source ?? item.Path;
+            var had = item.Source != null ? item.Path : null;
+            item.Compressing = true; item.Progress = null;
+            var job = new Job(fraction => ui.BeginInvoke((Action)(() => { if (item.Compressing) Line.Progress(item, fraction); })));
+            item.Job = job;
+            Line.Touch();
+            Optimiser.Live.Post(() =>
+            {
+                string copy = null;
+                var r = job.Run(() => Optimiser.Safely(source, () =>
+                {
+                    Directory.CreateDirectory(Line.Folder);
+                    long size = new FileInfo(source).Length;
+                    // The copy, its working files and its result: with less room than that it hangs as it is.
+                    if (new DriveInfo(Path.GetPathRoot(Path.GetFullPath(Line.Folder))).AvailableFreeSpace < size * 3 + 500_000_000)
+                        throw new IOException("not enough room for a copy of " + size + " bytes");
+                    copy = Optimiser.Unique(Path.Combine(Line.Folder, Path.GetFileName(source)));
+                    File.Copy(source, copy);
+                    return Optimiser.Optimise(copy, level, true, t, force: true);
+                }));
+                // The original is the recording itself: the one put aside is not needed too.
+                if (r.Backup != null) try { Directory.Delete(Path.GetDirectoryName(r.Backup), true); } catch { }
+                r.Backup = null;
+                if (!r.Changed && copy != null) Line.Delete(copy);
+                ui.BeginInvoke((Action)(() =>
+                {
+                    item.Compressing = false; item.Progress = null;
+                    if (item.Job == job) item.Job = null;
+                    if (!Line.Items.Contains(item)) { if (r.Changed) Line.Delete(r.Out); return; }
+                    if (r.Changed)
+                    {
+                        item.Path = r.Out; item.Source = source; item.Owned = true; item.Result = r;
+                        if (had != null) Line.Delete(had);
+                    }
+                    Line.Touch();
+                    if (!job.Cancelled) done?.Invoke(r);
+                }));
+            });
+        }
+
+        /// The recording itself on the card again; the smaller copy goes. False when it is not there any more.
+        public static bool BackToSource(Item item)
+        {
+            if (item.Source == null || !File.Exists(item.Source)) return false;
+            var small = item.Path;
+            item.Path = item.Source; item.Source = null; item.Owned = false; item.Result = null;
+            Line.Delete(small);
+            return true;
+        }
+
         public const int MaxChars = 100_000, MaxFiles = 20;
 
         /// Files from elsewhere: the card points at each, up to 20 from one copy.
-        public void HangFiles(IEnumerable<string> paths)
+        public void HangFiles(IEnumerable<string> paths, bool pinned = false)
         {
             Item last = null;
             var there = paths.Where(p => File.Exists(p) || Directory.Exists(p)).ToList();
@@ -238,10 +422,10 @@ namespace CliPeg
             }
             foreach (var p in there.Take(MaxFiles))
             {
-                if (Line.Find(p) != null) continue;
-                var item = new Item { Type = "file", Path = p };
+                if (Line.Find(p) is Item there2) { if (pinned) { Line.SetPinned(there2, true); last = there2; } continue; }
+                var item = new Item { Type = "file", Path = p, Pinned = pinned };
                 if (Optimiser.IsPicture(p)) Measure(item);
-                Line.Hang(item);
+                Line.Hang(item, quietly: last != null);
                 last = item;
             }
             if (last != null) Hung?.Invoke(last);
@@ -257,17 +441,49 @@ namespace CliPeg
             catch { return (0, 0); }
         }
 
-        void HangPicture(byte[] png, uint seq)
+        /// A picture from a web page hangs as itself when it can be had: a GIF or WebP keeps moving and a
+        /// JPEG photo stays its size. Otherwise, and for every other copy, the picture on the clipboard.
+        void HangCopied(byte[] png, uint seq, bool shot)
+        {
+            var html = Clip.Html();
+            var address = CopiedImage.Address(html);
+            if (address == null) { HangPicture(png, seq, shot: shot); return; }
+            var still = Size(png);
+            var inline = CopiedImage.Inline(address);
+            if (inline != null) { Hang(CopiedImage.Fits(inline, still) ? inline : null); return; }
+            if (!Settings.S.FetchImages || !CopiedImage.Fetchable(address)) { HangPicture(png, seq); return; }
+            var page = CopiedImage.Page(html, Clip.Source());
+            Task.Run(() =>
+            {
+                var got = CopiedImage.Fetch(address, page);
+                if (got != null && !CopiedImage.Fits(got, still)) { Log.Write("web picture", "not the size of the one copied"); got = null; }
+                ui.BeginInvoke((Action)(() =>
+                {
+                    // Copied over in the meantime: that copy counts. Turned off in the meantime: nothing hangs.
+                    if (Native.GetClipboardSequenceNumber() == seq && Settings.S.Images) Hang(got);
+                }));
+            });
+
+            void Hang(byte[] original)
+            {
+                if (original == null) { HangPicture(png, seq); return; }
+                // One that moves stays on the clipboard as the browser put it, so it can still be pasted
+                // as a picture where a file cannot. From its card it is copied moving.
+                HangPicture(original, CopiedImage.Measure(original)?.frames > 1 ? 0 : seq, CopiedImage.Kind(original));
+            }
+        }
+
+        void HangPicture(byte[] png, uint seq, string ext = "png", bool shot = false)
         {
             var (pw, ph) = Size(png);
             bool again = Again(png, DateTime.Now);
-            Log.Write("shot", "clipboard picture " + pw + "x" + ph + (again ? " = the same picture again, not hung" : " hangs"));
+            Log.Write("shot", "clipboard picture " + ext + " " + pw + "x" + ph + (again ? " = the same picture again, not hung" : " hangs"));
             if (again) return;
             string path;
             try
             {
                 Directory.CreateDirectory(Line.Folder);
-                path = Optimiser.Unique(Path.Combine(Line.Folder, "Screenshot " + DateTime.Now.ToString("yyyy-MM-dd HHmmss") + ".png"));
+                path = Optimiser.Unique(Path.Combine(Line.Folder, "Screenshot " + DateTime.Now.ToString("yyyy-MM-dd HHmmss") + "." + ext));
                 File.WriteAllBytes(path, png);
             }
             catch (Exception e)
@@ -275,7 +491,7 @@ namespace CliPeg
                 App.Trouble("save-copied", L("What you copied could not be hung") + "\n" + L("The disk may be full. What you see now is unchanged."), "shot: " + e.Message);
                 return;
             }
-            var item = new Item { Path = path, Owned = true };
+            var item = new Item { Path = path, Owned = true, Shot = shot && Settings.S.ShotFolder.Length > 0 };
             Measure(item);
             Line.Hang(item);
             Hung?.Invoke(item);
@@ -300,7 +516,9 @@ namespace CliPeg
         public void Compress(Item item, uint seq = 0)
         {
             Ocr.Read(item, ui);
-            if (Settings.Paused || !item.Owned || !Ours(item.Path, Line.Folder)) return;
+            if (!item.Owned || !Ours(item.Path, Line.Folder)) return;
+            // Nothing to do but, for a screenshot, its own folder. (A WebP from the web is small already.)
+            if (Settings.Paused || Optimiser.KindOf(item.Path) == null) { if (item.Shot) { Settle(item); Line.Touch(); } return; }
             item.Compressing = true;
             Line.Touch();
             var level = Settings.LevelNow;
@@ -318,11 +536,12 @@ namespace CliPeg
                     if (item.Job == job) item.Job = null;
                     if (!Line.Items.Contains(item)) return;
                     // Stopped: as it was, with nothing to say.
-                    if (job.Cancelled && !r.Changed) { Line.Touch(); return; }
+                    if (job.Cancelled && !r.Changed) { if (item.Shot) Settle(item); Line.Touch(); return; }
                     if (string.Equals(item.Path, path, StringComparison.OrdinalIgnoreCase))
                     {
                         item.Result = r;
                         if (r.Changed) item.Path = r.Out;
+                        if (item.Shot) Settle(item);
                         if (r.Changed && seq != 0 && Settings.S.CopyScreenshot && Native.GetClipboardSequenceNumber() == seq) Clip.CopyFile(item.Path);
                     }
                     Line.Touch();
@@ -330,10 +549,36 @@ namespace CliPeg
             });
         }
 
+        /// A finished screenshot goes to the folder chosen for them, as one new file: nothing is rewritten there.
+        internal static void Settle(Item item)
+        {
+            var folder = Settings.S.ShotFolder;
+            if (folder.Length == 0 || !Ours(item.Path, Line.Folder)) { item.Shot = !Ours(item.Path, Line.Folder); return; }
+            try
+            {
+                if (!Directory.Exists(folder)) throw new DirectoryNotFoundException(folder);
+                var to = Optimiser.Unique(Path.Combine(folder, Path.GetFileName(item.Path)));
+                Optimiser.Expect(to);
+                File.Move(item.Path, to);
+                if (item.Result is Result r)
+                {
+                    if (r.Src != null) r.Src = Path.Combine(folder, Path.GetFileNameWithoutExtension(to) + Path.GetExtension(r.Src));
+                    r.Out = to;
+                }
+                item.Path = to;
+            }
+            catch (Exception e)
+            {
+                item.Shot = false; // it stays in CliPeg's own folder
+                App.Trouble("shot-folder", L("Could not use the screenshot folder") + "\n" + L("Choose a writable folder and try again.") + "\n" + folder, "shot folder: " + e.Message);
+            }
+        }
+
         public static string ScreenshotsFolder
         {
             get
             {
+                if (Settings.S.ShotFolder.Length > 0 && Directory.Exists(Settings.S.ShotFolder)) return Settings.S.ShotFolder;
                 var s = Native.KnownFolder(Native.Screenshots);
                 if (s != null && Directory.Exists(s)) return s;
                 var p = Native.KnownFolder(Native.Pictures);
@@ -355,6 +600,8 @@ namespace CliPeg
 
         // The same picture again within 10 seconds (one snip can change the clipboard twice) hangs once.
         static byte[] lastHash; static DateTime lastAt;
+        /// Only for the test: the next picture counts as new.
+        internal static void Forget() => lastHash = null;
         public static bool Again(byte[] png, DateTime now)
         {
             byte[] h; using (var sha = System.Security.Cryptography.SHA1.Create()) h = sha.ComputeHash(png);

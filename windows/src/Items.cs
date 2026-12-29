@@ -26,7 +26,16 @@ namespace CliPeg
         public string Ocr { get; set; }                // words found in the picture, for searching
         public int Width { get; set; }
         public int Height { get; set; }
-
+        /// A screen recording that hangs smaller: the recording itself, where Windows saved it and never touched.
+        public string Source { get; set; }
+        /// Saved by CliPeg in the folder chosen for screenshots, rather than in its own.
+        public bool Shot { get; set; }
+        /// Taken off the line to keep in view; not kept.
+        [ScriptIgnore] public bool Held { get; set; }
+        /// A password from a password manager: only in memory, never written to disk.
+        [ScriptIgnore] public string Secret { get; set; }
+        [ScriptIgnore] public bool IsSecret => Secret != null;
+        [ScriptIgnore] public bool IsVideo => HasPath && Optimiser.KindOf(Path) == Kind.Video;
 
         public bool IsImage => Type == "image";
         /// When it was hung, as 261228.1534 (28 December 2026, 15:34), the same in every language.
@@ -74,6 +83,7 @@ namespace CliPeg
             catch (Exception e) { Log.Write("line", e); SetAsideFile = SetAside(File); }
             Trim();
             DeleteLeftCopies();
+            Undo.Empty(); // what was taken down last time can no longer be put back
         }
 
         /// Where a line.json that could not be read was moved, so the next save does not write over it.
@@ -123,7 +133,7 @@ namespace CliPeg
             try
             {
                 var tmp = File + ".tmp";
-                System.IO.File.WriteAllText(tmp, new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(Items));
+                System.IO.File.WriteAllText(tmp, new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(Items.Where(i => !i.IsSecret).ToList()));
                 if (System.IO.File.Exists(File)) System.IO.File.Replace(tmp, File, null); else System.IO.File.Move(tmp, File);
             }
             catch (Exception e)
@@ -140,11 +150,13 @@ namespace CliPeg
         public static void Progress(Item item, double fraction) { item.Progress = fraction; Progressed?.Invoke(item); }
 
         /// The newest hangs at the right end, as on the Mac. Pinned ones stay together at the left.
-        public static void Hang(Item i)
+        public static void Hang(Item i, bool quietly = false)
         {
-            Items.Add(i);
-            Trim();
+            // Hung by hand, it is pinned from the start, among the pinned ones.
+            if (i.Pinned) Items.Insert(Items.Count(x => x.Pinned), i); else Items.Add(i);
+            Trim(new[] { i });
             Touch();
+            if (!quietly) Sound.Play(Sound.Kind.Hang);
         }
 
         public static void KeepPinnedFirst()
@@ -157,12 +169,15 @@ namespace CliPeg
 
         public static void SetPinned(Item i, bool pinned)
         {
+            if (i.IsSecret || i.Pinned == pinned || !Items.Contains(i)) return;
+            Undo.Remember(new Taken { Item = i, Index = Items.IndexOf(i), Pin = true, Pinned = i.Pinned, Was = i.Path });
             i.Pinned = pinned;
             // Pinned, it joins the right end of the pinned ones; unpinned, the left end of the rest.
             Items.Remove(i);
             int at = Items.Count(x => x.Pinned);
             Items.Insert(at, i);
             Touch();
+            if (pinned) Sound.Play(Sound.Kind.Hang);
         }
 
         // ---------- Reordering ----------
@@ -199,19 +214,29 @@ namespace CliPeg
         /// Just before a card leaves the line, while it still hangs: the line lets it fall, as on the Mac.
         public static event Action<Item> Falling;
 
-        /// CliPeg's own copy goes with its card. A file anywhere else (the Screenshots folder above all) is never touched.
+        /// CliPeg's own copy, in its own folder. A file anywhere else (the Screenshots folder above all) is never deleted.
+        static bool OwnCopy(Item i) => i.Owned && i.Path != null && Capture.Ours(i.Path, Folder);
+
+        /// Gone for good: the line let it go by itself, so there is nothing to put back.
         static void Discard(Item i)
         {
-            if (!i.Owned || !i.IsImage || i.Path == null) return;
-            if (!System.IO.Path.GetFullPath(i.Path).StartsWith(System.IO.Path.GetFullPath(Folder) + "\\", StringComparison.OrdinalIgnoreCase)) return;
-            try { System.IO.File.Delete(i.Path); }
+            if (Settings.S.OverflowToTrash && i.Owned && (OwnCopy(i) || i.Shot) && Optimiser.HasRecycleBin(i.Path) && Native.Recycle(i.Path)) return;
+            if (OwnCopy(i)) Delete(i.Path);
+        }
+
+        public static void Delete(string path)
+        {
+            try { System.IO.File.Delete(path); }
             catch (Exception e)
             {
                 // Held open by another program: it stays private on disk until the next start tries again.
                 Log.Write("discard", e.Message);
-                try { System.IO.File.AppendAllText(LeftFile, i.Path + "\r\n"); } catch { }
+                LeaveForLater(path);
             }
         }
+
+        /// Still held open: deleted at the next start, unless it hangs again.
+        public static void LeaveForLater(string path) { try { System.IO.File.AppendAllText(LeftFile, path + "\r\n"); } catch { } }
 
         static string LeftFile => System.IO.Path.Combine(App.Home, "left-to-delete.txt");
 
@@ -235,44 +260,120 @@ namespace CliPeg
         /// A recording still being compressed stops and stays as it was.
         public static void StopCompressing(Item i) => i.Job?.Cancel();
 
-        public static void TakeDown(Item i)
+        /// Off the line, with nothing said of its file.
+        static void Drop(Item i)
         {
             StopCompressing(i);
             Falling?.Invoke(i);
             Items.Remove(i);
-            Discard(i);
-            Touch();
+            Dropped?.Invoke(i);
         }
 
-        public static void TakeDownAll()
+        /// A card left the line: a held copy of it closes.
+        public static event Action<Item> Dropped;
+
+        public static void TakeDown(Item i) => TakeDown(new[] { i });
+
+        /// Taken down by hand, as one step that Put back brings back whole. CliPeg's own copies wait in a folder
+        /// of their own until then and go when CliPeg is closed; a screenshot in the folder chosen for them goes
+        /// to the Recycle Bin, as on the Mac; any other file stays where it is.
+        public static void TakeDown(IEnumerable<Item> list)
         {
-            foreach (var i in Items.Where(x => !x.Pinned).ToList()) { StopCompressing(i); Falling?.Invoke(i); Items.Remove(i); Discard(i); }
+            var all = list.Where(Items.Contains).ToList();
+            if (all.Count == 0) return;
+            Undo.Together(() =>
+            {
+                foreach (var i in all)
+                {
+                    var t = new Taken { Item = i, Index = Items.IndexOf(i), Pinned = i.Pinned, Was = i.Path };
+                    Drop(i);
+                    if (i.IsSecret) continue;
+                    if (OwnCopy(i)) { t.Now = Undo.PutAway(i.Path); t.Where = t.Now != null ? Place.Kept : Place.Same; }
+                    else if (i.Owned && i.Shot && !i.Pinned && Optimiser.HasRecycleBin(i.Path) && Native.Recycle(i.Path)) t.Where = Place.Bin;
+                    Undo.Remember(t);
+                }
+            });
             Touch();
+            Sound.Play(Sound.Kind.Fall);
+        }
+
+        public static void TakeDownAll() => TakeDown(Items.Where(x => !x.Pinned && !x.Held));
+
+        /// Its file to the Recycle Bin, and the card down. False when it would not go: it still hangs.
+        public static bool Trash(IEnumerable<Item> list)
+        {
+            bool ok = true;
+            Undo.Together(() =>
+            {
+                foreach (var i in list.Where(x => x.HasPath && Items.Contains(x)).ToList())
+                {
+                    StopCompressing(i);
+                    // A USB stick or a network folder has no Recycle Bin: Windows would delete the file for good.
+                    if (!i.Exists || !Optimiser.HasRecycleBin(i.Path) || !Native.Recycle(i.Path)) { ok = false; continue; }
+                    var t = new Taken { Item = i, Index = Items.IndexOf(i), Pinned = i.Pinned, Was = i.Path, Where = Place.Bin };
+                    Drop(i);
+                    Undo.Remember(t);
+                }
+            });
+            Touch();
+            Sound.Play(Sound.Kind.Fall);
+            return ok;
+        }
+
+        public static string DesktopFolder => Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        static bool OnDesktop(Item i) => i.HasPath && string.Equals(System.IO.Path.GetDirectoryName(i.Path)?.TrimEnd('\\'), DesktopFolder.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase);
+        public static bool CanSaveToDesktop(Item i) => i.HasPath && !i.Compressing && System.IO.File.Exists(i.Path) && (i.Owned || OnDesktop(i));
+
+        /// CliPeg's own file moves to the desktop; one already there gets another copy beside it.
+        public static bool ToDesktop(IEnumerable<Item> list)
+        {
+            bool ok = true;
+            Undo.Together(() =>
+            {
+                foreach (var i in list.Where(x => Items.Contains(x) && CanSaveToDesktop(x)).ToList())
+                {
+                    var to = Optimiser.Unique(System.IO.Path.Combine(DesktopFolder, System.IO.Path.GetFileName(i.Path)));
+                    var t = new Taken { Item = i, Index = Items.IndexOf(i), Pinned = i.Pinned, Was = i.Path, Now = to, Where = i.Owned ? Place.Moved : Place.Copied };
+                    try
+                    {
+                        Optimiser.Expect(to); // not a new picture for a watched desktop
+                        if (i.Owned) System.IO.File.Move(i.Path, to); else System.IO.File.Copy(i.Path, to);
+                        t.Stamp = System.IO.File.GetLastWriteTimeUtc(to);
+                    }
+                    catch (Exception e) { Log.Write("desktop", e.Message); ok = false; continue; }
+                    Drop(i);
+                    Undo.Remember(t);
+                }
+            });
+            Touch();
+            return ok;
         }
 
         /// How many the line keeps when set to «as many as fit»: what the screen shows without scrolling.
         public static int FitCount = 12;
 
-        /// The oldest go past the count and the days kept; pinned ones stay.
-        public static void Trim()
+        /// The oldest go past the count and the time kept; pinned and held ones stay, and so do those in `spared`.
+        /// True when any went.
+        public static bool Trim(ICollection<Item> spared = null)
         {
             int keep = Settings.S.Keep > 0 ? Settings.S.Keep : FitCount;
             var now = DateTime.Now.Ticks;
-            int n = 0;
+            int n = 0; bool any = false;
             // Counted from the newest, at the right: the oldest loose ones, at the left, go first.
             foreach (var i in Items.AsEnumerable().Reverse().ToList())
             {
-                if (i.Pinned) continue;
+                if (i.Pinned || i.Held) continue;
                 n++;
-                bool old = Settings.S.KeepDays > 0 && now - i.Added > TimeSpan.FromDays(Settings.S.KeepDays).Ticks;
+                if (spared != null && spared.Contains(i)) continue;
+                bool old = Settings.S.KeepMinutes > 0 && now - i.Added >= TimeSpan.FromMinutes(Settings.S.KeepMinutes).Ticks;
                 if (n > keep || old || (!i.Exists && !i.Waits))
                 {
-                    StopCompressing(i);
-                    if (i.Exists) Falling?.Invoke(i);
-                    Items.Remove(i);
-                    Discard(i);
+                    any = true;
+                    if (i.Exists) { Drop(i); Discard(i); }
+                    else { StopCompressing(i); Items.Remove(i); Dropped?.Invoke(i); }
                 }
             }
+            return any;
         }
 
         public static Item Find(string path) =>

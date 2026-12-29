@@ -2,6 +2,7 @@
 // engines, and opens the tray icon. Run from a USB stick or Downloads: it copies itself and starts from there.
 //   CliPeg.exe                    the app
 //   CliPeg.exe --compress <paths> hand files to the running CliPeg (File Explorer, Send to)
+//   CliPeg.exe --hang <paths>     hang them, pinned (File Explorer)
 //   CliPeg.exe --background       at sign-in: tray icon only
 //   CliPeg.exe --selftest <file>  for the build: engines, strings and compressing, results written to <file>
 using System;
@@ -33,7 +34,8 @@ namespace CliPeg
             Directory.CreateDirectory(App.Home);
             if (args.Length > 0 && args[0] == "--selftest") return SelfTest.Run(args.Length > 1 ? args[1] : Path.Combine(App.Home, "selftest.txt"));
             var compress = args.SkipWhile(a => a != "--compress").Skip(1).Where(a => !a.StartsWith("--")).ToList();
-            bool sending = args.Contains("--compress");
+            bool sending = args.Contains("--compress"), hanging = args.Contains("--hang");
+            var hang = args.SkipWhile(a => a != "--hang").Skip(1).Where(a => !a.StartsWith("--")).ToList();
 
             // A CliPeg is running: hand it the files, or ask it to show the line.
             using (var one = new Mutex(true, @"Local\CliPeg.One", out bool first))
@@ -42,12 +44,12 @@ namespace CliPeg
                 {
                     for (int i = 0; i < 20; i++)
                     {
-                        if (Tray.Send(sending ? "compress\n" + string.Join("\n", compress) : args.Contains("--hide") ? "hide" : "show")) return 0;
+                        if (Tray.Send(hanging ? "hang\n" + string.Join("\n", hang) : sending ? "compress\n" + string.Join("\n", compress) : args.Contains("--hide") ? "hide" : "show")) return 0;
                         Thread.Sleep(150); // it may still be starting
                     }
                     // It did not answer: said, rather than nothing happening.
                     Log.Write("send", "the running CliPeg did not answer");
-                    if (sending || !args.Contains("--background")) Dialogs.Tell(IntPtr.Zero, Strings.L("Win: CliPeg did not answer"), Strings.L("Win: Quit CliPeg from its tray icon and open it again."));
+                    if (sending || hanging || !args.Contains("--background")) Dialogs.Tell(IntPtr.Zero, Strings.L("Win: CliPeg did not answer"), Strings.L("Win: Quit CliPeg from its tray icon and open it again."));
                     return 1;
                 }
                 var me = Assembly.GetExecutingAssembly().Location;
@@ -69,6 +71,7 @@ namespace CliPeg
                     App.Main = new Controller();
                     Explorer.StartMenu();
                     if (sending) App.Main.CompressFromArgs(compress);
+                    else if (hanging) App.Main.HangFromArgs(hang);
                     else if (!args.Contains("--background") && !Settings.S.First) App.Main.Line.Open();
                     // Started in the tray: what starting took is given back once it has settled.
                     var settle = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(8) };
@@ -360,6 +363,9 @@ namespace CliPeg
                     "edit kept beside: " + Path.GetFileName(kept1) + ", " + Path.GetFileName(kept2));
 
                 SafetyTests.Run(dir, Picture, Say);
+                CaptureTest.Run(Say);
+                CopiedImageTest.Run(dir, Picture, Say);
+                ParityTest.Run(dir, Path.GetDirectoryName(Path.GetFullPath(report)), Picture, Say);
 
                 // 0.2.16. A failure of one kind is said once a run, however often it happens; all go to log.txt.
                 int before = App.Waiting;

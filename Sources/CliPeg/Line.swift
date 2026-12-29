@@ -621,7 +621,13 @@ final class Line: ObservableObject {
                 if !FileManager.default.fileExists(atPath: url.path) { unreadable = true }
                 entry.setString(url.absoluteString, forType: .fileURL)
             } else {
-                if !isRecording(url), let png = pngData(url) { entry.setData(png, forType: .png) }
+                // A GIF or a moving WebP goes as itself: its first frame as a
+                // PNG would be what apps paste, and it would stop moving.
+                if let moving = CopiedImage.copiedAsItself(url) {
+                    entry.setData(moving.data, forType: moving.type)
+                } else if !isRecording(url), let png = pngData(url) {
+                    entry.setData(png, forType: .png)
+                }
                 entry.setString(file.absoluteString, forType: .fileURL)
             }
             // CliPeg's own copy, so it does not hang again as a copied file.

@@ -51,7 +51,7 @@ Bufer tətbiqi kopyaladıqlarınızı saxlayır, sıxışdırıcı isə seçdiyi
   - macOS: Finder-də sağ klik › menyunun aşağısındakı "Services" › "CliPeg ilə sıxışdır". Onları menyu sətrindəki CliPeg nişanının üzərinə də ata bilərsiniz.
   - Windows: File Explorer-də sağ klik › "CliPeg ilə sıxışdır" (Windows 11-də "Show more options" daxilində). "Send to" menyusunda da var.
 - **Sözləri tapır.** Girlyandanın axtarışına yazın, o, ekran şəkillərini üzərlərində görünən mətnə görə də tapır. Mətn yalnız sizin kompüterinizdə tanınır.
-- **macOS-da başqa qovluqları da izləyir.** Bir qovluq seçin, ora yadda saxlanan yeni şəkillər girlyandaya asılacaq.
+- **Başqa qovluqları da izləyir.** Bir qovluq seçin, ora yadda saxlanan yeni şəkillər girlyandaya asılacaq.
 - **Orijinallar 7 gün saxlanılır.** Nəticə xoşunuza gəlməsə, şəklə sağ klikləyib "Orijinalı bərpa et" seçin. Dəstədən sonra menyudakı "İndicə sıxışdırılan 12 faylı bərpa et" kimi bənd hamısını geri qaytarır.
 
 Şəklə sağ kliklədikdə "Daha güclü sıxışdır", "En və hündürlüyü yarıya endir", "WebP formatına çevir" və "Sıxışdırmanı dayandır" çıxır. Daha güclü sıxışdırma, yarıya endirmə və çevirmə saxlanılan orijinaldan yenidən başlayır, ona görə də keyfiyyət heç vaxt iki dəfə itmir. Menyuda gücü seçir, sıxışdırmaya fasilə verir, girlyandanın ölçüsünü və görünüşü (Sistem Ayarları kimi, işıqlı, tünd, yaxud gündüz işıqlı, gecə tünd) təyin edirsiniz.
@@ -101,7 +101,7 @@ Sistem dilinizdən asılı olaraq macOS və Windows menyularının adları başq
 Menyudan "Orijinallar qovluğunu aç" seçin. Qovluq macOS-da `~/Library/Application Support/CliPeg/Originals`, Windows-da `%LOCALAPPDATA%\CliPeg\Originals` ünvanındadır. macOS-da `~` ev qovluğunuz deməkdir, yəni bu, diskin ən yuxarısındakı Library qovluğu deyil. `~` daxil olmaqla tam yolu Finder-də Go › Go to Folder… sahəsinə yapışdırın. Windows-da onu File Explorer-in ünvan sətrinə yapışdırın. Hər orijinal 7 gündən sonra silinir.
 
 **CliPeg internet vasitəsilə nəsə göndərirmi?**
-Xeyr. Hər şey sizin kompüterinizdə baş verir. "Yeniləmələri yoxla…" yalnız brauzerdə buraxılışlar səhifəsini açır.
+Kopyaladıqlarınız və fayllarınız heç vaxt göndərilmir. Hər şey sizin kompüterinizdə baş verir. "Yeniləmələri yoxla…" yalnız brauzerdə buraxılışlar səhifəsini açır. Yeganə istisna: Chrome kimi yalnız yenidən yaradılmış hərəkətsiz şəkli kopyalayan brauzerdən GIF, WebP və ya JPEG kopyaladıqda orijinal fayl veb ünvanından bir dəfə, kukilər göndərilmədən yüklənir. Bunu dayandırmaq üçün menyuda "Veb şəkillərinin orijinalını yüklə" seçimini söndürün.
 
 **Çıxanda ekran şəkli ayarlarıma nə olur?**
 macOS-da CliPeg-dən çıxanda ekran şəkillərinin saxlandığı yer əvvəlki vəziyyətinə qaytarılır.

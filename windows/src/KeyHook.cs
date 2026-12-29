@@ -3,14 +3,16 @@
 // nobody uses is sent with it, so letting go of Win afterwards does not open Start (as PowerToys does).
 using System;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Threading;
 
 namespace CliPeg
 {
     static class KeyHook
     {
-        /// +1 for the shortcut, -1 for the key just left of it (Win+Shift+Q beside Win+Shift+W).
+        /// Which shortcut: Main, Pair (the key just left of it, Win+Shift+Q beside Win+Shift+W), Search or Clear.
         public static event Action<int> Pressed;
+        public const int Main = 1, Pair = 2, Search = 3, Clear = 4;
         // While the shortcut is held to choose a card (LineWindow.StartPick): ← and → move, Esc lets go. Swallowed, or Win+Shift+← would move a window to another screen.
         public static volatile bool Picking;
         public static event Action<int> Step;
@@ -36,33 +38,73 @@ namespace CliPeg
 
         static IntPtr hook;
         static Proc proc;      // kept, or the collector frees what Windows calls
-        static uint mods, key, pair;
+        /// Replaced whole when it changes: the callback reads it.
+        static volatile (uint mods, uint key, int id)[] binds = new (uint, uint, int)[0];
         static uint down;      // the key held down of the two, 0 for none
         static Dispatcher ui;
+        // Its own thread, which does nothing else. Windows takes a hook away without a word when its thread answers
+        // late a few times, and the thread that draws the line does: the shortcut was then dead until a restart.
+        static Dispatcher keys;
 
         public static bool IsOn => hook != IntPtr.Zero;
 
-        /// Watches for the shortcut. False if Windows would not install the hook.
-        public static bool Set(uint modifiers, uint vk)
+        const uint AllMods = Native.MOD_ALT | Native.MOD_CONTROL | Native.MOD_SHIFT | Native.MOD_WIN;
+
+        /// Watches for one more shortcut. False if it is taken by another of these, or Windows would not install the hook.
+        public static bool Set(uint modifiers, uint vk, int id = Main)
         {
-            mods = modifiers & (Native.MOD_ALT | Native.MOD_CONTROL | Native.MOD_SHIFT | Native.MOD_WIN);
-            key = vk;
-            pair = LeftOf(vk);
+            uint mods = modifiers & AllMods;
+            if (Array.Exists(binds, b => b.mods == mods && b.key == vk)) return false;
             ui = Dispatcher.CurrentDispatcher;
-            if (hook == IntPtr.Zero)
-            {
-                proc = Callback;
-                hook = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(null), 0);
-                if (hook == IntPtr.Zero) Log.Write("hotkey", "hook refused: " + Marshal.GetLastWin32Error());
-            }
-            return hook != IntPtr.Zero;
+            if (hook == IntPtr.Zero) OnKeys(Install);
+            if (hook == IntPtr.Zero) return false;
+            var more = new (uint, uint, int)[binds.Length + 1];
+            Array.Copy(binds, more, binds.Length);
+            more[binds.Length] = (mods, vk, id);
+            binds = more;
+            return true;
         }
 
-        public static void Clear()
+        public static void Stop()
         {
-            if (hook != IntPtr.Zero) UnhookWindowsHookEx(hook);
-            hook = IntPtr.Zero;
+            binds = new (uint, uint, int)[0];
+            if (hook != IntPtr.Zero) OnKeys(() => { UnhookWindowsHookEx(hook); hook = IntPtr.Zero; });
             down = 0;
+        }
+
+        /// Put in again, in case Windows took it away: it does not say so. Not in the middle of a shortcut.
+        public static void Renew()
+        {
+            if (hook == IntPtr.Zero || Picking || Held() != 0) return;
+            keys.BeginInvoke((Action)(() =>
+            {
+                if (hook == IntPtr.Zero) return;
+                var old = hook;
+                Install();
+                if (hook == IntPtr.Zero) hook = old; else UnhookWindowsHookEx(old);
+                down = 0;
+            }));
+        }
+
+        static void Install()
+        {
+            proc = proc ?? Callback;
+            hook = SetWindowsHookEx(WH_KEYBOARD_LL, proc, GetModuleHandle(null), 0);
+            if (hook == IntPtr.Zero) Log.Write("hotkey", "hook refused: " + Marshal.GetLastWin32Error());
+        }
+
+        /// A hook is called on the thread that installed it, and is taken out there too.
+        static void OnKeys(Action a)
+        {
+            if (keys == null)
+                using (var ready = new ManualResetEventSlim())
+                {
+                    var t = new Thread(() => { keys = Dispatcher.CurrentDispatcher; ready.Set(); Dispatcher.Run(); }) { IsBackground = true, Name = "keys", Priority = ThreadPriority.Highest };
+                    t.SetApartmentState(ApartmentState.STA);
+                    t.Start();
+                    ready.Wait();
+                }
+            keys.Invoke(a);
         }
 
         /// Kept short: Windows drops a hook that takes too long.
@@ -70,9 +112,11 @@ namespace CliPeg
         {
             if (code >= 0)
             {
+                Seen++;
                 var k = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
                 int msg = (int)wParam;
-                bool ours = k.vkCode == key || (pair != 0 && k.vkCode == pair);
+                var set = binds;
+                bool ours = Array.Exists(set, b => b.id <= Pair && b.key == k.vkCode);
                 if (Picking && (k.flags & LLKHF_INJECTED) == 0 && !ours && (msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN || msg == WM_KEYUP || msg == WM_SYSKEYUP))
                 {
                     int step = k.vkCode == 0x25 ? -1 : k.vkCode == 0x27 ? 1 : 0;
@@ -84,16 +128,18 @@ namespace CliPeg
                         return (IntPtr)1;
                     }
                 }
-                if (ours && (k.flags & LLKHF_INJECTED) == 0)
+                if ((k.flags & LLKHF_INJECTED) == 0 && Array.Exists(set, b => b.key == k.vkCode))
                 {
-                    if ((msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN) && Held() == mods)
+                    uint mods = Held();
+                    int at = msg == WM_KEYDOWN || msg == WM_SYSKEYDOWN ? Array.FindIndex(set, b => b.key == k.vkCode && b.mods == mods) : -1;
+                    if (at >= 0)
                     {
                         if (down != k.vkCode)
                         {
                             down = k.vkCode;
-                            int step = k.vkCode == key ? 1 : -1;
+                            int id = set[at].id;
                             if ((mods & Native.MOD_WIN) != 0) Tap(Unused);
-                            ui.BeginInvoke((Action)(() => Pressed?.Invoke(step)));
+                            ui.BeginInvoke((Action)(() => Pressed?.Invoke(id)));
                         }
                         return (IntPtr)1;
                     }
@@ -132,9 +178,12 @@ namespace CliPeg
             return m;
         }
 
+        /// How many keys the hook has been shown, for the self-test: none, and Windows took it away.
+        internal static volatile int Seen;
+
         static bool Down(int vk) => (GetAsyncKeyState(vk) & 0x8000) != 0;
 
-        static void Tap(ushort vk)
+        internal static void Tap(ushort vk)
         {
             var size = Marshal.SizeOf(typeof(INPUT));
             var inputs = new[]

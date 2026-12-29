@@ -51,7 +51,7 @@ Une app de presse-papiers garde ce que vous copiez, un compresseur réduit les f
   - macOS : clic droit dans le Finder › Services, en bas du menu › « Compresser avec CliPeg ». Vous pouvez aussi les déposer sur l’icône CliPeg de la barre des menus.
   - Windows : clic droit dans l’Explorateur de fichiers › « Compresser avec CliPeg » (sous Windows 11, dans « Afficher d’autres options »). Il figure aussi dans le menu « Envoyer vers ».
 - **Il retrouve des mots.** Tapez dans la recherche de la guirlande : elle retrouve aussi les captures d’après le texte qu’elles montraient. Le texte est reconnu uniquement sur votre ordinateur.
-- **Sur macOS, il surveille aussi d’autres dossiers.** Choisissez un dossier, et les nouvelles images qui y sont enregistrées s’accrochent à la guirlande.
+- **Il surveille aussi d’autres dossiers.** Choisissez un dossier, et les nouvelles images qui y sont enregistrées s’accrochent à la guirlande.
 - **Les originaux sont gardés 7 jours.** Si le résultat ne vous plaît pas, faites un clic droit sur l’image et choisissez « Restaurer l’original ». Après un lot, une entrée du menu comme « Restaurer les 12 juste compressés » les rétablit tous.
 
 Un clic droit sur une image propose « Compresser davantage », « Diviser largeur et hauteur par deux », « Convertir en WebP » et « Arrêter la compression ». Compresser davantage, diviser par deux et convertir repartent de l’original conservé : la qualité n’est jamais perdue deux fois. Dans le menu, vous choisissez l’intensité, suspendez la compression, réglez la taille de la guirlande et l’apparence (comme dans Réglages Système, claire, sombre, ou claire le jour et sombre la nuit).
@@ -99,7 +99,7 @@ CliPeg n’est pas signé avec un certificat de développeur payant, le système
 Choisissez « Ouvrir le dossier des originaux » dans le menu. Le dossier se trouve sur macOS dans `~/Library/Application Support/CliPeg/Originals`, sur Windows dans `%LOCALAPPDATA%\CliPeg\Originals`. Sur macOS, `~` désigne votre dossier de départ : ce n’est donc pas le dossier Bibliothèque en haut du disque. Collez le chemin complet, `~` compris, dans Aller › Aller au dossier… du Finder. Sur Windows, collez-le dans la barre d’adresse de l’Explorateur de fichiers. Chaque original est supprimé au bout de 7 jours.
 
 **CliPeg envoie-t-il quelque chose sur Internet ?**
-Non. Tout se passe sur votre ordinateur. « Rechercher les mises à jour… » ouvre seulement la page des versions dans votre navigateur.
+Vos copies et vos fichiers ne sont jamais envoyés. Tout se passe sur votre ordinateur. « Rechercher les mises à jour… » ouvre seulement la page des versions dans votre navigateur. Seule exception : quand vous copiez un GIF, WebP ou JPEG depuis un navigateur qui ne copie qu’une image fixe refaite, comme Chrome, l’original est récupéré une fois à son adresse web, sans cookies. Pour l’éviter, désactivez « Récupérer les images d’origine du web » dans le menu.
 
 **Que deviennent mes réglages de capture quand je quitte l’app ?**
 Sur macOS, CliPeg remet l’emplacement des captures tel qu’il était quand vous le quittez.

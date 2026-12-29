@@ -269,3 +269,7 @@
 "Originals are kept for only %d days, and this one is already gone." = "原件只保留 %d 天，这个已被删除。";
 "Originals are kept for only %d days, and these are already gone." = "原件只保留 %d 天，这些已被删除。";
 "Check that the file is not open in another app, then try again." = "请确认没有其他应用正在打开该文件，然后重试。";
+"Fetch web pictures" = "获取网页原图";
+"When a browser copies only a still picture made anew, CliPeg fetches the original GIF, WebP or JPEG from its web address. Off: nothing is sent anywhere." = "浏览器只复制重新生成的静止图片时，从其网址获取原始 GIF、WebP 或 JPEG。关闭时不发送任何内容。";
+"Keep the line out of screenshots" = "截图中不显示彩带";
+"Screenshots, screen recordings and screen sharing show what is behind the line. Turn off to capture the line itself." = "截图、屏幕录制和屏幕共享会显示彩带后面的内容。要拍下彩带本身，请关闭此项。";

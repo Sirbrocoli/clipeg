@@ -51,7 +51,7 @@ Bir pano uygulaması kopyaladıklarınızı saklar, bir sıkıştırıcı da se�
   - macOS: Finder'da sağ tıklayın › menünün altındaki Hizmetler › "CliPeg ile sıkıştır". Menü çubuğundaki CliPeg simgesinin üzerine de bırakabilirsiniz.
   - Windows: Dosya Gezgini'nde sağ tıklayın › "CliPeg ile sıkıştır" (Windows 11'de "Daha fazla seçenek göster" altında). "Gönder" menüsünde de vardır.
 - **Sözcükleri bulur.** Girlandanın aramasına yazın; ekran görüntülerini üzerlerinde görünen metne göre de bulur. Metin yalnızca bilgisayarınızda tanınır.
-- **macOS'te başka klasörleri de izler.** Bir klasör seçin; oraya kaydedilen yeni görüntüler girlandaya asılır.
+- **Başka klasörleri de izler.** Bir klasör seçin; oraya kaydedilen yeni görüntüler girlandaya asılır.
 - **Orijinaller 7 gün saklanır.** Sonucu beğenmezseniz görüntüye sağ tıklayıp "Orijinali geri yükle"yi seçin. Toplu sıkıştırmadan sonra menüdeki "Az önce sıkıştırılan 12 dosyayı geri yükle" gibi bir öğe hepsini geri getirir.
 
 Bir görüntüye sağ tıklayınca "Daha güçlü sıkıştır", "Genişlik ve yüksekliği yarıya indir", "WebP biçimine dönüştür" ve "Sıkıştırmayı durdur" çıkar. Daha güçlü sıkıştırma, yarıya indirme ve dönüştürme saklanan orijinalden yeniden başlar; böylece kalite asla iki kez kaybolmaz. Menüden gücü seçer, sıkıştırmayı duraklatır, girlandanın boyutunu ve görünümü (Sistem Ayarları ile aynı, açık, koyu ya da gündüz açık gece koyu) ayarlarsınız.
@@ -99,7 +99,7 @@ CliPeg ücretli bir geliştirici sertifikasıyla imzalanmadığı için sistem o
 Menüden "Orijinaller klasörünü aç"ı seçin. Klasör macOS'te `~/Library/Application Support/CliPeg/Originals`, Windows'ta `%LOCALAPPDATA%\CliPeg\Originals` konumundadır. macOS'te `~` ana klasörünüz demektir; yani diskin en üstündeki Kitaplık klasörü değildir. `~` dahil tam yolu Finder'da Git › Klasöre Git… alanına yapıştırın. Windows'ta Dosya Gezgini'nin adres çubuğuna yapıştırın. Her orijinal 7 gün sonra silinir.
 
 **CliPeg internet üzerinden bir şey gönderir mi?**
-Hayır. Her şey bilgisayarınızda olur. "Güncellemeleri denetle…" yalnızca tarayıcınızda sürümler sayfasını açar.
+Kopyaladıklarınız ve dosyalarınız asla gönderilmez. Her şey bilgisayarınızda olur. "Güncellemeleri denetle…" yalnızca tarayıcınızda sürümler sayfasını açar. Tek istisna: Chrome gibi yalnızca yeniden oluşturulmuş durağan bir görüntü kopyalayan bir tarayıcıdan GIF, WebP veya JPEG kopyaladığınızda, asıl dosya web adresinden bir kez, çerez gönderilmeden indirilir. Bunu durdurmak için menüde "Web resimlerinin aslını indir" seçeneğini kapatın.
 
 **Çıktığımda ekran görüntüsü ayarlarıma ne olur?**
 macOS'te CliPeg'den çıktığınızda ekran görüntülerinin kaydedildiği yer eski haline döner.

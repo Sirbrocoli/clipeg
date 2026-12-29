@@ -114,6 +114,8 @@ struct CheckFailed: Error { let message: String }
         try checkWholeImages()
         try checkKoreanNextToLatin()
         try checkTroubleBeforeIcon()
+        try checkCopiedImage()
+        try checkLineOutOfCaptures()
         let a = try png("A.png"), b = try png("B.png", red: 0.7), c = try png("C.png", red: 0.9)
         let line = line()
         let aID = line.hang(a, quietly: true)!, bID = line.hang(b, quietly: true)!, cID = line.hang(c, quietly: true)!
@@ -843,6 +845,147 @@ struct CheckFailed: Error { let message: String }
 
     /// An image counts as whole once its real end is written, even with more
     /// after it; one cut off part way or still empty waits.
+    /// A picture copied from a web page hangs as itself, and a moving one copies out as itself.
+    func checkCopiedImage() throws {
+        func gif(_ w: Int, _ h: Int, frames: Int, red: CGFloat) -> Data {
+            let data = NSMutableData()
+            let out = CGImageDestinationCreateWithData(data, UTType.gif.identifier as CFString, frames, nil)!
+            for i in 0..<frames {
+                let context = CGContext(data: nil, width: w, height: h, bitsPerComponent: 8, bytesPerRow: 0,
+                                        space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
+                context.setFillColor(CGColor(red: red, green: CGFloat(i) / CGFloat(frames), blue: 0.5, alpha: 1))
+                context.fill(CGRect(x: 0, y: 0, width: w, height: h))
+                CGImageDestinationAddImage(out, context.makeImage()!, [kCGImagePropertyGIFDictionary: [kCGImagePropertyGIFDelayTime: 0.1]] as CFDictionary)
+            }
+            CGImageDestinationFinalize(out)
+            return data as Data
+        }
+        func frames(_ data: Data?) -> Int { data.flatMap { CGImageSourceCreateWithData($0 as CFData, nil) }.map(CGImageSourceGetCount) ?? 0 }
+        let moving = gif(60, 40, frames: 3, red: 0.2), other = gif(60, 40, frames: 2, red: 0.9), small = gif(30, 20, frames: 2, red: 0.5)
+        let still = NSBitmapImageRep(data: moving)!.tiffRepresentation!
+        let board = NSPasteboard.withUniqueName()
+        defer { board.releaseGlobally() }
+
+        // Safari: the styled copy carries the GIF as its attachment.
+        let rtfd = FileWrapper(directoryWithFileWrappers: [
+            "TXT.rtf": FileWrapper(regularFileWithContents: Data("{\\rtf1 }".utf8)),
+            "Earth.gif": FileWrapper(regularFileWithContents: moving),
+        ])
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(rtfd.serializedRepresentation!, forType: CopiedImage.rtfdType)
+        let fromRTFD = CopiedImage.original(board, still: still)
+        try check(fromRTFD?.data == moving && fromRTFD?.ext == "gif" && frames(fromRTFD?.data) == 3, "A GIF attached to the styled copy is taken byte for byte, every frame")
+
+        // Safari: the page archive holds the GIF among the page's other pictures.
+        func archive(_ gifs: [Data], mime: String = "image/gif") throws -> Data {
+            let subs = gifs.map { ["WebResourceMIMEType": mime, "WebResourceData": $0, "WebResourceURL": "https://example.org/a.gif"] as [String: Any] }
+                + [["WebResourceMIMEType": "text/javascript", "WebResourceData": Data("x".utf8), "WebResourceURL": "https://example.org/a.js"]]
+            let main: [String: Any] = ["WebResourceMIMEType": "text/html", "WebResourceData": Data("<img>".utf8), "WebResourceURL": "https://example.org/"]
+            return try PropertyListSerialization.data(fromPropertyList: ["WebMainResource": main, "WebSubresources": subs], format: .binary, options: 0)
+        }
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(try archive([small, moving]), forType: CopiedImage.archiveType)
+        try check(CopiedImage.original(board, still: still)?.data == moving, "The page archive gives the one GIF as large as the still picture")
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(try archive([moving, other]), forType: CopiedImage.archiveType)
+        try check(CopiedImage.original(board, still: still) == nil, "Two GIFs that would both do: neither is guessed at")
+        board.clearContents()
+        board.setData(NSBitmapImageRep(data: small)!.tiffRepresentation!, forType: .tiff)
+        board.setData(rtfd.serializedRepresentation!, forType: CopiedImage.rtfdType)
+        try check(CopiedImage.original(board, still: NSBitmapImageRep(data: small)!.tiffRepresentation!) == nil,
+                  "A GIF of another size than the picture copied is not taken")
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(Data("GIF89a not really".utf8), forType: CopiedImage.gifType)
+        try check(CopiedImage.original(board, still: still) == nil, "Bytes that only start like a GIF are not taken")
+
+        // Chrome: only the address of the GIF comes with its still picture.
+        board.clearContents()
+        board.setData(Data("<meta charset='utf-8'><img src=\"//example.org/a/b.gif?x=1&amp;y=2\"/>".utf8), forType: .html)
+        try check(CopiedImage.address(board)?.absoluteString == "https://example.org/a/b.gif?x=1&y=2" && CopiedImage.address(board)?.pathExtension == "gif",
+                  "The GIF's address is read from the copied picture, entities undone")
+        board.clearContents()
+        board.setData(Data("<img src='https://example.org/1.gif'><img src='https://example.org/2.gif'>".utf8), forType: .html)
+        try check(CopiedImage.address(board) == nil, "A copy of several pictures has no one address")
+        board.clearContents()
+        board.setData(Data("<img src=\"javascript:alert(1)\">".utf8), forType: .html)
+        try check(CopiedImage.address(board) == nil, "Only web addresses are fetched")
+        board.clearContents()
+        board.setData(Data("<IMG SRC=\"data:image/gif;base64,\(moving.base64EncodedString())\">".utf8), forType: .html)
+        let inline = CopiedImage.address(board).flatMap(CopiedImage.inline)
+        try check(inline == moving, "A GIF written into the page is taken without fetching")
+
+        // WebP and JPEG, as Safari copies them (measured: both in the attachment and in the archive).
+        let movingWebP = Data(base64Encoded: "UklGRugAAABXRUJQVlA4WAoAAAACAAAABQAAAwAAQU5JTQYAAAAAbPz/AABBTk1GKgAAAAAAAAAAAAUAAAMAAGQAAAJWUDhMEgAAAC8FwAAADxDn5o/5j8FERPQ/EEFOTUZCAAAAAAAAAAAABQAAAwAAZAAAAFZQOEwqAAAALwXAAAAXMCQK2UaAZObPs3tgYv6jXUBB2zZMuz9egzJSZR7R//jQXmgBQU5NRkAAAAAAAAAAAAAFAAADAABkAAAAVlA4TCgAAAAvBcAAABcgEEhxMMMsFkzxYMIr5j9+CBS1bQPHejIbhTJaRP9jvawf")!
+        let stillWebP = Data(base64Encoded: "UklGRjoAAABXRUJQVlA4IC4AAACwAQCdASoGAAQAAgA0JaACdLoABDAAAP75k2//kB//kB//kB//ID/iF3sYUAAA")!
+        let webpStill = NSBitmapImageRep(data: movingWebP)!.tiffRepresentation!
+        board.clearContents()
+        board.setData(webpStill, forType: .tiff)
+        board.setData(FileWrapper(directoryWithFileWrappers: ["TXT.rtf": FileWrapper(regularFileWithContents: Data("{\\rtf1 }".utf8)),
+                                                              "a.webp": FileWrapper(regularFileWithContents: movingWebP)]).serializedRepresentation!, forType: CopiedImage.rtfdType)
+        let fromWebP = CopiedImage.original(board, still: webpStill)
+        try check(fromWebP?.data == movingWebP && fromWebP?.ext == "webp" && frames(fromWebP?.data) == 3, "A moving WebP attached to the styled copy is taken byte for byte, every frame")
+        let photo = NSBitmapImageRep(data: moving)!.representation(using: .jpeg, properties: [.compressionFactor: 0.8])!
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(try archive([photo], mime: "image/jpeg"), forType: CopiedImage.archiveType)
+        let fromJPEG = CopiedImage.original(board, still: still)
+        try check(fromJPEG?.data == photo && fromJPEG?.ext == "jpg", "A JPEG photo in the page archive hangs as itself, not as a PNG made anew")
+        board.clearContents()
+        board.setData(still, forType: .tiff)
+        board.setData(try archive([Data("RIFF\0\0\0\0WEBPVP8 not really".utf8)], mime: "image/webp"), forType: CopiedImage.archiveType)
+        try check(CopiedImage.original(board, still: still) == nil, "Bytes that only start like a WebP are not taken")
+        try check(CopiedImage.fetchable(URL(string: "https://example.org/a.webp")!) && CopiedImage.fetchable(URL(string: "https://example.org/a.JPG?s=1")!)
+                  && !CopiedImage.fetchable(URL(string: "https://example.org/a.png")!) && !CopiedImage.fetchable(URL(string: "https://example.org/a")!),
+                  "Only addresses ending as a GIF, WebP or JPEG are fetched")
+        let savedFetch = UserDefaults.standard.object(forKey: "clipboardFetchImages")
+        defer { UserDefaults.standard.set(savedFetch, forKey: "clipboardFetchImages") }
+        UserDefaults.standard.removeObject(forKey: "clipboardFetchImages")
+        let untouched = CopiedImage.fetchEnabled
+        CopiedImage.fetchEnabled = false
+        let turnedOff = CopiedImage.fetchEnabled
+        CopiedImage.fetchEnabled = true
+        try check(untouched && !turnedOff && CopiedImage.fetchEnabled, "Web pictures are fetched until that is turned off, and off stays off")
+
+        // Copied out again from the line: as a GIF, not as its first frame.
+        let folder = root.appendingPathComponent("gif", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("Clipboard.gif")
+        try moving.write(to: file)
+        let line = line()
+        let id = line.hang(file, quietly: true)!
+        line.copy(id)
+        let item = pasteboard.pasteboardItems?.first
+        try check(item?.data(forType: CopiedImage.gifType) == moving && item?.data(forType: .png) == nil && item?.string(forType: .fileURL) != nil,
+                  "A GIF on the line copies as a GIF with its file, without a still PNG")
+        let webpFile = folder.appendingPathComponent("Clipboard.webp"), stillFile = folder.appendingPathComponent("Still.webp")
+        try movingWebP.write(to: webpFile)
+        try stillWebP.write(to: stillFile)
+        line.copy(line.hang(webpFile, quietly: true)!)
+        let webpItem = pasteboard.pasteboardItems?.first
+        try check(webpItem?.data(forType: CopiedImage.webpType) == movingWebP && webpItem?.data(forType: .png) == nil,
+                  "A moving WebP on the line copies as a WebP, without a still PNG")
+        line.copy(line.hang(stillFile, quietly: true)!)
+        let stillItem = pasteboard.pasteboardItems?.first
+        try check(stillItem?.data(forType: CopiedImage.webpType) == nil && stillItem?.data(forType: .png) != nil,
+                  "A still WebP on the line copies as a PNG, as any picture")
+    }
+
+    /// The line stays out of screenshots unless turned off, so a second
+    /// screenshot can be taken while it is still down.
+    func checkLineOutOfCaptures() throws {
+        let saved = UserDefaults.standard.object(forKey: "showLineInCaptures")
+        defer { UserDefaults.standard.set(saved, forKey: "showLineInCaptures") }
+        UserDefaults.standard.removeObject(forKey: "showLineInCaptures")
+        try check(LinePanel.hidesFromCaptures && LinePanel(content: NSView()).sharingType == .none,
+                  "Out of the box the line is left out of screenshots")
+        LinePanel.hidesFromCaptures = false
+        try check(LinePanel(content: NSView()).sharingType == .readOnly, "Turned off, the line shows in screenshots again")
+    }
+
     func checkWholeImages() throws {
         let folder = root.appendingPathComponent("whole", isDirectory: true)
         let context = CGContext(data: nil, width: 400, height: 300, bitsPerComponent: 8, bytesPerRow: 0,
