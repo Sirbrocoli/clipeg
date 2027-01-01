@@ -44,3 +44,6 @@
 "Move to Trash" = "Geri Dönüşüm Kutusu’na taşı";
 "Move the oldest to the Trash" = "En eskiyi Geri Dönüşüm Kutusu’na taşı";
 "The Trash was emptied, or the file was moved." = "Geri Dönüşüm Kutusu boşaltıldı ya da dosya taşındı.";
+"Win: Updated to CliPeg %@" = "CliPeg %@ sürümüne güncellendi";
+"Win: CliPeg is compressing files" = "CliPeg dosyaları sıkıştırıyor";
+"Win: It is updated as soon as that is done." = "Bittiğinde hemen güncellenecek.";

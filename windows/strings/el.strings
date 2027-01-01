@@ -44,3 +44,6 @@
 "Move to Trash" = "Μετακίνηση στον Κάδο Ανακύκλωσης";
 "Move the oldest to the Trash" = "Μετακίνηση της παλαιότερης στον Κάδο Ανακύκλωσης";
 "The Trash was emptied, or the file was moved." = "Ο Κάδος Ανακύκλωσης άδειασε ή το αρχείο μετακινήθηκε.";
+"Win: Updated to CliPeg %@" = "Ενημερώθηκε σε CliPeg %@";
+"Win: CliPeg is compressing files" = "Το CliPeg συμπιέζει αρχεία";
+"Win: It is updated as soon as that is done." = "Θα ενημερωθεί μόλις τελειώσει.";

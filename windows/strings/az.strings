@@ -41,3 +41,6 @@
 "Win: Do not save" = "Saxlama";
 "Win: Save the changes?" = "Dəyişikliklər saxlanılsın?";
 "Win: Compress in File Explorer" = "Fayl Bələdçisi menyusundan as və sıxışdır";
+"Win: Updated to CliPeg %@" = "CliPeg %@ versiyasına yeniləndi";
+"Win: CliPeg is compressing files" = "CliPeg faylları sıxır";
+"Win: It is updated as soon as that is done." = "Bitən kimi yenilənəcək.";

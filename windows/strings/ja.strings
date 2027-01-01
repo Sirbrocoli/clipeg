@@ -41,3 +41,6 @@
 "Win: Do not save" = "保存しない";
 "Win: Save the changes?" = "変更を保存しますか？";
 "Win: Compress in File Explorer" = "エクスプローラーのメニューから吊るす・圧縮";
+"Win: Updated to CliPeg %@" = "CliPeg %@ にアップデートしました";
+"Win: CliPeg is compressing files" = "CliPeg がファイルを圧縮しています";
+"Win: It is updated as soon as that is done." = "完了しだいアップデートします。";

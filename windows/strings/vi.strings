@@ -41,3 +41,6 @@
 "Win: Do not save" = "Không lưu";
 "Win: Save the changes?" = "Lưu các thay đổi?";
 "Win: Compress in File Explorer" = "Treo và nén từ menu của File Explorer";
+"Win: Updated to CliPeg %@" = "Đã cập nhật lên CliPeg %@";
+"Win: CliPeg is compressing files" = "CliPeg đang nén tệp";
+"Win: It is updated as soon as that is done." = "Ứng dụng sẽ được cập nhật ngay khi nén xong.";

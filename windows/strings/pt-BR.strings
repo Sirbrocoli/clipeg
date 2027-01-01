@@ -45,3 +45,6 @@
 "Move the oldest to the Trash" = "Mover a mais antiga para a Lixeira";
 "The Trash was emptied, or the file was moved." = "A Lixeira foi esvaziada ou o arquivo foi movido.";
 "Save to Desktop" = "Salvar na Área de Trabalho";
+"Win: Updated to CliPeg %@" = "Atualizado para o CliPeg %@";
+"Win: CliPeg is compressing files" = "O CliPeg está comprimindo arquivos";
+"Win: It is updated as soon as that is done." = "Ele será atualizado assim que terminar.";

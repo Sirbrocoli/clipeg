@@ -43,3 +43,6 @@
 "Win: Compress in File Explorer" = "파일 탐색기 메뉴에서 걸기와 용량 줄이기";
 "Save to Desktop" = "바탕 화면에 저장";
 "Only on this desktop" = "이 데스크톱에서만";
+"Win: Updated to CliPeg %@" = "클리펙 %@로 업데이트했습니다";
+"Win: CliPeg is compressing files" = "클리펙이 용량을 줄이는 중입니다";
+"Win: It is updated as soon as that is done." = "끝나는 대로 업데이트합니다.";

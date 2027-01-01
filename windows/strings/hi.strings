@@ -44,3 +44,6 @@
 "Move to Trash" = "रीसायकल बिन में ले जाएँ";
 "Move the oldest to the Trash" = "सबसे पुराने को रीसायकल बिन में ले जाएँ";
 "The Trash was emptied, or the file was moved." = "रीसायकल बिन खाली कर दिया गया या फ़ाइल हटा दी गई।";
+"Win: Updated to CliPeg %@" = "CliPeg %@ में अपडेट हो गया";
+"Win: CliPeg is compressing files" = "CliPeg फ़ाइलें छोटी कर रहा है";
+"Win: It is updated as soon as that is done." = "यह पूरा होते ही अपडेट हो जाएगा।";

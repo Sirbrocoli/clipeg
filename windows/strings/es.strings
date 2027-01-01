@@ -41,3 +41,6 @@
 "Win: Do not save" = "No guardar";
 "Win: Save the changes?" = "¿Guardar los cambios?";
 "Win: Compress in File Explorer" = "Colgar y comprimir desde el menú del Explorador de archivos";
+"Win: Updated to CliPeg %@" = "Actualizado a CliPeg %@";
+"Win: CliPeg is compressing files" = "CliPeg está comprimiendo archivos";
+"Win: It is updated as soon as that is done." = "Se actualizará en cuanto termine.";

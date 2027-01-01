@@ -40,6 +40,17 @@ namespace CliPeg
             // A CliPeg is running: hand it the files, or ask it to show the line.
             using (var one = new Mutex(true, @"Local\CliPeg.One", out bool first))
             {
+                // A newer file than the one installed, opened by hand while that one runs: it takes its place.
+                if (!first && !sending && !hanging && !args.Contains("--hide") && !args.Contains("--background") && Update.Replaces(Assembly.GetExecutingAssembly().Location, App.Exe))
+                {
+                    first = Update.TakeOver(one);
+                    if (!first)
+                    {
+                        Log.Write("update", "the running CliPeg did not quit");
+                        Dialogs.Tell(IntPtr.Zero, Strings.L("Win: CliPeg did not answer"), Strings.L("Win: Quit CliPeg from its tray icon and open it again."));
+                        return 1;
+                    }
+                }
                 if (!first)
                 {
                     for (int i = 0; i < 20; i++)
@@ -53,12 +64,13 @@ namespace CliPeg
                     return 1;
                 }
                 var me = Assembly.GetExecutingAssembly().Location;
+                bool updating = File.Exists(App.Exe) && Update.Replaces(me, App.Exe);
                 bool installed = Same(me, App.Exe) || Install(me);
                 if (!installed) App.Trouble("install", Strings.L("Win: The new version could not replace the old one"), "could not copy to " + App.Exe);
                 if (!Same(me, App.Exe) && installed)
                 {
                     one.ReleaseMutex(); one.Dispose();
-                    Process.Start(new ProcessStartInfo(App.Exe, string.Join(" ", args.Select(Optimiser.Quote))) { UseShellExecute = false });
+                    Process.Start(new ProcessStartInfo(App.Exe, string.Join(" ", args.Concat(updating ? new[] { "--updated" } : new string[0]).Select(Optimiser.Quote))) { UseShellExecute = false });
                     return 0;
                 }
                 Settings.Load();
@@ -70,6 +82,7 @@ namespace CliPeg
                 {
                     App.Main = new Controller();
                     Explorer.StartMenu();
+                    if (args.Contains("--updated")) App.Main.Tray.Notify(Strings.F("Win: Updated to CliPeg %@", App.Version), "", NoticeKind.Done);
                     if (sending) App.Main.CompressFromArgs(compress);
                     else if (hanging) App.Main.HangFromArgs(hang);
                     else if (!args.Contains("--background") && !Settings.S.First) App.Main.Line.Open();
@@ -99,6 +112,84 @@ namespace CliPeg
                 catch (IOException) { Thread.Sleep(150); }
                 catch (UnauthorizedAccessException) { break; }
             }
+            return false;
+        }
+    }
+
+    /// A downloaded CliPeg opened while another runs.
+    static class Update
+    {
+        /// Whether `me` goes in the place of the installed one: a newer version, or the same one built anew. Never an older one.
+        public static bool Replaces(string me, string installed)
+        {
+            try
+            {
+                if (string.Equals(Path.GetFullPath(me), Path.GetFullPath(installed), StringComparison.OrdinalIgnoreCase)) return false;
+                if (!File.Exists(installed)) return true;
+                int c = Compare(Number(me), Number(installed));
+                return c > 0 || (c == 0 && !SameBytes(me, installed));
+            }
+            catch (Exception e) { Log.Write("update", e.Message); return false; }
+        }
+
+        static Version Number(string file)
+        {
+            var v = FileVersionInfo.GetVersionInfo(file);
+            return new Version(v.FileMajorPart, v.FileMinorPart, v.FileBuildPart, v.FilePrivatePart);
+        }
+
+        /// 1.0.3.1, 1.0.3.2 … come before the release, which is 1.0.3.0.
+        public static int Compare(Version a, Version b)
+        {
+            int c = new Version(a.Major, a.Minor, a.Build).CompareTo(new Version(b.Major, b.Minor, b.Build));
+            return c != 0 ? c : (a.Revision == 0 ? int.MaxValue : a.Revision).CompareTo(b.Revision == 0 ? int.MaxValue : b.Revision);
+        }
+
+        static bool SameBytes(string a, string b)
+        {
+            if (new FileInfo(a).Length != new FileInfo(b).Length) return false;
+            using (var h = System.Security.Cryptography.SHA256.Create())
+            using (var x = new FileStream(a, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            using (var y = new FileStream(b, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+                return h.ComputeHash(x).SequenceEqual(h.ComputeHash(y));
+        }
+
+        /// The running CliPeg quits, as from its menu, once it has nothing left to compress. True when this one holds the place.
+        public static bool TakeOver(Mutex one)
+        {
+            var since = DateTime.Now; bool told = false;
+            // Between two files of a batch nothing runs for a moment: quiet three times in a row counts.
+            for (int quiet = 0; quiet < 3; Thread.Sleep(300))
+            {
+                if (!Compressing()) { quiet++; continue; }
+                quiet = 0;
+                if (told || (DateTime.Now - since).TotalSeconds < 5) continue;
+                told = true;
+                Dialogs.Tell(IntPtr.Zero, Strings.L("Win: CliPeg is compressing files"), Strings.L("Win: It is updated as soon as that is done."));
+            }
+            for (int i = 0; i < 20 && !Tray.Send("quit"); i++)
+            {
+                if (Wait(one, 0)) return true; // it has quit by itself
+                Thread.Sleep(150);             // it may still be starting
+            }
+            return Wait(one, 15000);
+        }
+
+        static bool Wait(Mutex one, int ms)
+        {
+            try { return one.WaitOne(ms); }
+            catch (AbandonedMutexException) { return true; } // it ended without letting go: the place is free
+        }
+
+        /// One of CliPeg's own engines is at work.
+        static bool Compressing()
+        {
+            var bin = Path.Combine(App.Home, "bin");
+            if (!Directory.Exists(bin)) return false;
+            var names = new HashSet<string>(Directory.GetFiles(bin, "*.exe", SearchOption.AllDirectories).Select(Path.GetFileNameWithoutExtension), StringComparer.OrdinalIgnoreCase);
+            foreach (var p in names.SelectMany(Process.GetProcessesByName))
+                using (p)
+                    try { if (p.MainModule.FileName.StartsWith(bin + "\\", StringComparison.OrdinalIgnoreCase)) return true; } catch { }
             return false;
         }
     }
@@ -379,6 +470,9 @@ namespace CliPeg
                     "limits and words: " + Strings.F("Only the first %d files were hung", 20));
 
                 // The key left of the shortcut moves the other way, and the mark rounds at the ends.
+                Version V(string t) => new Version(t);
+                Say(Update.Compare(V("1.0.3.0"), V("1.0.2.0")) > 0 && Update.Compare(V("1.0.3.0"), V("1.0.3.3")) > 0 && Update.Compare(V("1.0.3.2"), V("1.0.3.1")) > 0
+                    && Update.Compare(V("1.0.4.1"), V("1.0.3.0")) > 0 && Update.Compare(V("1.0.2.0"), V("1.0.3.1")) < 0 && Update.Compare(V("1.0.3.0"), V("1.0.3.0")) == 0, "update: newer over older, never the other way");
                 Say(KeyHook.LeftOf(0x57) == 0x51 && KeyHook.LeftOf(0x32) == 0x31 && KeyHook.LeftOf(0x51) == 0 && KeyHook.LeftOf(0x20) == 0
                     && LineWindow.Round(3, 3) == 0 && LineWindow.Round(-1, 3) == 2 && LineWindow.Round(1, 3) == 1 && LineWindow.Round(1, 1) == 0 && LineWindow.Round(-1, 1) == 0,
                     "pair key W→Q " + KeyHook.LeftOf(0x57).ToString("X") + ", rounding 3 of 3 → " + LineWindow.Round(3, 3) + ", -1 → " + LineWindow.Round(-1, 3));

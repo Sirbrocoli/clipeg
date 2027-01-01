@@ -44,3 +44,6 @@
 "Move to Trash" = "Move to Recycle Bin";
 "Move the oldest to the Trash" = "Move the oldest to the Recycle Bin";
 "The Trash was emptied, or the file was moved." = "The Recycle Bin was emptied, or the file was moved.";
+"Win: Updated to CliPeg %@" = "Updated to CliPeg %@";
+"Win: CliPeg is compressing files" = "CliPeg is compressing files";
+"Win: It is updated as soon as that is done." = "It is updated as soon as that is done.";

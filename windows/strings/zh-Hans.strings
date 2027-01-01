@@ -45,3 +45,6 @@
 "Move the oldest to the Trash" = "将最早的一张移到回收站";
 "The Trash was emptied, or the file was moved." = "回收站已清空，或文件已被移动。";
 "Save to Desktop" = "保存到桌面";
+"Win: Updated to CliPeg %@" = "已更新到 CliPeg %@";
+"Win: CliPeg is compressing files" = "CliPeg 正在压缩文件";
+"Win: It is updated as soon as that is done." = "完成后会立即更新。";

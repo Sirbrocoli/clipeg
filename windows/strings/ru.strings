@@ -41,3 +41,6 @@
 "Win: Do not save" = "Не сохранять";
 "Win: Save the changes?" = "Сохранить изменения?";
 "Win: Compress in File Explorer" = "Вешать и сжимать из меню Проводника";
+"Win: Updated to CliPeg %@" = "CliPeg обновлён до версии %@";
+"Win: CliPeg is compressing files" = "CliPeg сжимает файлы";
+"Win: It is updated as soon as that is done." = "Обновление начнётся, как только сжатие закончится.";
