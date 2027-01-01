@@ -94,6 +94,21 @@ namespace CliPeg
                 bool spared = !Line.Trim(); old.Held = false;
                 say(spared && Line.Trim() && Line.Items.Single() == fresh, "kept 30 minutes; a held one stays");
                 s.KeepMinutes = 0; Line.Items.Clear();
+
+                // ---- As many as fit: a narrower screen takes nothing down, and a new one lets one go, to the Recycle Bin
+                int fit = Line.FitCount; s.Keep = 0; Line.FitCount = 20;
+                var six = Enumerable.Range(0, 6).Select(n => Own("t-fit-" + n + ".png")).ToList();
+                foreach (var i in six) Line.Hang(i, true);
+                Line.FitCount = 3; bool none = !Line.Trim() && Line.Items.Count == 6 && six.All(i => File.Exists(i.Path));
+                var oldestWas = six[0].Path; var oldestBytes = File.ReadAllBytes(oldestWas);
+                Line.Hang(new Item { Type = "text", Text = "newest" }, true);
+                bool oneWent = Line.Items.Count == 6 && !Line.Items.Contains(six[0]) && six.Skip(1).All(i => Line.Items.Contains(i) && File.Exists(i.Path)) && !File.Exists(oldestWas);
+                bool inBin = RecycleBin.Restore(oldestWas) == oldestWas && File.ReadAllBytes(oldestWas).SequenceEqual(oldestBytes);
+                say(none && oneWent && inBin, $"as many as fit: narrower takes none {none}, a new one lets one go {oneWent}, found in the Recycle Bin {inBin}");
+                s.Keep = 2; bool chosen = Line.Trim() && Line.Items.Count == 2;
+                say(chosen, "a count chosen by hand is kept to");
+                foreach (var i in six) try { File.Delete(i.Path); } catch { }
+                s.Keep = 50; Line.FitCount = fit; Line.Items.Clear();
                 var tidy = new Settings { KeepDays = 7, Keep = 400, PasswordSeconds = 5 }; tidy.Tidy();
                 say(tidy.KeepMinutes == 7 * 1440 && tidy.KeepDays == 0 && tidy.Keep == 100 && tidy.PasswordSeconds == 0 && Controller.Duration(1440 + 90) == "1 days 1 hours 30 minutes", "settings: 7 days carried over, " + Controller.Duration(1590));
 
@@ -185,6 +200,12 @@ namespace CliPeg
                 line.HideLine(); Until(() => !line.IsVisible, 3);
                 line.Open(); Pump(1800);
                 say(Shoot(line, shots, "line"), "look: the line");
+                foreach (var look in new[] { 1, 2 })
+                {
+                    s.Appearance = look; line.Retheme(); Pump(300);
+                    say(line.Step(-1) && line.Step(-1) && Shoot(line, shots, "selected-" + (look == 1 ? "light" : "dark")), "look: a selected card, and the cards stay the same ones");
+                }
+                s.Appearance = 0; line.Retheme(); Zoom.Hide();
                 var many = line.SeveralMenu(new List<Item> { one, note }); var cardMenu = line.CardMenu(one); var secretMenu = line.CardMenu(pw); var recMenu = line.CardMenu(card);
                 say(Words(cardMenu).Contains(L("Hold")) && Words(cardMenu).Contains(L("Markup")) && Words(cardMenu).Contains(L("Share…")) && !Words(cardMenu).Contains(L("Win: Trim…")) && Words(recMenu).Contains(L("Win: Trim…")) && Words(recMenu).Contains(L("Move to Trash")) && secretMenu.Count == 4 && Words(many).Contains(F("%d selected", 2)),
                     "menus: " + Words(cardMenu).Count + " for a picture, " + Words(recMenu).Count + " for a recording, " + Words(many).Count + " for several");

@@ -154,7 +154,7 @@ namespace CliPeg
         {
             // Hung by hand, it is pinned from the start, among the pinned ones.
             if (i.Pinned) Items.Insert(Items.Count(x => x.Pinned), i); else Items.Add(i);
-            Trim(new[] { i });
+            Trim(new[] { i }, hung: true);
             Touch();
             if (!quietly) Sound.Play(Sound.Kind.Hang);
         }
@@ -217,11 +217,18 @@ namespace CliPeg
         /// CliPeg's own copy, in its own folder. A file anywhere else (the Screenshots folder above all) is never deleted.
         static bool OwnCopy(Item i) => i.Owned && i.Path != null && Capture.Ours(i.Path, Folder);
 
-        /// Gone for good: the line let it go by itself, so there is nothing to put back.
+        /// The line let it go by itself: no step to put back, but the file waits in the Recycle Bin.
         static void Discard(Item i)
         {
-            if (Settings.S.OverflowToTrash && i.Owned && (OwnCopy(i) || i.Shot) && Optimiser.HasRecycleBin(i.Path) && Native.Recycle(i.Path)) return;
-            if (OwnCopy(i)) Delete(i.Path);
+            bool own = OwnCopy(i);
+            if (!own && !(Settings.S.OverflowToTrash && i.Owned && i.Shot)) return; // left where it is
+            if (Optimiser.HasRecycleBin(i.Path))
+            {
+                // CliPeg's own copy always goes to the Recycle Bin, as on the Mac. Refused, most often because another
+                // program holds it open: tried again at the next start, never deleted here.
+                if (!Native.Recycle(i.Path) && own) LeaveForLater(i.Path);
+            }
+            else if (own) Delete(i.Path);
         }
 
         public static void Delete(string path)
@@ -235,12 +242,12 @@ namespace CliPeg
             }
         }
 
-        /// Still held open: deleted at the next start, unless it hangs again.
+        /// Still held open: tried again at the next start, unless it hangs again.
         public static void LeaveForLater(string path) { try { System.IO.File.AppendAllText(LeftFile, path + "\r\n"); } catch { } }
 
         static string LeftFile => System.IO.Path.Combine(App.Home, "left-to-delete.txt");
 
-        /// Copies that could not be deleted before: deleted now, unless they hang again.
+        /// Copies that could not go before go now, unless they hang again: what hung to the Recycle Bin, what you took down for good.
         static void DeleteLeftCopies()
         {
             if (!System.IO.File.Exists(LeftFile)) return;
@@ -250,6 +257,8 @@ namespace CliPeg
                 foreach (var p in System.IO.File.ReadAllLines(LeftFile).Where(x => x.Length > 0).Distinct())
                 {
                     if (!System.IO.File.Exists(p) || Find(p) != null) continue;
+                    if (!Capture.Ours(p, Folder) && !Capture.Ours(p, Undo.Folder)) continue; // never a file anywhere else
+                    if (Capture.Ours(p, Folder) && Optimiser.HasRecycleBin(p)) { if (!Native.Recycle(p)) still.Add(p); continue; }
                     try { System.IO.File.Delete(p); } catch (Exception e) { Log.Write("discard", e.Message); still.Add(p); }
                 }
                 if (still.Count == 0) System.IO.File.Delete(LeftFile); else System.IO.File.WriteAllLines(LeftFile, still);
@@ -352,11 +361,13 @@ namespace CliPeg
         /// How many the line keeps when set to «as many as fit»: what the screen shows without scrolling.
         public static int FitCount = 12;
 
-        /// The oldest go past the count and the time kept; pinned and held ones stay, and so do those in `spared`.
+        /// The oldest go past the time kept and the count chosen; pinned and held ones stay, and so do those in `spared`.
+        /// With «as many as fit» the count is the screen's, not a choice: a narrower screen takes nothing down. Only
+        /// when something new hangs on a full line does the oldest go, one for each, as on the Mac.
         /// True when any went.
-        public static bool Trim(ICollection<Item> spared = null)
+        public static bool Trim(ICollection<Item> spared = null, bool hung = false)
         {
-            int keep = Settings.S.Keep > 0 ? Settings.S.Keep : FitCount;
+            int keep = Settings.S.Keep > 0 ? Settings.S.Keep : int.MaxValue;
             var now = DateTime.Now.Ticks;
             int n = 0; bool any = false;
             // Counted from the newest, at the right: the oldest loose ones, at the left, go first.
@@ -372,6 +383,11 @@ namespace CliPeg
                     if (i.Exists) { Drop(i); Discard(i); }
                     else { StopCompressing(i); Items.Remove(i); Dropped?.Invoke(i); }
                 }
+            }
+            if (hung && Settings.S.Keep == 0 && Items.Count(i => !i.Pinned && !i.Held) > FitCount)
+            {
+                var oldest = Items.FirstOrDefault(i => !i.Pinned && !i.Held && (spared == null || !spared.Contains(i)));
+                if (oldest != null) { any = true; Drop(oldest); Discard(oldest); }
             }
             return any;
         }

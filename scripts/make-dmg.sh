@@ -33,9 +33,16 @@ if command -v aerospace >/dev/null && pgrep -qx AeroSpace; then
   trap 'aerospace enable on' EXIT
 fi
 
+# Another disk called CliPeg is open, such as a downloaded release: Finder
+# would lay that one out instead. LAYOUT takes the .DS_Store of an earlier image.
+if [ -z "${LAYOUT:-}" ] && [ "$MOUNT" != "/Volumes/$NAME" ]; then
+  echo "Another disk named $NAME is open. Eject it, or set LAYOUT to the .DS_Store of an earlier image." >&2
+  hdiutil detach -quiet "$MOUNT"; exit 1
+fi
+
 # Lay out the window. Needs permission to control Finder; without it the
 # image still works, just with Finder's default layout.
-osascript <<OSA || echo "Finder layout skipped"
+[ -n "${LAYOUT:-}" ] && cp "$LAYOUT" "$MOUNT/.DS_Store" || osascript <<OSA || echo "Finder layout skipped"
 tell application "Finder"
   tell disk "$NAME"
     open
@@ -62,6 +69,8 @@ end tell
 OSA
 
 chmod -Rf go-w "$MOUNT" || true
+# Finder saves the layout a moment after the window closes.
+for _ in $(seq 30); do [ -f "$MOUNT/.DS_Store" ] && break; sleep 1; done
 sync
 # Finder writes this Mac's disk ID and temporary folder into .DS_Store. Blank
 # them and pack a new image from the files: the working image also keeps
@@ -69,6 +78,9 @@ sync
 if [ -f "$MOUNT/.DS_Store" ]; then
   cp "$MOUNT/.DS_Store" "$STAGE/.DS_Store"
   /usr/bin/python3 scripts/scrub-dsstore.py "$STAGE/.DS_Store"
+elif [ -z "${ALLOW_NO_LAYOUT:-}" ]; then
+  echo "Finder saved no window layout. Run again, or set ALLOW_NO_LAYOUT=1 to go without." >&2
+  hdiutil detach -quiet "$MOUNT"; exit 1
 fi
 hdiutil detach -quiet "$MOUNT"
 mkdir -p "$STAGE/.fseventsd"

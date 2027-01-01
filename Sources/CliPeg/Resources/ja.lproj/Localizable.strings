@@ -251,6 +251,13 @@
 "Appearance: System" = "システム";
 "Light appearance" = "ライト";
 "Dark appearance" = "ダーク";
+"Clothespin color" = "洗濯ばさみの色";
+"White" = "白";
+"Black" = "黒";
+"Blue" = "青";
+"Purple" = "紫";
+"Green" = "緑";
+"Red" = "赤";
 "Light by day, dark at night" = "昼はライト、夜はダーク";
 "Appearance: Day and night" = "昼夜";
 "Light from 7:00 to 19:00" = "7:00から19:00まではライト";

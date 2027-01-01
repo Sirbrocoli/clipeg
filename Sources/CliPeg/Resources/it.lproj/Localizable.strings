@@ -251,6 +251,13 @@
 "Appearance: System" = "Sistema";
 "Light appearance" = "Chiaro";
 "Dark appearance" = "Scuro";
+"Clothespin color" = "Colore della molletta";
+"White" = "Bianco";
+"Black" = "Nero";
+"Blue" = "Blu";
+"Purple" = "Viola";
+"Green" = "Verde";
+"Red" = "Rosso";
 "Light by day, dark at night" = "Chiaro di giorno, scuro di notte";
 "Appearance: Day and night" = "Giorno e notte";
 "Light from 7:00 to 19:00" = "Chiaro dalle 7:00 alle 19:00";

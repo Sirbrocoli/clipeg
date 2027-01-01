@@ -365,6 +365,7 @@ namespace CliPeg
                 SafetyTests.Run(dir, Picture, Say);
                 CaptureTest.Run(Say);
                 CopiedImageTest.Run(dir, Picture, Say);
+                PhoneTest.Run(Path.GetDirectoryName(Path.GetFullPath(report)), Picture, Say);
                 ParityTest.Run(dir, Path.GetDirectoryName(Path.GetFullPath(report)), Picture, Say);
 
                 // 0.2.16. A failure of one kind is said once a run, however often it happens; all go to log.txt.

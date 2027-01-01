@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 CONFIG="${1:-release}"
 APP="build/CliPeg.app"
 # 1.0.2.(1), (2) … between releases; a release is 1.0.2, without the brackets.
-VERSION="1.0.2"
+VERSION="1.0.3"
 
 # Builds one architecture and prints the binary's path.
 # The Command Line Tools for macOS 27 ship an SDK whose SwiftUI needs a macro
@@ -47,8 +47,8 @@ for s in 16 32 128 256 512; do
   sips -z $((s*2)) $((s*2)) "$WORK/icon.png" --out "$ICONSET/icon_${s}x${s}@2x.png" >/dev/null
 done
 iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/CliPeg.icns"
-# The menu bar mark (template image, 18 pt and @2x).
-cp Sources/CliPeg/Resources/StatusIcon.png Sources/CliPeg/Resources/StatusIcon@2x.png "$APP/Contents/Resources/"
+# The menu bar mark, its paper and its clothespin (18 pt and @2x).
+cp Sources/CliPeg/Resources/Status{Icon,Pin}{,@2x}.png "$APP/Contents/Resources/"
 rm -rf "$WORK"
 
 # Translations: one folder per language, listed in Info.plist so macOS knows

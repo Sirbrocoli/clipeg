@@ -28,7 +28,6 @@
 "Win: Whole top edge" = "画面上端の全体";
 "Win: Drag along the top edge to add a part" = "画面の上端に沿ってドラッグすると範囲を追加できます。範囲やその両端をドラッグすると変更でき、クリックしてDeleteキーを押すと削除されます。Enterで保存、Escでキャンセルします。";
 "Win: seconds" = "秒";
-"Win: Delete the oldest" = "いちばん古いものを削除";
 "Win: Trim…" = "トリミング…";
 "Win: Play" = "再生";
 "Win: Pen" = "ペン";

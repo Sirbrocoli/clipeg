@@ -32,6 +32,7 @@ namespace CliPeg
         public int Size { get; set; } = 1;                   // 0 small, 1 medium, 2 large
         public int Appearance { get; set; }                  // 0 as Windows says, 1 light, 2 dark, 3 light from 7:00 to 19:00
         public string Icon { get; set; } = "mark";
+        public string PinColor { get; set; } = "red";        // the clothespin of the tray icon: one of TrayIcons.Pins
         public bool IconPicked { get; set; }                 // chosen in the menu; until then CliPeg's mark, from 0.2.4
         public bool HangFiles { get; set; } = true;          // files copied in File Explorer hang where they are
         public bool NewestRight { get; set; }                // the line was turned round to the Mac's order (0.2.2)
@@ -83,6 +84,7 @@ namespace CliPeg
             KeepMinutes = Math.Max(0, Math.Min(MaxMinutes, KeepMinutes));
             Keep = Math.Max(0, Math.Min(MaxKeep, Keep));
             if (Array.IndexOf(PasswordChoices, PasswordSeconds) < 0) PasswordSeconds = 0;
+            if (!Array.Exists(TrayIcons.Pins, p => p.key == PinColor)) PinColor = "red";
             Folders = Folders ?? new List<string>();
             ShotFolder = ShotFolder ?? ""; Desktop = Desktop ?? ""; RevealSpans = RevealSpans ?? ""; RevealArea = RevealArea ?? "middle";
         }

@@ -251,6 +251,13 @@
 "Appearance: System" = "Sistema";
 "Light appearance" = "Clara";
 "Dark appearance" = "Oscura";
+"Clothespin color" = "Color de la pinza";
+"White" = "Blanco";
+"Black" = "Negro";
+"Blue" = "Azul";
+"Purple" = "Morado";
+"Green" = "Verde";
+"Red" = "Rojo";
 "Light by day, dark at night" = "Clara de día, oscura de noche";
 "Appearance: Day and night" = "Día y noche";
 "Light from 7:00 to 19:00" = "Clara de 7:00 a 19:00";

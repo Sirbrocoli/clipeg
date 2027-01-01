@@ -253,6 +253,13 @@
 "Appearance: System" = "सिस्टम";
 "Light appearance" = "हल्का रंग";
 "Dark appearance" = "गहरा रंग";
+"Clothespin color" = "चिमटी का रंग";
+"White" = "सफ़ेद";
+"Black" = "काला";
+"Blue" = "नीला";
+"Purple" = "बैंगनी";
+"Green" = "हरा";
+"Red" = "लाल";
 "Light by day, dark at night" = "दिन में हल्का, रात में गहरा";
 "Appearance: Day and night" = "दिन और रात";
 "Light from 7:00 to 19:00" = "7:00 से 19:00 तक हल्का";

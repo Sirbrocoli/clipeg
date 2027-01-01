@@ -452,16 +452,53 @@ namespace CliPeg
             return to;
         }
 
-        /// Originals older than a week go.
-        public static void CleanBackups()
+        /// The folders PutAside makes, by name: when it was made, then eight letters. Nothing else is ever cleaned.
+        static readonly Regex AsideName = new Regex(@"^(\d{8}-\d{6})-[0-9a-f]{8}$", RegexOptions.CultureInvariant);
+        public const int CleanAtOnce = 3;
+        static int cleaning;
+        static DateTime nextClean = DateTime.MinValue;
+
+        /// Called every minute. Originals past their week go a few at a time: a PC left on for weeks never has
+        /// hundreds deleted at once, which an antivirus may take for an attack. Nothing left to do: looks again in an hour.
+        public static void CleanSometimes()
         {
+            if (DateTime.Now < nextClean || Interlocked.Exchange(ref cleaning, 1) == 1) return;
+            Batch.Post(() =>
+            {
+                try { nextClean = CleanBackups() < CleanAtOnce ? DateTime.Now.AddHours(1) : DateTime.MinValue; }
+                finally { Interlocked.Exchange(ref cleaning, 0); }
+            });
+        }
+
+        /// The oldest originals past their week, CleanAtOnce at most. How many went.
+        public static int CleanBackups()
+        {
+            int gone = 0;
             try
             {
-                if (!Directory.Exists(BackupRoot)) return;
-                foreach (var d in Directory.GetDirectories(BackupRoot))
-                    if ((DateTime.Now - Directory.GetCreationTime(d)).TotalDays > KeepDays) try { Directory.Delete(d, true); } catch { }
+                var root = new DirectoryInfo(BackupRoot);
+                // A link in place of the folder leads somewhere else: nothing there is CliPeg's to delete.
+                if (!root.Exists || (root.Attributes & FileAttributes.ReparsePoint) != 0) return 0;
+                foreach (var d in root.GetDirectories().OrderBy(d => d.Name, StringComparer.Ordinal))
+                {
+                    if (gone >= CleanAtOnce) break;
+                    var m = AsideName.Match(d.Name);
+                    if (!m.Success || (d.Attributes & FileAttributes.ReparsePoint) != 0) continue;
+                    if (!DateTime.TryParseExact(m.Groups[1].Value, "yyyyMMdd-HHmmss", CultureInfo.InvariantCulture, DateTimeStyles.None, out var made)) continue;
+                    if ((DateTime.Now - made).TotalDays <= KeepDays) break; // by name, the rest are newer
+                    try
+                    {
+                        // PutAside puts one file in each. A folder inside is not its doing, and stays.
+                        if (d.GetDirectories().Length > 0) continue;
+                        foreach (var f in d.GetFiles()) f.Delete();
+                        d.Delete();
+                        gone++;
+                    }
+                    catch (Exception e) { Log.Write("originals", e.Message); }
+                }
             }
-            catch { }
+            catch (Exception e) { Log.Write("originals", e.Message); }
+            return gone;
         }
 
         static string WorkFolder()

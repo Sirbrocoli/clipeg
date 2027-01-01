@@ -10,6 +10,9 @@
 // Nothing is taken from a password manager or a password field: apps mark those copies
 // (ExcludeClipboardContentFromMonitorProcessing, CanIncludeInClipboardHistory = 0), and they are left alone, unless
 // «Passwords» is on: then the text hangs hidden for a moment, in memory only.
+//  - what a phone sends through Phone Link: the same, but it may mark a picture as not for the history, or give
+//    only a temporary file. No password is a picture, so those hang. What does not hang is written to the log:
+//    why, from which program and the names of its formats, never what it holds
 using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
@@ -138,10 +141,41 @@ namespace CliPeg
         static readonly uint history = Native.RegisterClipboardFormat("CanIncludeInClipboardHistory");
         static readonly uint ignore = Native.RegisterClipboardFormat("Clipboard Viewer Ignore");
 
+        /// Not for any program that watches the clipboard, whatever it is.
+        public static bool Excluded() => Native.IsClipboardFormatAvailable(exclude) || Native.IsClipboardFormatAvailable(ignore);
+
+        /// Phone Link and the Windows parts that work with it.
+        public static bool FromPhone(string owner) => owner != null && (owner.Contains("phone") || owner.Contains("crossdevice"));
+
+        /// Marked copies are left alone, but for a picture: one only kept out of the history, or any from the phone.
+        public static bool LeaveAlone(bool marked, bool excluded, bool picture, bool phone) => marked && !(picture && (phone || !excluded));
+
+        static readonly string[] encoded = { "image/png", "image/jpeg", "image/jpg", "JFIF", "image/webp", "image/gif", "GIF", "FileContents" };
+        /// A picture given only as the bytes of its file, told by those bytes; null when there is none.
+        public static byte[] Encoded() => Retry(() =>
+        {
+            var d = Clipboard.GetDataObject();
+            if (d == null) return null;
+            foreach (var f in encoded)
+            {
+                if (!d.GetDataPresent(f, false)) continue;
+                try { if (d.GetData(f, false) is MemoryStream m && m.Length <= CopiedImage.MaxBytes && m.ToArray() is var b && Ext(b) != null) return b; }
+                catch (Exception e) when (!(e is System.Runtime.InteropServices.COMException)) { Log.Write("clipboard", f + ": " + e.Message); }
+            }
+            return null;
+        }, null);
+
+        /// "png", "jpg", "gif" or "webp" by the first bytes; null for anything else.
+        public static string Ext(byte[] b) =>
+            b != null && b.Length > 8 && b[0] == 0x89 && b[1] == 'P' && b[2] == 'N' && b[3] == 'G' ? "png" : CopiedImage.Kind(b);
+
+        /// The names of what the clipboard holds, for the log.
+        public static string Formats() => Retry(() => string.Join(", ", (Clipboard.GetDataObject()?.GetFormats(false) ?? new string[0]).Take(30)), "?");
+
         /// A copy an app asked others to leave alone: passwords and the like.
         public static bool Private()
         {
-            if (Native.IsClipboardFormatAvailable(exclude) || Native.IsClipboardFormatAvailable(ignore)) return true;
+            if (Excluded()) return true;
             if (!Native.IsClipboardFormatAvailable(history)) return false;
             return Retry(() =>
             {
@@ -223,8 +257,21 @@ namespace CliPeg
         public void ClipboardChanged()
         {
             if (Native.GetClipboardSequenceNumber() == Clip.Ours) return;
-            settle.Stop(); settle.Start();
+            settle.Stop(); settle.Interval = TimeSpan.FromMilliseconds(150); settle.Start();
         }
+
+        // Some programs say what they have before it is there (a picture still on its way from the phone):
+        // the same copy is looked at again, for about three seconds.
+        uint triedSeq; int tries;
+        bool Later()
+        {
+            if (++tries > 8) return false;
+            settle.Stop(); settle.Interval = TimeSpan.FromMilliseconds(350); settle.Start();
+            return true;
+        }
+
+        static bool saidText;
+        static void Missed(string why, string owner) => Log.Write("clipboard", "not hung: " + why + " · from " + (owner ?? "no window") + " · " + Clip.Formats());
 
         internal void ReadClipboard()
         {
@@ -232,24 +279,52 @@ namespace CliPeg
             if (seq == Clip.Ours) return;
             var s = Settings.S;
             if (!s.Screenshots && !s.Images && !s.HangText && !s.HangLinks && !s.HangFiles && s.PasswordSeconds == 0) return;
-            if (Clip.Private())
-            {
-                if (s.PasswordSeconds > 0) HangSecret(Clip.SecretText(), s.PasswordSeconds);
-                return;
-            }
+            if (seq != triedSeq) { triedSeq = seq; tries = 0; }
+            var owner = Native.ClipboardOwner();
+            bool phone = Clip.FromPhone(owner);
             // Files copied in File Explorer hang where they are, and are never compressed on their own.
             // A snip from the Snipping Tool brings its temporary PNG as a file as well as the picture:
-            // only the picture hangs. Files in temporary folders never hang.
+            // only the picture hangs. Files in temporary folders never hang; a picture that comes as nothing else hangs
+            // as a copy of it.
             var all = Clip.Files();
             var files = all?.Where(f => !Clip.Temporary(f)).ToList();
             if (files != null && files.Count == 0) files = null;
             bool picture = Clip.HasPicture();
+            var loose = !picture && files == null && all != null && all.All(Optimiser.IsPicture) ? all : null;
+            if (Clip.LeaveAlone(Clip.Private(), Clip.Excluded(), picture || loose != null, phone))
+            {
+                if (s.PasswordSeconds > 0) HangSecret(Clip.SecretText(), s.PasswordSeconds);
+                else Missed("marked as private", owner);
+                return;
+            }
             if (picture && (files == null || Clip.IsSnip(true, files)))
             {
-                bool shot = Clip.IsScreenshot(all);
-                if (!(shot ? s.Screenshots : s.Images)) return;
+                bool shot = !phone && Clip.IsScreenshot(all);
+                if (!(shot ? s.Screenshots : s.Images)) { Missed("pictures are turned off", owner); return; }
                 var snip = Clip.Picture(files: true);
                 if (snip != null) HangCopied(snip, seq, shot);
+                else if (!Later()) Missed("the picture could not be read", owner);
+                return;
+            }
+            if (loose != null)
+            {
+                if (!s.Images) { Missed("pictures are turned off", owner); return; }
+                // The picture itself may follow its file.
+                if (tries < 2 && Later()) return;
+                int hung = 0;
+                foreach (var f in loose.Take(MaxFiles))
+                {
+                    try
+                    {
+                        if (new FileInfo(f).Length > CopiedImage.MaxBytes) continue;
+                        var b = File.ReadAllBytes(f);
+                        if (b.Length == 0) continue;
+                        HangPicture(b, loose.Count == 1 ? seq : 0, Clip.Ext(b) ?? Path.GetExtension(f).TrimStart('.').ToLowerInvariant());
+                        hung++;
+                    }
+                    catch (Exception e) { Log.Write("clipboard", "temporary picture: " + e.GetType().Name); }
+                }
+                if (hung == 0 && !Later()) Missed("its temporary file could not be read", owner);
                 return;
             }
             if (files != null)
@@ -257,12 +332,28 @@ namespace CliPeg
                 if (s.HangFiles) HangFiles(files);
                 return;
             }
+            if (all != null) { Missed("only temporary files", owner); return; }
             var text = Clip.Text();
-            if (string.IsNullOrWhiteSpace(text)) return;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                var raw = Clip.Encoded();
+                if (raw != null)
+                {
+                    if (s.Images) HangPicture(raw, seq, Clip.Ext(raw)); else Missed("pictures are turned off", owner);
+                    return;
+                }
+                if (Clip.Formats().Length > 0 && !Later()) Missed("nothing CliPeg can read", owner);
+                return;
+            }
             text = text.Trim();
             if (Line.Items.LastOrDefault() is Item top && !top.IsImage && top.Text == text) return;
             bool link = !text.Any(char.IsWhiteSpace) && Uri.TryCreate(text, UriKind.Absolute, out var u) && (u.Scheme == "http" || u.Scheme == "https");
-            if (link ? !s.HangLinks : !s.HangText) return;
+            if (link ? !s.HangLinks : !s.HangText)
+            {
+                // Every copy would fill the log: once a run, and each from the phone.
+                if (phone || !saidText) { saidText = true; Missed((link ? "links" : "text") + " turned off", owner); }
+                return;
+            }
             // As on the Mac: a card holds up to 100,000 characters whole, never a cut-off part.
             if (text.Length > MaxChars)
             {

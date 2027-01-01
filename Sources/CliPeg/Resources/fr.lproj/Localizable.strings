@@ -251,6 +251,13 @@
 "Appearance: System" = "Système";
 "Light appearance" = "Claire";
 "Dark appearance" = "Sombre";
+"Clothespin color" = "Couleur de la pince";
+"White" = "Blanc";
+"Black" = "Noir";
+"Blue" = "Bleu";
+"Purple" = "Violet";
+"Green" = "Vert";
+"Red" = "Rouge";
 "Light by day, dark at night" = "Claire le jour, sombre la nuit";
 "Appearance: Day and night" = "Jour et nuit";
 "Light from 7:00 to 19:00" = "Claire de 7:00 à 19:00";

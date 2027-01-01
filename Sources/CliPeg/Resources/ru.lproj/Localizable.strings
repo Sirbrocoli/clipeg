@@ -253,6 +253,13 @@
 "Appearance: System" = "Система";
 "Light appearance" = "Светлое";
 "Dark appearance" = "Тёмное";
+"Clothespin color" = "Цвет прищепки";
+"White" = "Белый";
+"Black" = "Чёрный";
+"Blue" = "Синий";
+"Purple" = "Фиолетовый";
+"Green" = "Зелёный";
+"Red" = "Красный";
 "Light by day, dark at night" = "Днём светлое, ночью тёмное";
 "Appearance: Day and night" = "День и ночь";
 "Light from 7:00 to 19:00" = "Светлое с 7:00 до 19:00";

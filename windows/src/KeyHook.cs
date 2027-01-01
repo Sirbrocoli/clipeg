@@ -94,7 +94,7 @@ namespace CliPeg
         }
 
         /// A hook is called on the thread that installed it, and is taken out there too.
-        static void OnKeys(Action a)
+        internal static void OnKeys(Action a)
         {
             if (keys == null)
                 using (var ready = new ManualResetEventSlim())

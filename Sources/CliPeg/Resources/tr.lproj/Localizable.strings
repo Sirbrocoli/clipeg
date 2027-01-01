@@ -251,6 +251,13 @@
 "Appearance: System" = "Sistem";
 "Light appearance" = "Açık";
 "Dark appearance" = "Koyu";
+"Clothespin color" = "Mandal rengi";
+"White" = "Beyaz";
+"Black" = "Siyah";
+"Blue" = "Mavi";
+"Purple" = "Mor";
+"Green" = "Yeşil";
+"Red" = "Kırmızı";
 "Light by day, dark at night" = "Gündüz açık, gece koyu";
 "Appearance: Day and night" = "Gündüz ve gece";
 "Light from 7:00 to 19:00" = "7:00 ile 19:00 arası açık";

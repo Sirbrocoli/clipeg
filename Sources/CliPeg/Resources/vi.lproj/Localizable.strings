@@ -253,6 +253,13 @@
 "Appearance: System" = "Hệ thống";
 "Light appearance" = "Sáng";
 "Dark appearance" = "Tối";
+"Clothespin color" = "Màu kẹp";
+"White" = "Trắng";
+"Black" = "Đen";
+"Blue" = "Xanh dương";
+"Purple" = "Tím";
+"Green" = "Xanh lá";
+"Red" = "Đỏ";
 "Light by day, dark at night" = "Ban ngày sáng, ban đêm tối";
 "Appearance: Day and night" = "Ngày và đêm";
 "Light from 7:00 to 19:00" = "Sáng từ 7:00 đến 19:00";

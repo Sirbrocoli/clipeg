@@ -251,6 +251,13 @@
 "Appearance: System" = "시스템";
 "Light appearance" = "밝게";
 "Dark appearance" = "어둡게";
+"Clothespin color" = "집게 색상";
+"White" = "하얀색";
+"Black" = "검은색";
+"Blue" = "파란색";
+"Purple" = "보라색";
+"Green" = "초록색";
+"Red" = "빨간색";
 "Light by day, dark at night" = "낮엔 밝게, 밤엔 어둡게";
 "Appearance: Day and night" = "낮밤";
 "Light from 7:00 to 19:00" = "7시부터 19시까지 밝게";

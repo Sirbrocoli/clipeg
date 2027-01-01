@@ -131,7 +131,7 @@ namespace CliPeg
             scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Hidden;
             scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Disabled;
             scroll.Content = rope;
-            scroll.PreviewMouseWheel += (s, e) => { scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta); e.Handled = true; };
+            scroll.PreviewMouseWheel += (s, e) => { glide?.Invoke(); scroll.ScrollToHorizontalOffset(scroll.HorizontalOffset - e.Delta); e.Handled = true; };
             empty.Text = L("Take a screenshot and it will hang here");
             empty.FontSize = 12;
             empty.FontWeight = FontWeights.Medium;
@@ -153,6 +153,7 @@ namespace CliPeg
             // next click and the box stays showing for as long as the line is in front.
             Deactivated += (s, e) => { if (search.Text.Length == 0) FocusManager.SetFocusedElement(this, this); };
             Deactivated += (s, e) => { ShowNumbers(false); if (!holding && !peeking && IsVisible && !Settings.S.KeepDown && !QuickLook.IsOpen) { hiddenAt = DateTime.Now; HideLine(); } };
+            OutsideClick.Pressed += Outside;
             // A click on a line that came down by itself (the search box above all) keeps it down:
             // it goes up with Esc or a click elsewhere, not when the pointer leaves.
             Activated += (s, e) => { if (peeking) { peeking = false; peekTimer.Stop(); } };
@@ -279,11 +280,25 @@ namespace CliPeg
         /// Put away by hand: kept down, it stays up until it is asked for again.
         public bool Tucked { get; private set; }
 
+        /// Down, and not on its way up.
+        public bool IsDown => IsVisible && !rising;
+
+        /// Something was clicked while the line is down: anywhere but on CliPeg, it goes up, however it came
+        /// down. Kept down, it stays. Markup and Trim are ordinary windows under the line, and count as elsewhere.
+        void Outside(IntPtr window)
+        {
+            if (!IsDown || holding || QuickLook.IsOpen || (Settings.S.KeepDown && Line.Items.Count > 0)) return;
+            if (Native.IsOurs(window) && !(HwndSource.FromHwnd(window)?.RootVisual is Window w && (w is Markup || w is Trim))) return;
+            hiddenAt = DateTime.Now;
+            if (sliding) comeBack = () => HideLine(); else HideLine(); // still coming down: up again once it is
+        }
+
         public void Toggle() { if (IsVisible && !rising && !peeking) HideLine(byHand: true); else Open(); }
 
         public void Open()
         {
             if (rising) { comeBack = Open; return; }
+            comeBack = null;
             peeking = false; peekTimer.Stop(); Tucked = false;
             ShowActivated = true;
             Descend();
@@ -328,6 +343,9 @@ namespace CliPeg
         /// Asked down while it was going up: it comes back once it is up.
         Action comeBack;
 
+        /// How many a screen this wide shows. Called at the start too, before the line has come down anywhere.
+        public void Fit(double width) => Line.FitCount = Math.Max(3, (int)((width - 200) / Spacing) + 1);
+
         void Descend()
         {
             Theme();
@@ -340,11 +358,12 @@ namespace CliPeg
             int x = work.Left, y = work.Top;
             lineW = w / k;
             // As many as fit, the Mac's way: photos a step apart, with room at both ends.
-            Line.FitCount = Math.Max(3, (int)((lineW - 200) / Spacing) + 1);
+            Fit(lineW);
             // Whatever goes wrong with what hangs, the window still comes down: left above the screen it would count
             // as shown, and nothing but the shortcut would ever bring it back.
             try { Relayout(); } catch (Exception e) { Log.Write("ui", e); }
             if (!wasVisible) openedAt = DateTime.Now;
+            OutsideClick.Watch(true);
             breeze.Start();
             if (wasVisible) { Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, x, y, w, h, Native.SWP_NOACTIVATE); return; }
             Slide(x, y - h, y, w, h, null);
@@ -360,7 +379,7 @@ namespace CliPeg
             Native.WindowRect(hwnd, out var r);
             breeze.Stop();
             EndPick();
-            Slide(r.Left, r.Top, r.Top - (r.Bottom - r.Top) - 10, r.Right - r.Left, r.Bottom - r.Top, () => { Hide(); search.Text = ""; FocusManager.SetFocusedElement(this, this); selected.Clear(); holes.Clear(); Rest(); });
+            Slide(r.Left, r.Top, r.Top - (r.Bottom - r.Top) - 10, r.Right - r.Left, r.Bottom - r.Top, () => { Hide(); OutsideClick.Watch(false); search.Text = ""; FocusManager.SetFocusedElement(this, this); selected.Clear(); holes.Clear(); Rest(); });
         }
 
         /// Up and out of sight, the line lets go of its cards (they are made again when it comes down) and,
@@ -368,25 +387,24 @@ namespace CliPeg
         void Rest()
         {
             LetGoOfThumbs(); // what the last layout showed stays, ready for the next time
-            rope.Children.Clear(); cards.Clear(); swings.Clear(); laid = new List<Item>();
+            glide?.Invoke();
+            rope.Children.Clear(); cards.Clear(); marks.Clear(); lefts.Clear(); swings.Clear(); laid = new List<Item>();
             restTimer.Stop(); restTimer.Start();
         }
 
+        // The Mac's: a spring down (response 0.42, damping 0.82) that stops at the edge of the screen, 0.22 s up.
         void Slide(int x, int from, int to, int w, int h, Action after)
         {
             sliding = true; rising = after != null;
-            var start = DateTime.Now;
-            double ms = after == null ? 190 : 140;
             Native.SetWindowPos(hwnd, Native.HWND_TOPMOST, x, from, w, h, Native.SWP_NOACTIVATE | Native.SWP_SHOWWINDOW);
-            var t = new DispatcherTimer(DispatcherPriority.Render, Dispatcher) { Interval = TimeSpan.FromMilliseconds(8) };
-            t.Tick += (s, e) =>
+            int at = from;
+            Motion.Run(Dispatcher, ms =>
             {
-                double p = Math.Min(1, (DateTime.Now - start).TotalMilliseconds / ms);
-                double eased = after == null ? 1 - Math.Pow(1 - p, 3) : p * p;
-                Native.SetWindowPos(hwnd, IntPtr.Zero, x, (int)(from + (to - from) * eased), 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE);
-                if (p >= 1) { t.Stop(); sliding = false; rising = false; after?.Invoke(); var again = comeBack; comeBack = null; again?.Invoke(); }
-            };
-            t.Start();
+                double p = !Motion.On ? 1 : after == null ? (ms >= 480 ? 1 : Math.Min(1, Motion.Spring(ms / 1000, 0.42, 0.82))) : Math.Min(1, ms / 220 * (ms / 220));
+                int y = (int)Math.Round(from + (to - from) * p);
+                if (y != at) { at = y; Native.SetWindowPos(hwnd, IntPtr.Zero, x, y, 0, 0, Native.SWP_NOSIZE | Native.SWP_NOZORDER | Native.SWP_NOACTIVATE); }
+                return p >= 1;
+            }, () => { sliding = false; rising = false; after?.Invoke(); var again = comeBack; comeBack = null; again?.Invoke(); });
         }
 
         // ---------- Keys ----------
@@ -431,10 +449,63 @@ namespace CliPeg
             // Past either end, round to the other, as the app switcher does.
             int at = m == null ? l.Count - 1 : Round(l.IndexOf(m) + d, l.Count);
             selected.Clear(); selected.Add(l[at].Id);
-            Relayout();
+            ShowSelected();
             Zoom.Over(l[at], SheetH);
             int idx = laid.IndexOf(l[at]);
-            if (idx >= 0 && idx < slots.Count) scroll.ScrollToHorizontalOffset(slots[idx] - scroll.ActualWidth / 2);
+            if (idx >= 0 && idx < slots.Count) Glide(slots[idx] - scroll.ActualWidth / 2);
+        }
+
+        /// Along the line to a place on it, not in one jump.
+        Action glide;
+        void Glide(double to)
+        {
+            glide?.Invoke();
+            scroll.UpdateLayout();
+            double from = scroll.HorizontalOffset;
+            to = Math.Max(0, Math.Min(scroll.ScrollableWidth, to));
+            if (Math.Abs(to - from) < 1) return;
+            if (!Motion.On) { scroll.ScrollToHorizontalOffset(to); return; }
+            glide = Motion.Run(Dispatcher, ms =>
+            {
+                double p = Math.Min(1, ms / 280);
+                scroll.ScrollToHorizontalOffset(from + (to - from) * (1 - Math.Pow(1 - p, 3)));
+                return p >= 1;
+            });
+        }
+
+        /// The blue edge and tick of each card, shown on those selected. The cards themselves stay as they
+        /// are: made again, they would stop swinging and lifting at every step.
+        readonly Dictionary<string, UIElement> marks = new Dictionary<string, UIElement>();
+        void ShowSelected()
+        {
+            foreach (var m in marks)
+            {
+                double to = selected.Contains(m.Key) ? 1 : 0;
+                if (Motion.On) m.Value.BeginAnimation(OpacityProperty, new DoubleAnimation(to, TimeSpan.FromMilliseconds(110)));
+                else { m.Value.BeginAnimation(OpacityProperty, null); m.Value.Opacity = to; }
+            }
+        }
+
+        /// Over the card, as on the Mac: a 3-wide edge and a tick at the bottom left.
+        UIElement SelectionMark(string id)
+        {
+            var over = new Grid { Margin = new Thickness(-FrameInset - 0.75), IsHitTestVisible = false, Opacity = selected.Contains(id) ? 1 : 0 };
+            over.Children.Add(new Border { CornerRadius = new CornerRadius(FrameRadius), BorderBrush = Look.Accent, BorderThickness = new Thickness(3) });
+            over.Children.Add(new Border
+            {
+                Width = 19, Height = 19, CornerRadius = new CornerRadius(9.5), Background = Look.Accent, Margin = new Thickness(6),
+                HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Bottom,
+                Child = new TextBlock { Text = "\uE73E", FontFamily = Icons, FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brushes.White, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+            });
+            return over;
+        }
+
+        /// For the self-test: a step with the arrows. True when the cards are the ones that hung before.
+        internal bool Step(int d)
+        {
+            var had = cards.ToDictionary(c => c.Key, c => c.Value.frame);
+            MoveKey(d);
+            return had.Count > 0 && had.Count == cards.Count && had.All(c => cards[c.Key].frame == c.Value) && marks.Count == cards.Count;
         }
 
         void CopyAndHide(Item i)
@@ -553,7 +624,9 @@ namespace CliPeg
         public void Relayout()
         {
             if (!IsVisible) return; // nothing to see: the cards are made when the line comes down
-            rope.Children.Clear(); numbers.Clear();
+            // Laid out again on their way somewhere, cards go on from where they are.
+            foreach (var c in cards) { double at = Canvas.GetLeft(c.Value.frame); if (!double.IsNaN(at)) lefts[c.Key] = at; }
+            rope.Children.Clear(); numbers.Clear(); marks.Clear();
             swings.Clear();
             wanted.Clear();
             holes.RemoveAll(h => Line.Items.Contains(h.item)); // put back meanwhile
@@ -618,10 +691,10 @@ namespace CliPeg
                     rope.Children.Add(grip);
                 }
                 // A card that changed places slides there.
-                if (lefts.TryGetValue(item.Id, out var was) && Math.Abs(was - left) > 0.5 && IsVisible)
+                if (lefts.TryGetValue(item.Id, out var was) && Math.Abs(was - left) > 0.5 && IsVisible && Motion.On)
                 {
-                    var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-                    var d = TimeSpan.FromMilliseconds(300);
+                    var ease = new PlaceSpring();
+                    var d = PlaceSpring.Lasts;
                     card.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(was, left, d) { EasingFunction = ease });
                     cap.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(was + cw / 2 - cap.Width / 2, cx - cap.Width / 2, d) { EasingFunction = ease });
                     pin.BeginAnimation(Canvas.LeftProperty, new DoubleAnimation(was + cw / 2 - 4.5, cx - 4.5, d) { EasingFunction = ease });
@@ -640,7 +713,7 @@ namespace CliPeg
                 rope.Children.Add(knot);
             }
             // Newest at the right: a line that scrolls starts there.
-            if (scrolls && !shown.SetEquals(fresh)) Dispatcher.BeginInvoke((Action)(() => scroll.ScrollToRightEnd()), DispatcherPriority.Loaded);
+            if (scrolls && !shown.SetEquals(fresh)) Dispatcher.BeginInvoke((Action)(() => { glide?.Invoke(); scroll.ScrollToRightEnd(); }), DispatcherPriority.Loaded);
             shown = new HashSet<string>(Line.Items.Select(i => i.Id));
         }
 
@@ -732,7 +805,6 @@ namespace CliPeg
             Glass(frame);
             var shadow = new DropShadowEffect { BlurRadius = 20, ShadowDepth = 5, Direction = 270, Opacity = 0.18 };
             frame.Effect = shadow;
-            if (selected.Contains(item.Id)) { frame.BorderBrush = SystemParameters.WindowGlassBrush ?? Brushes.DodgerBlue; frame.BorderThickness = new Thickness(3); }
             var page = new SolidColorBrush(dark ? Color.FromRgb(0x2A, 0x2A, 0x2C) : Colors.White);
             var ink = dark ? Brushes.White : new SolidColorBrush(Color.FromRgb(0x1A, 0x1A, 0x1A));
             // Its icon and name: a file that is not a picture, or a picture this PC has no codec for
@@ -825,6 +897,9 @@ namespace CliPeg
             cross.MouseLeftButtonDown += (s, e) => { e.Handled = true; Corner(item); };
             Canvas.SetLeft(cross, 3); Canvas.SetTop(cross, 3);
             over.Children.Add(cross);
+            var mark = SelectionMark(item.Id);
+            shell.Children.Insert(shell.Children.IndexOf(over), mark);
+            marks[item.Id] = mark;
 
             // Each hangs a little askew (±2.5°), and lifts under the pointer.
             int seed = item.Id.GetHashCode();
@@ -899,7 +974,7 @@ namespace CliPeg
             g.MouseLeftButtonDown += (s, e) =>
             {
                 e.Handled = true;
-                if ((Keyboard.Modifiers & (ModifierKeys.Shift | ModifierKeys.Control)) != 0) { if (!selected.Remove(item.Id)) selected.Add(item.Id); Relayout(); }
+                if ((Keyboard.Modifiers & (ModifierKeys.Shift | ModifierKeys.Control)) != 0) { if (!selected.Remove(item.Id)) selected.Add(item.Id); ShowSelected(); }
                 else Corner(item);
             };
             return g;
@@ -1176,10 +1251,10 @@ namespace CliPeg
                 {
                     if (item.IsSecret || item.Gone) return;
                     if (!selected.Remove(item.Id)) selected.Add(item.Id);
-                    Relayout();
+                    ShowSelected();
                     return;
                 }
-                if (selected.Count > 0 && !selected.Contains(item.Id)) { selected.Clear(); Relayout(); }
+                if (selected.Count > 0 && !selected.Contains(item.Id)) { selected.Clear(); ShowSelected(); }
                 if (Copy(item, selected.Count > 1 ? Selected() : null)) Flash(card);
                 else if (!item.Gone) CouldNotCopy(item);
             };
@@ -1348,7 +1423,7 @@ namespace CliPeg
             Zoom.Hide();
             ShowNumbers(false);
             bool several = selected.Contains(item.Id) && selected.Count > 1;
-            if (!several && selected.Count > 0 && !selected.Contains(item.Id)) { selected.Clear(); Relayout(); }
+            if (!several && selected.Count > 0 && !selected.Contains(item.Id)) { selected.Clear(); ShowSelected(); }
             holding = true;
             try { Menu.ShowAtPointer(hwnd, several ? SeveralMenu(Selected().Where(i => !i.IsSecret).ToList()) : CardMenu(item)); }
             finally { holding = false; }

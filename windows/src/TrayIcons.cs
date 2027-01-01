@@ -40,23 +40,93 @@ namespace CliPeg
             using (var s = typeof(TrayIcons).Assembly.GetManifestResourceStream("app.ico")) return new Icon(s, px, px);
         }
 
-        /// CliPeg's mark (tray.png, black on clear) in the taskbar's colour.
-        static Icon Mark(int px, Color color)
+        /// The colours of the clothespin, as on the Mac (PinColor.swift): on a light taskbar and, brighter, on a dark one.
+        public static readonly (string key, string name, int light, int dark)[] Pins =
         {
-            using (var s = typeof(TrayIcons).Assembly.GetManifestResourceStream("tray.png"))
-            using (var src = new Bitmap(s))
-            using (var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            ("white", "White", 0xFFFFFF, 0xFFFFFF), ("black", "Black", 0x000000, 0x000000), ("blue", "Blue", 0x0A66DB, 0x409CFF),
+            ("purple", "Purple", 0x853DCC, 0xC07AFF), ("green", "Green", 0x178F3B, 0x40D16B), ("red", "Red", 0xD62E29, 0xFF544A),
+        };
+        static Color Rgb(int hex) => Color.FromArgb(255, hex >> 16 & 255, hex >> 8 & 255, hex & 255);
+
+        /// CliPeg's mark, as on the Mac: the paper (tray.png) in the taskbar's colour, the clothespin (tray-pin.png) in
+        /// the one picked. White on a light taskbar and black on a dark one would not be seen: those get a grey line.
+        internal static Bitmap MarkPicture(int px, bool dark, string key)
+        {
+            var c = Array.Find(Pins, p => p.key == key);
+            var paper = dark ? Color.White : Color.FromArgb(28, 28, 28);
+            var pin = Rgb(dark ? c.dark : c.light);
+            if (key == (dark ? "black" : "white")) return Outlined(px, paper, pin, Rgb(dark ? 0xB0B0B0 : 0x707070));
+            var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var g = Graphics.FromImage(bmp))
             {
+                g.Clear(Color.Transparent);
+                using (var one = Layer("tray.png", px, paper)) g.DrawImageUnscaled(one, 0, 0);
+                using (var one = Layer("tray-pin.png", px, pin)) g.DrawImageUnscaled(one, 0, 0);
+            }
+            return bmp;
+        }
+
+        /// A line round the clothespin, and the thin gaps inside it filled: at 16 pixels they turned it to grey mush.
+        /// Drawn four times as large and made small once, a little smaller than the rest so that the line is not cut off.
+        static Bitmap Outlined(int px, Color paper, Color pin, Color line)
+        {
+            const int Times = 4;
+            int big = px * Times;
+            float w = 1.1f * big / 18f;
+            int inner = (int)Math.Round(big - 2 * w);
+            var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var large = new Bitmap(big, big, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
+            {
+                using (var g = Graphics.FromImage(large))
+                {
+                    g.Clear(Color.Transparent);
+                    void Draw(string name, Color color, float around)
+                    {
+                        using (var one = Layer(name, inner, color))
+                        {
+                            for (int i = 0; around > 0 && i < 16; i++)
+                                g.DrawImageUnscaled(one, (int)Math.Round(w + around * Math.Cos(i * Math.PI / 8)), (int)Math.Round(w + around * Math.Sin(i * Math.PI / 8)));
+                            g.DrawImageUnscaled(one, (int)Math.Round(w), (int)Math.Round(w));
+                        }
+                    }
+                    Draw("tray.png", paper, 0);
+                    Draw("tray-pin.png", line, w);
+                    Draw("tray-pin.png", pin, 0.35f * w);
+                }
                 using (var g = Graphics.FromImage(bmp))
                 {
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
                     g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                     g.Clear(Color.Transparent);
-                    g.DrawImage(src, 0, 0, px, px);
+                    g.DrawImage(large, 0, 0, px, px);
                 }
-                for (int y = 0; y < px; y++)
-                    for (int x = 0; x < px; x++)
-                        bmp.SetPixel(x, y, Color.FromArgb(bmp.GetPixel(x, y).A, color));
+            }
+            return bmp;
+        }
+
+        /// One drawing, black on clear, small and in its colour.
+        static Bitmap Layer(string name, int px, Color color)
+        {
+            var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using (var s = typeof(TrayIcons).Assembly.GetManifestResourceStream(name))
+            using (var src = new Bitmap(s))
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                g.Clear(Color.Transparent);
+                g.DrawImage(src, 0, 0, px, px);
+            }
+            for (int y = 0; y < px; y++)
+                for (int x = 0; x < px; x++)
+                    bmp.SetPixel(x, y, Color.FromArgb(bmp.GetPixel(x, y).A, color));
+            return bmp;
+        }
+
+        static Icon Mark(int px, bool dark)
+        {
+            using (var bmp = MarkPicture(px, dark, Settings.S.PinColor))
+            {
                 var h = bmp.GetHicon();
                 var icon = (Icon)Icon.FromHandle(h).Clone();
                 Native.DestroyIcon(h);
@@ -99,7 +169,7 @@ namespace CliPeg
             int px = SmallSize;
             if (style == "color") return AppIcon(px);
             var color = DarkTaskbar ? Color.White : Color.FromArgb(28, 28, 28);
-            if (style == "mark") return Mark(px, color);
+            if (style == "mark") return Mark(px, DarkTaskbar);
             using (var bmp = new Bitmap(px, px, System.Drawing.Imaging.PixelFormat.Format32bppArgb))
             {
                 using (var g = Graphics.FromImage(bmp))

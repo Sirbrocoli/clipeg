@@ -73,19 +73,31 @@ final class ClipboardWatcher {
     }
 
     /// What was copied on an iPhone, an iPad or another Mac and arrived by
-    /// Universal Clipboard. Images, text and links are on until turned off.
+    /// Universal Clipboard. Off until chosen, as what is copied here.
     /// Passwords marked private or temporary are passed over, as here.
     static var remoteImagesEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "remoteImagesEnabled") as? Bool ?? true }
+        get { UserDefaults.standard.bool(forKey: "remoteImagesEnabled") }
         set { UserDefaults.standard.set(newValue, forKey: "remoteImagesEnabled") }
     }
     static var remoteTextEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "remoteTextEnabled") as? Bool ?? true }
+        get { UserDefaults.standard.bool(forKey: "remoteTextEnabled") }
         set { UserDefaults.standard.set(newValue, forKey: "remoteTextEnabled") }
     }
     static var remoteLinksEnabled: Bool {
-        get { UserDefaults.standard.object(forKey: "remoteLinksEnabled") as? Bool ?? true }
+        get { UserDefaults.standard.bool(forKey: "remoteLinksEnabled") }
         set { UserDefaults.standard.set(newValue, forKey: "remoteLinksEnabled") }
+    }
+
+    /// Before 1.0.3 these were on without being asked. Whoever has answered
+    /// the question already keeps what they had; anyone new is asked first.
+    static func keepRemoteAsItWas(answered: Bool) {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: "remoteSettled") else { return }
+        defaults.set(true, forKey: "remoteSettled")
+        guard answered else { return }
+        for key in ["remoteImagesEnabled", "remoteTextEnabled", "remoteLinksEnabled"] where defaults.object(forKey: key) == nil {
+            defaults.set(true, forKey: key)
+        }
     }
 
     /// The clipboard is watched while any kind is on.

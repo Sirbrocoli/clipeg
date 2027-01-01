@@ -62,6 +62,7 @@ namespace CliPeg
 
         [DllImport("user32.dll")] static extern IntPtr GetClipboardOwner();
         [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+        public static bool IsOurs(IntPtr h) { GetWindowThreadProcessId(h, out var pid); return pid == (uint)System.Diagnostics.Process.GetCurrentProcess().Id; }
         /// The program that filled the clipboard, in small letters; null when no window owns it.
         public static string ClipboardOwner()
         {

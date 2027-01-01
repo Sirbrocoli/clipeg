@@ -28,7 +28,6 @@
 "Win: Whole top edge" = "화면 맨 위 전체";
 "Win: Drag along the top edge to add a part" = "화면 맨 위를 따라 드래그하면 부분이 추가됩니다. 부분이나 양 끝을 드래그하면 바뀌며, 클릭한 다음 Delete를 누르면 지워집니다. Enter로 저장하고, Esc로 취소합니다.";
 "Win: seconds" = "초";
-"Win: Delete the oldest" = "가장 오래된 항목 지우기";
 "Win: Trim…" = "다듬기…";
 "Win: Play" = "재생";
 "Win: Pen" = "펜";

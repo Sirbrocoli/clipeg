@@ -16,7 +16,8 @@ namespace CliPeg
         public static Brush Page => new SolidColorBrush(Menu.Dark ? Color.FromRgb(0x20, 0x20, 0x20) : Color.FromRgb(0xF3, 0xF3, 0xF3));
         public static Brush Raised => new SolidColorBrush(Menu.Dark ? Color.FromRgb(0x33, 0x33, 0x33) : Colors.White);
         public static Brush Faint => new SolidColorBrush(Menu.Dark ? Color.FromArgb(0x30, 255, 255, 255) : Color.FromArgb(0x24, 0, 0, 0));
-        public static Brush Accent => SystemParameters.WindowGlassBrush ?? Brushes.DodgerBlue;
+        /// The Mac's blue. Windows' own window colour may be a grey that does not show on a card.
+        public static Brush Accent => new SolidColorBrush(Menu.Dark ? Color.FromRgb(0x0A, 0x84, 0xFF) : Color.FromRgb(0x00, 0x7A, 0xFF));
 
         public static void Glass(Border b, byte alpha = 0xF0)
         {

@@ -90,6 +90,7 @@ namespace CliPeg
             CliPeg.Line.Load();
             Tray = new Tray();
             Line = new LineWindow(this);
+            Line.Fit(SystemParameters.PrimaryScreenWidth);
             Capture = new Capture(ui);
             Capture.Hung += i => { if (Settings.S.ShowOnNew) PeekSoon(); };
             // The snipping tool covers the screen while it copies, and looks like a full screen app: asked again until it is gone.
@@ -110,7 +111,7 @@ namespace CliPeg
             Tray.ClipboardChanged += () => Capture.ClipboardChanged();
             Tray.ThemeChanged += () => ui.BeginInvoke((Action)(() => { RefreshIcon(); Line.Retheme(); }), DispatcherPriority.Background);
             // Light by day, dark at night: looked at every minute, so it also turns after sleep.
-            appearance = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (s, e) => { KeyHook.Renew(); Line.Retheme(); if (!CliPeg.Line.Reordering && CliPeg.Line.Trim()) CliPeg.Line.Touch(); }, ui);
+            appearance = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, (s, e) => { KeyHook.Renew(); Line.Retheme(); if (!CliPeg.Line.Reordering && CliPeg.Line.Trim()) CliPeg.Line.Touch(); Optimiser.CleanSometimes(); }, ui);
             appearance.Start();
             Capture.Watch();
             Tray.Message += Received;
@@ -122,7 +123,6 @@ namespace CliPeg
             files.Stop();
             reveal.Start();
 
-            Optimiser.Batch.Post(Optimiser.CleanBackups);
             if (Settings.S.ExplorerMenu && !Explorer.Register(true))
                 App.Trouble("explorer", L("Win: Could not change the File Explorer menu"));
             First();
@@ -443,7 +443,7 @@ namespace CliPeg
             var m = new List<MenuItem>();
             // In the Mac's order and words; what only Windows has sits where the Mac has its nearest kin.
             // The shortcut always shows beside it, and says so when it cannot be used.
-            m.Add(Menu.Item((Line.IsVisible ? L("Hide line") : L("Show line")) + KeysText(KeyHook.Main), () => Line.Toggle()));
+            m.Add(Menu.Item((Line.IsDown ? L("Hide line") : L("Show line")) + KeysText(KeyHook.Main), () => Line.Toggle()));
             m.Add(Menu.Item(L("Keep the line down"), KeepDown, s.KeepDown));
             m.Add(Menu.Item(L("Search the line") + KeysText(KeyHook.Search), () => Line.OpenSearch(), disabled: CliPeg.Line.Items.Count == 0));
             m.Add(Menu.Item(L("Take everything down") + KeysText(KeyHook.Clear), () => CliPeg.Line.TakeDownAll(), disabled: !CliPeg.Line.Items.Any(i => !i.Pinned && !i.Held)));
@@ -536,11 +536,14 @@ namespace CliPeg
             foreach (var n in days) keep.Add(Menu.Choice(n + " " + L("days"), s.KeepMinutes == n * 1440, () => SetMinutes(n * 1440)));
             bool ownTime = s.KeepMinutes > 0 && !days.Any(x => x * 1440 == s.KeepMinutes);
             keep.Add(Menu.Choice(L("Custom…") + (ownTime ? "\t" + Duration(s.KeepMinutes) : ""), ownTime, () => { if (NumberWindow.Time(s.KeepMinutes > 0 ? s.KeepMinutes : 1440) is int n) SetMinutes(n); }));
-            keep.Add(Menu.Line());
-            keep.Add(Menu.Header(L("When the line is full")));
-            // In CliPeg's own folder nobody would find it again, so there it is deleted.
-            keep.Add(Menu.Choice(s.ShotFolder.Length > 0 ? L("Leave the oldest in its folder") : L("Win: Delete the oldest"), !s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = false)));
-            keep.Add(Menu.Choice(L("Move the oldest to the Trash"), s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = true)));
+            // In CliPeg's own folder nobody would find it again: from there it always goes to the Recycle Bin.
+            if (s.ShotFolder.Length > 0)
+            {
+                keep.Add(Menu.Line());
+                keep.Add(Menu.Header(L("When the line is full")));
+                keep.Add(Menu.Choice(L("Leave the oldest in its folder"), !s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = false)));
+                keep.Add(Menu.Choice(L("Move the oldest to the Trash"), s.OverflowToTrash, () => Flip(() => s.OverflowToTrash = true)));
+            }
             m.Add(Menu.Sub(L("Keep on line"), keep));
             m.Add(Menu.Sub(L("Size"),
                 Menu.Choice(L("Small"), s.Size == 0, () => SetSize(0)),
@@ -553,6 +556,7 @@ namespace CliPeg
                 Menu.Choice(L("Light by day, dark at night"), s.Appearance == 3, () => SetAppearance(3)),
                 Menu.Line(),
                 Menu.Item(L("Light from 7:00 to 19:00"), null, disabled: true)));
+            m.Add(Menu.Sub(L("Clothespin color"), TrayIcons.Pins.Select(p => Menu.Choice(L(p.name), s.PinColor == p.key, () => Flip(() => s.PinColor = p.key))).ToList()));
             m.Add(Menu.Item(L("Zoom on hover"), () => { Flip(() => s.Zoom = !s.Zoom); Zoom.Hide(); }, s.Zoom));
             var shortcuts = new List<MenuItem>();
             foreach (var (name, id) in new[] { ("Show line", KeyHook.Main), ("Search the line", KeyHook.Search), ("Take everything down", KeyHook.Clear) })

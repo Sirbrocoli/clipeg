@@ -251,6 +251,13 @@
 "Appearance: System" = "Σύστημα";
 "Light appearance" = "Ανοιχτόχρωμη";
 "Dark appearance" = "Σκουρόχρωμη";
+"Clothespin color" = "Χρώμα για το μανταλάκι";
+"White" = "Λευκό";
+"Black" = "Μαύρο";
+"Blue" = "Μπλε";
+"Purple" = "Μοβ";
+"Green" = "Πράσινο";
+"Red" = "Κόκκινο";
 "Light by day, dark at night" = "Ανοιχτόχρωμη τη μέρα, σκουρόχρωμη τη νύχτα";
 "Appearance: Day and night" = "Μέρα και νύχτα";
 "Light from 7:00 to 19:00" = "Ανοιχτόχρωμη από 7:00 έως 19:00";

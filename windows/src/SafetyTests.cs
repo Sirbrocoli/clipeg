@@ -54,6 +54,8 @@ namespace CliPeg
             var ww = Optimiser.Optimise(wideWeb, OptimiseLevel.Normal, true, Transform.WebP, true);
             say(ww.Changed && Has(ww.Out, "ICCP"), "wide PNG to WebP: profile " + Has(ww.Out, "ICCP"));
 
+            CleanSlowly(dir, say);
+
             // Another file took the original's name after a change of format: both stay.
             var taken = Path.Combine(dir, "taken.png"); File.Copy(wide, taken, true);
             var original = File.ReadAllBytes(taken);
@@ -126,6 +128,32 @@ namespace CliPeg
                 say(rs.Count(r => r.Changed) == 1 && rs.Where(r => r.Changed).All(r => File.ReadAllBytes(r.Backup).SequenceEqual(bytes)),
                     $"one file from both sides (force {force}): {rs[0].Skipped}, {rs[1].Skipped}");
             }
+        }
+
+        /// Originals past their week go a few at a time, and nothing but what CliPeg put aside ever does.
+        static void CleanSlowly(string dir, Action<bool, string> say)
+        {
+            var was = Optimiser.BackupRoot;
+            try
+            {
+                Optimiser.BackupRoot = Path.Combine(dir, "aside"); Directory.CreateDirectory(Optimiser.BackupRoot);
+                string Aside(string name) { var d = Path.Combine(Optimiser.BackupRoot, name); Directory.CreateDirectory(d); File.WriteAllText(Path.Combine(d, "a.png"), "x"); return d; }
+                string Name(double days, int n) => DateTime.Now.AddDays(-days).ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + "-" + n.ToString("x8");
+                var old = Enumerable.Range(0, 5).Select(n => Aside(Name(20 - n, n))).ToList();
+                var fresh = Aside(Name(6.9, 9)); var other = Aside("my photos");
+                var nested = Aside(Name(30, 10)); Directory.CreateDirectory(Path.Combine(nested, "inside"));
+                // A link out of the folder, named like one of CliPeg's: what it leads to stays.
+                var outside = Path.Combine(dir, "outside"); Directory.CreateDirectory(outside); File.WriteAllText(Path.Combine(outside, "mine.png"), "x");
+                var link = Path.Combine(Optimiser.BackupRoot, Name(40, 11));
+                using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", "/c mklink /J \"" + link + "\" \"" + outside + "\"") { UseShellExecute = false, CreateNoWindow = true })) p.WaitForExit();
+                bool linked = File.Exists(Path.Combine(link, "mine.png"));
+                int first = Optimiser.CleanBackups(); var left = old.Count(Directory.Exists); bool oldestFirst = !Directory.Exists(old[0]) && Directory.Exists(old[4]);
+                int second = Optimiser.CleanBackups(), third = Optimiser.CleanBackups();
+                say(first == 3 && left == 2 && oldestFirst && second == 2 && third == 0 && !old.Any(Directory.Exists), $"originals past a week: {first}, {second}, {third} at a time, oldest first");
+                say(linked && File.Exists(Path.Combine(outside, "mine.png")) && File.Exists(Path.Combine(fresh, "a.png")) && File.Exists(Path.Combine(other, "a.png")) && File.Exists(Path.Combine(nested, "a.png")), "originals: newer ones, other folders and what a link leads to stay");
+                if (linked) Directory.Delete(link); // the link only
+            }
+            finally { Optimiser.BackupRoot = was; }
         }
 
         /// Both done at the very same moment, over and over.

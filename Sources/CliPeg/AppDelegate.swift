@@ -113,6 +113,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             (Self.menuBarBand(of: screen), self?.revealRects(area, on: screen, leavingOutNotch: leavingOutNotch) ?? [])
         }
 
+        ClipboardWatcher.keepRemoteAsItWas(answered: Self.copyingOffered)
         // Before the first-launch offer, which marks the install as used.
         Inbox.settle()
         if Inbox.isEnabled {
@@ -162,7 +163,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         expiryTimer = expiry
 
         setUpStatusItem()
-        watchMenuBarClicks()
+        watchClicks()
         watchPutBackKey()
 
         // Hang on CliPeg, in the menu of images in Finder and other apps.
@@ -446,20 +447,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             box.state = .on
             return box
         }
+        // The same kinds, arriving from a phone by Universal Clipboard.
+        let phone = NSButton(checkboxWithTitle: L("From iPhone and iPad"), target: nil, action: nil)
+        phone.state = .on
+        phone.toolTip = L("What you copy on an iPhone or iPad hangs on the line too")
         let login = Self.shouldOfferLogin ? NSButton(checkboxWithTitle: L("Open at login"), target: nil, action: nil) : nil
         login?.state = .on
         if login != nil { Self.loginOffered() }
-        let stack = NSStackView(views: boxes + (login.map { [$0] } ?? []))
+        let stack = NSStackView(views: boxes + [phone] + (login.map { [$0] } ?? []))
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 6
         // Open at login is a separate question: a little apart.
-        if login != nil { stack.setCustomSpacing(14, after: boxes[boxes.count - 1]) }
+        if login != nil { stack.setCustomSpacing(14, after: phone) }
         stack.frame = NSRect(x: 0, y: 0, width: 240, height: stack.fittingSize.height)
         alert.accessoryView = stack
         NSApp.activate(ignoringOtherApps: true)
         if alert.runModal() == .alertFirstButtonReturn {
             for (kind, box) in zip(kinds, boxes) { ClipboardWatcher.self[keyPath: kind.1] = box.state == .on }
+            // A kind left out here is left out from the phone too.
+            let fromPhone = phone.state == .on
+            ClipboardWatcher.remoteImagesEnabled = fromPhone && ClipboardWatcher.imagesEnabled
+            ClipboardWatcher.remoteTextEnabled = fromPhone && ClipboardWatcher.textEnabled
+            ClipboardWatcher.remoteLinksEnabled = fromPhone && ClipboardWatcher.linksEnabled
             refreshClipboardWatcher()
         }
         if login?.state == .on { Self.openAtLogin() }
@@ -916,16 +926,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
 
-    /// A click anywhere in the top bar of any screen, a menu or an icon, puts the line away.
-    private func watchMenuBarClicks() {
-        let handler: (NSEvent?) -> Void = { [weak self] _ in
+    /// A click anywhere in the top bar of any screen, a menu or an icon, puts
+    /// the line away, and so does one anywhere else but on the line.
+    private func watchClicks() {
+        // `elsewhere`: in another app, or in a window of ours the line covers.
+        let handler: (Bool) -> Void = { [weak self] elsewhere in
             MainActor.assumeIsolated {
                 guard let self else { return }
                 // A new click ends the previous menu interaction. If this
                 // click performs another undoable action it gets a new anchor.
                 self.releaseUndoAnchor()
                 let p = NSEvent.mouseLocation
-                guard NSScreen.screens.contains(where: { NSMouseInRect(p, Self.menuBarBand(of: $0), false) }) else { return }
+                guard NSScreen.screens.contains(where: { NSMouseInRect(p, Self.menuBarBand(of: $0), false) }) else {
+                    if elsewhere { self.clickedElsewhere(at: p) }
+                    return
+                }
                 self.menuBarSuppressed = true
                 self.hotZoneSince = nil
                 if self.isRevealed {
@@ -934,13 +949,28 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
         }
-        if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: handler) {
+        if let global = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { _ in handler(true) }) {
             clickMonitors.append(global)
         }
-        if let local = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { e in handler(e); return e }) {
+        if let local = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown], handler: { e in
+            // Markup and Trim are ordinary windows under the line. The line, its
+            // search field, the held photos and the menus float above them.
+            handler(e.window.map { $0.styleMask.contains(.titled) && $0.level == .normal } ?? false)
+            return e
+        }) {
             clickMonitors.append(local)
         }
     }
+
+    private func clickedElsewhere(at point: NSPoint) {
+        // A quick click on a card can go through to the app behind it, before
+        // the line takes the mouse: that one was still meant for the card.
+        // Kept down, the line stays.
+        guard isRevealed, !(Self.keepsDown && line.liveCount > 0), !isOverPhoto(point),
+              !GrabView.isDragging, !GrabView.isShowingMenu, !Share.shared.isOpen else { return }
+        setRevealed(false)
+    }
+
     /// How long the cursor is away before the line tucks back up.
     private static let retractDelay: TimeInterval = 0.5
 
@@ -1094,16 +1124,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     /// whatever is underneath.
     private func updateMousePassThrough(_ mouse: NSPoint) {
         guard !GrabView.isDragging else { return }
+        let overPhoto = isOverPhoto(mouse)
+        if panel.ignoresMouseEvents == overPhoto {
+            panel.ignoresMouseEvents = !overPhoto
+        }
+    }
+
+    private func isOverPhoto(_ mouse: NSPoint) -> Bool {
         let local = panel.convertPoint(fromScreen: mouse)
         let flipped = CGPoint(x: local.x, y: panel.frame.height - local.y)
         // The clip stands above the card and takes a click too.
-        let overPhoto = line.hitRects.values.contains {
+        return line.hitRects.values.contains {
             $0.insetBy(dx: -4, dy: -4).contains(flipped)
                 || CGRect(x: $0.midX - Clothespin.gripWidth / 2, y: $0.minY - Clothespin.aboveCard,
                           width: Clothespin.gripWidth, height: Clothespin.aboveCard).contains(flipped)
-        }
-        if panel.ignoresMouseEvents == overPhoto {
-            panel.ignoresMouseEvents = !overPhoto
         }
     }
 
@@ -2133,6 +2167,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         }
         appearanceItem.submenu = appearances
         menu.addItem(appearanceItem)
+        menu.addItem(pinColorMenuItem { [weak self] in self?.refreshStatusIcon() })
 
         let zoomItem = ClosureMenuItem(L("Zoom on hover")) { [weak self] in
             Zoom.isEnabled.toggle()

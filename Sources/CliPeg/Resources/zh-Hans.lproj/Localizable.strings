@@ -251,6 +251,13 @@
 "Appearance: System" = "系统";
 "Light appearance" = "浅色";
 "Dark appearance" = "深色";
+"Clothespin color" = "夹子颜色";
+"White" = "白色";
+"Black" = "黑色";
+"Blue" = "蓝色";
+"Purple" = "紫色";
+"Green" = "绿色";
+"Red" = "红色";
 "Light by day, dark at night" = "白天浅色，夜间深色";
 "Appearance: Day and night" = "昼夜";
 "Light from 7:00 to 19:00" = "7:00 至 19:00 为浅色";

@@ -15,13 +15,12 @@ enum StatusIconStyle: String, CaseIterable {
     }
 
     func image(filled: Bool) -> NSImage? {
-        // CliPeg's own mark, drawn as an image (Resources/StatusIcon.png and
-        // @2x), the same whether or not copies hang.
+        // CliPeg's own mark, the same whether or not copies hang: the paper in
+        // the menu bar's own colour and the clothespin in the one picked.
         if self == .mark {
-            let image = Bundle.main.image(forResource: "StatusIcon")
-            image?.size = NSSize(width: 18, height: 18)
-            image?.isTemplate = true
-            return image
+            guard let paper = Bundle.main.image(forResource: "StatusIcon"),
+                  let pin = Bundle.main.image(forResource: "StatusPin") else { return nil }
+            return PinColor.current.mark(paper: paper, pin: pin)
         }
         if self == .shirt {
             let image = NSImage(systemSymbolName: filled ? "tshirt.fill" : "tshirt",
@@ -179,6 +178,32 @@ func statusIconMenuItem(refresh: @escaping () -> Void) -> NSMenuItem {
         choice.image = style.image(filled: false)
         choice.state = StatusIconStyle.current == style ? .on : .off
         if StatusIconStyle.current == style { item.attributedTitle = greyedRight(L("Menu bar icon"), name) }
+        menu.addItem(choice)
+    }
+    item.submenu = menu
+    return item
+}
+
+/// 「Clothespin color ▸」: six colours, each shown as the icon will look, the
+/// current one ticked. Picking one changes the menu bar at once.
+@MainActor
+func pinColorMenuItem(refresh: @escaping () -> Void) -> NSMenuItem {
+    let names: [(PinColor, String)] = [
+        (.white, L("White")), (.black, L("Black")), (.blue, L("Blue")),
+        (.purple, L("Purple")), (.green, L("Green")), (.red, L("Red")),
+    ]
+    let item = NSMenuItem(title: L("Clothespin color"), action: nil, keyEquivalent: "")
+    let menu = NSMenu()
+    for (color, name) in names {
+        let choice = ClosureMenuItem(name) {
+            PinColor.current = color
+            refresh()
+        }
+        if let paper = Bundle.main.image(forResource: "StatusIcon"), let pin = Bundle.main.image(forResource: "StatusPin") {
+            choice.image = color.mark(paper: paper, pin: pin)
+        }
+        choice.state = PinColor.current == color ? .on : .off
+        if PinColor.current == color { item.attributedTitle = greyedRight(L("Clothespin color"), name) }
         menu.addItem(choice)
     }
     item.submenu = menu

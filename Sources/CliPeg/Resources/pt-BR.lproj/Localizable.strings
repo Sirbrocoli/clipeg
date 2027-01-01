@@ -251,6 +251,13 @@
 "Appearance: System" = "Sistema";
 "Light appearance" = "Clara";
 "Dark appearance" = "Escura";
+"Clothespin color" = "Cor do prendedor";
+"White" = "Branco";
+"Black" = "Preto";
+"Blue" = "Azul";
+"Purple" = "Roxo";
+"Green" = "Verde";
+"Red" = "Vermelho";
 "Light by day, dark at night" = "Clara de dia, escura à noite";
 "Appearance: Day and night" = "Dia e noite";
 "Light from 7:00 to 19:00" = "Clara das 7:00 às 19:00";

@@ -253,6 +253,13 @@
 "Appearance: System" = "System";
 "Light appearance" = "Light";
 "Dark appearance" = "Dark";
+"Clothespin color" = "Clothespin color";
+"White" = "White";
+"Black" = "Black";
+"Blue" = "Blue";
+"Purple" = "Purple";
+"Green" = "Green";
+"Red" = "Red";
 "Light by day, dark at night" = "Light by day, dark at night";
 "Appearance: Day and night" = "Day and night";
 "Light from 7:00 to 19:00" = "Light from 7:00 to 19:00";

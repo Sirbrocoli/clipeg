@@ -253,6 +253,13 @@
 "Appearance: System" = "Sistem";
 "Light appearance" = "İşıqlı";
 "Dark appearance" = "Tünd";
+"Clothespin color" = "Sancağın rəngi";
+"White" = "Ağ";
+"Black" = "Qara";
+"Blue" = "Mavi";
+"Purple" = "Bənövşəyi";
+"Green" = "Yaşıl";
+"Red" = "Qırmızı";
 "Light by day, dark at night" = "Gündüz işıqlı, gecə tünd";
 "Appearance: Day and night" = "Gecə-gündüz";
 "Light from 7:00 to 19:00" = "7:00-dan 19:00-a qədər işıqlı";
